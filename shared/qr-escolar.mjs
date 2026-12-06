@@ -1,0 +1,52 @@
+// QR Code fixo da loja (https://escolar.printlabdtf.com.br/), já codificado: 29 × 29 módulos,
+// correção de erro M. Gerado uma vez para não precisar de biblioteca de QR no navegador.
+// Para trocar o link, gere a matriz de novo (ex.: pacote "qrcode" no Node) e substitua as linhas.
+export const QR_ESCOLAR_URL = 'https://escolar.printlabdtf.com.br/';
+
+export const QR_ESCOLAR = [
+  '11111110101111000111101111111',
+  '10000010010100000010001000001',
+  '10111010010001010010101011101',
+  '10111010011100001101101011101',
+  '10111010000011111010001011101',
+  '10000010000010000100001000001',
+  '11111110101010101010101111111',
+  '00000000011010011010000000000',
+  '01110011100011001101110000001',
+  '00001100001000010110001001100',
+  '10100111010100011001010011001',
+  '01001101111011010101001010010',
+  '01000011101111100000100000001',
+  '10001101000011110010011111011',
+  '10111110110111111011001000000',
+  '11011001011111111111011001110',
+  '00110111010001010111011111100',
+  '10010100100000001000111000101',
+  '11001111010100010101110101100',
+  '00011000010101001111011110011',
+  '00111011100111110110111110000',
+  '00000000100000110110100010111',
+  '11111110101011010111101010101',
+  '10000010011111100100100011111',
+  '10111010010001010101111110111',
+  '10111010100100101010011011110',
+  '10111010110000111100101001111',
+  '10000010110001000100100110100',
+  '11111110000011010110100111010',
+];
+
+// Retângulos pretos { x, y, w } (em módulos), juntando módulos vizinhos da mesma linha.
+export function qrRetangulos(linhas = QR_ESCOLAR) {
+  const saida = [];
+  linhas.forEach((linha, y) => {
+    let x = 0;
+    while (x < linha.length) {
+      if (linha[x] !== '1') { x++; continue; }
+      let fim = x;
+      while (fim < linha.length && linha[fim] === '1') fim++;
+      saida.push({ x, y, w: fim - x });
+      x = fim;
+    }
+  });
+  return saida;
+}

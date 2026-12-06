@@ -3,6 +3,7 @@ import LapisImport from "./components/LapisImport";
 import { parseNamesCsv, toLabelFields } from "../shared/lapis.mjs";
 import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-queue.mjs";
 import { barcodeText, code128Bars, QUIET } from "../shared/barcode.mjs";
+import { QR_ESCOLAR, qrRetangulos } from "../shared/qr-escolar.mjs";
 
 /* ─── Constants ─── */
 const COLS = 6, ROWS = 25, LPP = COLS * ROWS, PPP = 12;
@@ -25,6 +26,8 @@ const HDR = {
   code: { x: 170.79, base: 8.45, size: 14.29, maxW: 53, subBase: 12.1, subSize: 8 },
 };
 const HX = (PW - HDR.w) / 2, HY = (MT - HDR.h) / 2;
+// QR Code da loja no canto superior direito da folha (mm), ao lado do "Leia o QR Code" da arte.
+const QR_MM = 17, QR_X = PW - 3.25 - QR_MM, QR_Y = (MT - QR_MM) / 2, QR_RETS = qrRetangulos();
 const HDR_ASSETS = { template: "templates/cabecalho-lapis.pdf", regular: "fonts/montserrat-regular.ttf", black: "fonts/montserrat-black.ttf", arial: "fonts/arial.ttf" };
 const assetUrl = path => `${import.meta.env.BASE_URL || "/"}${path}`;
 // "08/12/2026" → "08/12/26", como na arte.
@@ -331,6 +334,9 @@ export default function PrintLab() {
     const { id, rest } = splitPedido(pd.pedido), C = HDR.code;
     if (id) pg.drawText(id, { x: X(C.x), y: Y(C.base), size: fit(arial, id, C.size, C.maxW), font: arial, color });
     if (rest) pg.drawText(rest, { x: X(C.x), y: Y(C.subBase), size: fit(arial, rest, C.subSize, C.maxW, 5), font: arial, color });
+    // QR Code da loja (canto superior direito da folha).
+    const qm = QR_MM / QR_ESCOLAR.length;
+    for (const r of QR_RETS) pg.drawRectangle({ x: (QR_X + r.x * qm) * MM, y: PH_PT - (QR_Y + (r.y + 1) * qm) * MM, width: r.w * qm * MM, height: qm * MM, color });
     const bc = code128Bars(barcodeText(pd.pedido));
     if (bc) {
       const { m, x0 } = barcodeLayout(bc), B = HDR.barcode;
@@ -619,6 +625,10 @@ export default function PrintLab() {
         <div style={{ position: "relative", width: PW * S, height: PH * S, background: "#ffffff", borderRadius: 8, boxShadow: "0 4px 32px rgba(0,0,0,0.3)", border: `1px solid ${brd}`, overflow: "hidden" }}>
           {/* Gray border — cartela limit */}
           <div style={{ position: "absolute", inset: 0, border: "1.5px solid #373435", borderRadius: 0, pointerEvents: "none", zIndex: 5 }} />
+          {/* QR Code da loja — canto superior direito */}
+          <svg width={QR_MM * S} height={QR_MM * S} viewBox={`0 0 ${QR_ESCOLAR.length} ${QR_ESCOLAR.length}`} shapeRendering="crispEdges" aria-label="QR Code da loja" style={{ position: "absolute", left: QR_X * S, top: QR_Y * S, zIndex: 3 }}>
+            {QR_RETS.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill="#231f20" />)}
+          </svg>
           {/* Cabeçalho: arte do Corel sem as partes variáveis + material, data, código de barras e pedido */}
           <style>{`@font-face{font-family:'PL Montserrat';src:url('${assetUrl(HDR_ASSETS.regular)}');font-weight:400}@font-face{font-family:'PL Montserrat';src:url('${assetUrl(HDR_ASSETS.black)}');font-weight:900}`}</style>
           {(() => {
