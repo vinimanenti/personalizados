@@ -26,8 +26,8 @@ const HDR = {
   code: { x: 170.79, base: 8.45, size: 14.29, maxW: 53, subBase: 12.1, subSize: 8 },
 };
 const HX = (PW - HDR.w) / 2, HY = (MT - HDR.h) / 2;
-// QR Code da loja no canto superior direito da folha (mm), ao lado do "Leia o QR Code" da arte.
-const QR_MM = 17, QR_X = PW - 3.25 - QR_MM, QR_Y = (MT - QR_MM) / 2, QR_RETS = qrRetangulos();
+// QR Code da loja (mm): logo depois do "Leia o QR Code" da arte, centralizado na altura do cabeçalho.
+const QR_MM = 15, QR_X = HX + HDR.w + 3, QR_Y = HY + HDR.h / 2 - QR_MM / 2, QR_RETS = qrRetangulos();
 const HDR_ASSETS = { template: "templates/cabecalho-lapis.pdf", regular: "fonts/montserrat-regular.ttf", black: "fonts/montserrat-black.ttf", arial: "fonts/arial.ttf" };
 const assetUrl = path => `${import.meta.env.BASE_URL || "/"}${path}`;
 // "08/12/2026" → "08/12/26", como na arte.
