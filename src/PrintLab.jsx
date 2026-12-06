@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import LapisImport from "./components/LapisImport";
 import { parseNamesCsv, toLabelFields } from "../shared/lapis.mjs";
 import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-queue.mjs";
+import { barcodeText, code128Bars } from "../shared/barcode.mjs";
 
 /* ─── Constants ─── */
 const COLS = 6, ROWS = 25, LPP = COLS * ROWS, PPP = 12;
@@ -11,6 +12,9 @@ const PW_PT = PW * MM, PH_PT = PH * MM, LW_PT = LW * MM, LH_PT = LH * MM;
 const CLW = 0.5, DFS = 24, MFS = 8, HFS = 16, PAD = 2 * MM, AW = LW_PT - 2 * PAD, MLFS = 16;
 const SKIP = new Set(["NÃO ENCONTRADO", "NOT FOUND", "NÃO DETECTADO", "NAO DETECTADO", ""]);
 const QO = [50, 75, 100, 150];
+// Código de barras do pedido no cabeçalho, centralizado (mm): módulo, altura das barras, topo das barras
+// e tamanho (pt) do código escrito embaixo dele.
+const BC_MOD = 0.33, BC_H = 8, BC_TOP = 5, BC_FS = 9;
 const FONTS = {
   cookie: { label: "Cookie", urls: ["https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cookie/Cookie-Regular.ttf", "https://github.com/google/fonts/raw/main/ofl/cookie/Cookie-Regular.ttf"], css: "'Cookie',cursive", yO: 0.25, ls: 1.2, cw: 0.48 },
   bebas: { label: "Bebas Neue", urls: ["https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bebasneue/BebasNeue-Regular.ttf", "https://github.com/google/fonts/raw/main/ofl/bebasneue/BebasNeue-Regular.ttf"], css: "'Bebas Neue',sans-serif", yO: 0.2, ls: 1.0, cw: 0.35 },
@@ -274,11 +278,7 @@ export default function PrintLab() {
       let sz = 10;
       pg.drawText(mat, { x: 6, y: PH_PT - hA * 0.55, size: sz, font: af, color: rgb(0.15, 0.15, 0.15) });
     }
-    if (pd.pedido) {
-      let sz = HFS;
-      while (sz > MFS && af.widthOfTextAtSize(pd.pedido, sz) > PW_PT * 0.4) sz -= 0.5;
-      pg.drawText(pd.pedido, { x: PW_PT * 0.38, y: PH_PT - hA * 0.55, size: sz, font: af, color: rgb(0.15, 0.15, 0.15) });
-    }
+    if (pd.pedido) drawOrderCode(pg, pd.pedido, af, rgb, PH_PT - hA * 0.55);
     if (pd.dataEnvio) {
       let sz = HFS;
       while (sz > MFS && af.widthOfTextAtSize(pd.dataEnvio, sz) > PW_PT * 0.3) sz -= 0.5;
@@ -292,6 +292,19 @@ export default function PrintLab() {
       drawLabelText(pg, ML * MM + col * LW_PT, PH_PT - MT * MM - (row + 1) * LH_PT, lb.name, fm, rgb, lb.fs, lb.font);
     }
     drawGridCutContour(pg, ctx, sepRef, PDFLib);
+  };
+
+  // Pedido no centro do cabeçalho: Code 128 com o pedido escrito embaixo (com o "· 1/2 · material",
+  // quando houver). Sem código de barras possível, só o texto centralizado na linha `textY`.
+  const drawOrderCode = (pg, pedidoText, af, rgb, textY) => {
+    const bc = code128Bars(barcodeText(pedidoText)), ink = rgb(0.15, 0.15, 0.15);
+    let sz = bc ? BC_FS : HFS;
+    while (sz > MFS && af.widthOfTextAtSize(pedidoText, sz) > PW_PT * 0.4) sz -= 0.5;
+    const tx = (PW_PT - af.widthOfTextAtSize(pedidoText, sz)) / 2;
+    if (!bc) { pg.drawText(pedidoText, { x: tx, y: textY, size: sz, font: af, color: ink }); return; }
+    const m = BC_MOD * MM, x0 = (PW_PT - bc.width * m) / 2, y0 = PH_PT - (BC_TOP + BC_H) * MM, black = rgb(0, 0, 0);
+    for (const b of bc.bars) pg.drawRectangle({ x: x0 + b.x * m, y: y0, width: b.w * m, height: BC_H * MM, color: black });
+    pg.drawText(pedidoText, { x: tx, y: y0 - sz * 1.1, size: sz, font: af, color: ink });
   };
 
   const genPDFs = async () => {
@@ -571,7 +584,19 @@ export default function PrintLab() {
           <div style={{ position: "absolute", inset: 0, border: "1.5px solid #373435", borderRadius: 0, pointerEvents: "none", zIndex: 5 }} />
           {/* Material label — top left */}
           <div style={{ position: "absolute", left: 6 * S, top: (MT * 0.5 - 5) * S, fontSize: 10 * S * 0.35, fontFamily: "Arial", fontWeight: 700, color: "#1a1a1a", whiteSpace: "nowrap", zIndex: 2 }}>{material}</div>
-          {pvP.pedido && <div style={{ position: "absolute", left: PW * S * 0.38, top: (MT * 0.5 - 5) * S, fontSize: Math.min(30 * 0.3 * S, PW * S * 0.28 / Math.max(1, pvP.pedido.length * 0.5)), fontFamily: "Arial", fontWeight: 700, color: "#1a1a1a", whiteSpace: "nowrap" }}>{pvP.pedido}</div>}
+          {pvP.pedido && (() => {
+            const bc = code128Bars(barcodeText(pvP.pedido));
+            if (!bc) return <div style={{ position: "absolute", left: 0, right: 0, top: (MT * 0.5 - 5) * S, textAlign: "center", fontSize: Math.min(30 * 0.3 * S, PW * S * 0.28 / Math.max(1, pvP.pedido.length * 0.5)), fontFamily: "Arial", fontWeight: 700, color: "#1a1a1a", whiteSpace: "nowrap" }}>{pvP.pedido}</div>;
+            const w = bc.width * BC_MOD;
+            return (
+              <div style={{ position: "absolute", left: 0, right: 0, top: BC_TOP * S, display: "flex", flexDirection: "column", alignItems: "center", zIndex: 2 }}>
+                <svg width={w * S} height={BC_H * S} viewBox={`0 0 ${bc.width} 1`} preserveAspectRatio="none" style={{ display: "block" }} shapeRendering="crispEdges">
+                  {bc.bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={1} fill="#000" />)}
+                </svg>
+                <div style={{ fontSize: Math.min(BC_FS * 0.353 * S, PW * S * 0.4 / Math.max(1, pvP.pedido.length * 0.5)), fontFamily: "Arial", color: "#1a1a1a", whiteSpace: "nowrap", lineHeight: 1.2 }}>{pvP.pedido}</div>
+              </div>
+            );
+          })()}
           {pvP.dataEnvio && <div style={{ position: "absolute", left: PW * S * 0.75, top: (MT * 0.5 - 5) * S, fontSize: Math.min(30 * 0.3 * S, PW * S * 0.18 / Math.max(1, pvP.dataEnvio.length * 0.5)), fontFamily: "Arial", fontWeight: 700, color: "#1a1a1a", whiteSpace: "nowrap" }}>{pvP.dataEnvio}</div>}
 
           {/* Grid lines */}
