@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import LapisImport from "./components/LapisImport";
 import { parseNamesCsv, toLabelFields } from "../shared/lapis.mjs";
 import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-queue.mjs";
-import { barcodeText, code128Bars } from "../shared/barcode.mjs";
+import { barcodeText, code128Bars, QUIET } from "../shared/barcode.mjs";
 
 /* ─── Constants ─── */
 const COLS = 6, ROWS = 25, LPP = COLS * ROWS, PPP = 12;
@@ -12,16 +12,38 @@ const PW_PT = PW * MM, PH_PT = PH * MM, LW_PT = LW * MM, LH_PT = LH * MM;
 const CLW = 0.5, DFS = 24, MFS = 8, HFS = 16, PAD = 2 * MM, AW = LW_PT - 2 * PAD, MLFS = 16;
 const SKIP = new Set(["NÃO ENCONTRADO", "NOT FOUND", "NÃO DETECTADO", "NAO DETECTADO", ""]);
 const QO = [50, 75, 100, 150];
-// Código de barras do pedido no cabeçalho, centralizado (mm): módulo, altura das barras, topo das barras
-// e tamanho (pt) do código escrito embaixo dele.
-const BC_MOD = 0.33, BC_H = 9, BC_TOP = 5;
-// Cabeçalho (mm): material à esquerda, data logo depois, código de barras no centro e o pedido
-// grande no canto direito. As larguras livres dependem do tamanho do código de barras.
-function headerZones(pedidoText) {
-  const bc = code128Bars(barcodeText(pedidoText));
-  const half = bc ? (bc.width * BC_MOD) / 2 + 6 : 0;
-  const codeRight = PW - 4, dateX = PW * 0.17;
-  return { dateX, dateW: PW / 2 - half - dateX, codeRight, codeW: codeRight - (PW / 2 + half) };
+// Cabeçalho da cartela: arte do Corel (public/templates/cabecalho-lapis.pdf, 256,96 × 13,34 mm)
+// centralizada na margem de cima. As partes fixas (barras de cor, divisória, "Data de Envio:" e o
+// bloco do QR Code) saem da própria arte; material, data, código de barras e pedido entram por cima.
+// Medidas em mm, a partir do canto de cima à esquerda da arte.
+const HDR = {
+  w: 256.963, h: 13.335,
+  fixed: [[0, 0, 11, 13.335], [58, 0, 60.3, 13.335], [60.5, 0, 88.6, 5.6], [224, 0, 256.963, 13.335]], // [x0, y0, x1, y1]
+  material: { cx: 32.43, base1: 5.35, base2: 10.19, size: 15.57, maxW: 40 },
+  date: { x: 61.69, base: 11.27, size: 16, maxW: 42 },
+  barcode: { cx: 136.49, top: 2.41, h: 7.92, maxW: 58.6, module: 0.35 },
+  code: { x: 170.79, base: 8.45, size: 14.29, maxW: 53, subBase: 12.1, subSize: 8 },
+};
+const HX = (PW - HDR.w) / 2, HY = (MT - HDR.h) / 2;
+const HDR_ASSETS = { template: "templates/cabecalho-lapis.pdf", regular: "fonts/montserrat-regular.ttf", black: "fonts/montserrat-black.ttf", arial: "fonts/arial.ttf" };
+const assetUrl = path => `${import.meta.env.BASE_URL || "/"}${path}`;
+// "08/12/2026" → "08/12/26", como na arte.
+const shortDate = d => String(d || "").trim().replace(/^(\d{2}\/\d{2}\/)\d{2}(\d{2})$/, "$1$2");
+// "ABC123 · 1/2 · DTF UV" → { id: "ABC123", rest: "1/2 · DTF UV" }
+const splitPedido = p => { const [id, ...rest] = String(p || "").split("·").map(x => x.trim()); return { id: id || "", rest: rest.filter(Boolean).join(" · ") }; };
+// Módulo do código de barras: o da arte, menor quando o código é longo demais para a área.
+const barcodeLayout = bc => { const m = Math.min(HDR.barcode.module, HDR.barcode.maxW / (bc.width - 2 * QUIET)); return { m, x0: HDR.barcode.cx - (bc.width * m) / 2 }; };
+let _hdr = null;
+async function loadHeaderAssets() {
+  if (_hdr) return _hdr;
+  const out = {};
+  for (const [k, path] of Object.entries(HDR_ASSETS)) {
+    const r = await fetch(assetUrl(path));
+    if (!r.ok) throw new Error(`Não foi possível carregar ${path} do cabeçalho`);
+    out[k] = await r.arrayBuffer();
+  }
+  _hdr = out;
+  return out;
 }
 const FONTS = {
   cookie: { label: "Cookie", urls: ["https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cookie/Cookie-Regular.ttf", "https://github.com/google/fonts/raw/main/ofl/cookie/Cookie-Regular.ttf"], css: "'Cookie',cursive", yO: 0.25, ls: 1.2, cw: 0.48 },
@@ -275,24 +297,12 @@ export default function PrintLab() {
     }
   };
 
-  const drawPage = (pg, pd, fm, af, rgb, ctx, sepRef, PDFLib, mat) => {
+  const drawPage = (pg, pd, fm, af, rgb, ctx, sepRef, PDFLib, mat, hdr) => {
     // Gray border at page edge (cartela limit)
     const bw = 0.4;
     pg.drawRectangle({ x: bw / 2, y: bw / 2, width: PW_PT - bw, height: PH_PT - bw, borderWidth: bw, borderColor: rgb(0.216, 0.204, 0.208), color: undefined });
 
-    const hA = MT * MM;
-    // Material label — top left
-    if (mat) {
-      let sz = 10;
-      pg.drawText(mat, { x: 6, y: PH_PT - hA * 0.55, size: sz, font: af, color: rgb(0.15, 0.15, 0.15) });
-    }
-    const zones = headerZones(pd.pedido);
-    if (pd.pedido) drawOrderCode(pg, pd.pedido, af, rgb, PH_PT - hA * 0.55, zones);
-    if (pd.dataEnvio) {
-      let sz = HFS;
-      while (sz > MFS && af.widthOfTextAtSize(pd.dataEnvio, sz) > zones.dateW * MM) sz -= 0.5;
-      pg.drawText(pd.dataEnvio, { x: zones.dateX * MM, y: PH_PT - hA * 0.55, size: sz, font: af, color: rgb(0.15, 0.15, 0.15) });
-    }
+    drawHeader(pg, pd, mat, hdr);
     // Text labels first, then CutContour grid on top
     for (let i = 0; i < pd.labels.length; i++) {
       const col = i % COLS, row = Math.floor(i / COLS);
@@ -303,16 +313,29 @@ export default function PrintLab() {
     drawGridCutContour(pg, ctx, sepRef, PDFLib);
   };
 
-  // Pedido: Code 128 no centro do cabeçalho e o pedido escrito grande no canto direito (com o
-  // "· 1/2 · material", quando houver). Sem código de barras possível, só o texto à direita.
-  const drawOrderCode = (pg, pedidoText, af, rgb, textY, zones) => {
-    const bc = code128Bars(barcodeText(pedidoText));
-    let sz = HFS;
-    while (sz > MFS && af.widthOfTextAtSize(pedidoText, sz) > zones.codeW * MM) sz -= 0.5;
-    pg.drawText(pedidoText, { x: zones.codeRight * MM - af.widthOfTextAtSize(pedidoText, sz), y: textY, size: sz, font: af, color: rgb(0.15, 0.15, 0.15) });
-    if (!bc) return;
-    const m = BC_MOD * MM, x0 = (PW_PT - bc.width * m) / 2, y0 = PH_PT - (BC_TOP + BC_H) * MM, black = rgb(0, 0, 0);
-    for (const b of bc.bars) pg.drawRectangle({ x: x0 + b.x * m, y: y0, width: b.w * m, height: BC_H * MM, color: black });
+  // Cabeçalho (ver HDR): partes fixas da arte + material, data, código de barras e pedido.
+  // `hdr` = { parts: páginas da arte já recortadas, fonts: { regular, black, arial }, ink }.
+  const drawHeader = (pg, pd, mat, hdr) => {
+    const X = mm => (HX + mm) * MM, Y = mm => PH_PT - (HY + mm) * MM;
+    HDR.fixed.forEach(([x0, , , y1], i) => pg.drawPage(hdr.parts[i], { x: X(x0), y: Y(y1) }));
+    const { regular, black, arial } = hdr.fonts, color = hdr.ink;
+    const fit = (font, text, size, maxW, min = 6) => { let s = size; while (s > min && font.widthOfTextAtSize(text, s) > maxW * MM) s -= 0.25; return s; };
+    const M = HDR.material;
+    [["Adesivo", M.base1], [mat || "", M.base2]].forEach(([t, base]) => {
+      if (!t) return;
+      const sz = fit(regular, t, M.size, M.maxW);
+      pg.drawText(t, { x: X(M.cx) - regular.widthOfTextAtSize(t, sz) / 2, y: Y(base), size: sz, font: regular, color });
+    });
+    const date = shortDate(pd.dataEnvio);
+    if (date) pg.drawText(date, { x: X(HDR.date.x), y: Y(HDR.date.base), size: fit(black, date, HDR.date.size, HDR.date.maxW), font: black, color });
+    const { id, rest } = splitPedido(pd.pedido), C = HDR.code;
+    if (id) pg.drawText(id, { x: X(C.x), y: Y(C.base), size: fit(arial, id, C.size, C.maxW), font: arial, color });
+    if (rest) pg.drawText(rest, { x: X(C.x), y: Y(C.subBase), size: fit(arial, rest, C.subSize, C.maxW, 5), font: arial, color });
+    const bc = code128Bars(barcodeText(pd.pedido));
+    if (bc) {
+      const { m, x0 } = barcodeLayout(bc), B = HDR.barcode;
+      for (const b of bc.bars) pg.drawRectangle({ x: X(x0 + b.x * m), y: Y(B.top + B.h), width: b.w * m * MM, height: B.h * MM, color });
+    }
   };
 
   const genPDFs = async () => {
@@ -325,6 +348,7 @@ export default function PrintLab() {
       setProg("Fontes...");
       const fb = {};
       for (const k of FK) { fb[k] = await loadFont(k); }
+      const ha = await loadHeaderAssets();
       const allP = pages.map(p => ({ ...p, pedido: p.pedido || pedido, dataEnvio: p.dataEnvio || dataEnvio }));
       const groups = groupPDFs(allP);
       const lk = [];
@@ -345,7 +369,12 @@ export default function PrintLab() {
         const sepArray = ctx.obj([PDFName.of("Separation"), PDFName.of("CutContour"), PDFName.of("DeviceCMYK"), tintFnRef]);
         const sepRef = ctx.register(sepArray);
 
-        for (const pd of groups[gi]) { const pg = doc.addPage([PW_PT, PH_PT]); drawPage(pg, pd, fm, hf, rgb, ctx, sepRef, PL, material); }
+        // Cabeçalho: recortes da arte (caixas em pt, origem embaixo à esquerda) e as fontes dele.
+        const tplPage = (await PDFDocument.load(ha.template)).getPage(0);
+        const parts = await Promise.all(HDR.fixed.map(([x0, y0, x1, y1]) => doc.embedPage(tplPage, { left: x0 * MM, right: x1 * MM, bottom: (HDR.h - y1) * MM, top: (HDR.h - y0) * MM })));
+        const hdr = { parts, ink: PL.cmyk(0, 0, 0, 1), fonts: {
+          regular: await doc.embedFont(ha.regular, { subset: true }), black: await doc.embedFont(ha.black, { subset: true }), arial: await doc.embedFont(ha.arial, { subset: true }) } };
+        for (const pd of groups[gi]) { const pg = doc.addPage([PW_PT, PH_PT]); drawPage(pg, pd, fm, hf, rgb, ctx, sepRef, PL, material, hdr); }
         const bytes = await doc.save();
         const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
         const d = new Date();
@@ -590,19 +619,29 @@ export default function PrintLab() {
         <div style={{ position: "relative", width: PW * S, height: PH * S, background: "#ffffff", borderRadius: 8, boxShadow: "0 4px 32px rgba(0,0,0,0.3)", border: `1px solid ${brd}`, overflow: "hidden" }}>
           {/* Gray border — cartela limit */}
           <div style={{ position: "absolute", inset: 0, border: "1.5px solid #373435", borderRadius: 0, pointerEvents: "none", zIndex: 5 }} />
-          {/* Material label — top left */}
-          <div style={{ position: "absolute", left: 6 * S, top: (MT * 0.5 - 5) * S, fontSize: 10 * S * 0.35, fontFamily: "Arial", fontWeight: 700, color: "#1a1a1a", whiteSpace: "nowrap", zIndex: 2 }}>{material}</div>
+          {/* Cabeçalho: arte do Corel sem as partes variáveis + material, data, código de barras e pedido */}
+          <style>{`@font-face{font-family:'PL Montserrat';src:url('${assetUrl(HDR_ASSETS.regular)}');font-weight:400}@font-face{font-family:'PL Montserrat';src:url('${assetUrl(HDR_ASSETS.black)}');font-weight:900}`}</style>
           {(() => {
-            const z = headerZones(pvP.pedido), bc = code128Bars(barcodeText(pvP.pedido)), top = (MT * 0.5 - 5) * S;
-            const big = { position: "absolute", top, fontFamily: "Arial", fontWeight: 700, color: "#1a1a1a", whiteSpace: "nowrap", zIndex: 2 };
-            const fit = (text, w) => Math.min(HFS * 0.353 * S, w * S / Math.max(1, text.length * 0.55));
-            return <>
-              {bc && <svg width={bc.width * BC_MOD * S} height={BC_H * S} viewBox={`0 0 ${bc.width} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" style={{ position: "absolute", left: (PW - bc.width * BC_MOD) / 2 * S, top: BC_TOP * S, zIndex: 2 }}>
-                {bc.bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={1} fill="#000" />)}
-              </svg>}
-              {pvP.pedido && <div style={{ ...big, right: (PW - z.codeRight) * S, fontSize: fit(pvP.pedido, z.codeW) }}>{pvP.pedido}</div>}
-              {pvP.dataEnvio && <div style={{ ...big, left: z.dateX * S, fontSize: fit(pvP.dataEnvio, z.dateW) }}>{pvP.dataEnvio}</div>}
-            </>;
+            const k = S, pt = 0.3528 * k, { id, rest } = splitPedido(pvP.pedido), date = shortDate(pvP.dataEnvio), bc = code128Bars(barcodeText(pvP.pedido));
+            // Texto posicionado pela linha de base: o div termina na linha de base (line-height 0 + flex-end).
+            const txt = (t, x, base, style, anchor = "left") => (
+              <div style={{ position: "absolute", top: base * k, left: anchor === "center" ? (x - 30) * k : x * k, width: anchor === "center" ? 60 * k : undefined, textAlign: anchor, whiteSpace: "nowrap", lineHeight: 0, color: "#231f20", ...style }}>{t}</div>
+            );
+            const M = HDR.material, D = HDR.date, C = HDR.code;
+            return (
+              <div style={{ position: "absolute", left: HX * k, top: HY * k, width: HDR.w * k, height: HDR.h * k, zIndex: 2 }}>
+                <img src={assetUrl("templates/cabecalho-lapis-fundo.png")} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+                {txt("Adesivo", M.cx, M.base1 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: M.size * pt }, "center")}
+                {txt(material, M.cx, M.base2 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: Math.min(M.size, M.size * 12 / Math.max(12, material.length)) * pt }, "center")}
+                {date && txt(date, D.x, D.base - 1.6, { fontFamily: "'PL Montserrat'", fontWeight: 900, fontSize: D.size * pt })}
+                {id && txt(id, C.x, C.base - 1.5, { fontFamily: "Arial", fontSize: Math.min(C.size, C.size * 14 / Math.max(14, id.length)) * pt })}
+                {rest && txt(rest, C.x, C.subBase - 0.8, { fontFamily: "Arial", fontSize: Math.min(C.subSize, C.subSize * 26 / Math.max(26, rest.length)) * pt })}
+                {bc && (() => { const { m, x0 } = barcodeLayout(bc); return (
+                  <svg width={bc.width * m * k} height={HDR.barcode.h * k} viewBox={`0 0 ${bc.width} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" style={{ position: "absolute", left: x0 * k, top: HDR.barcode.top * k }}>
+                    {bc.bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={1} fill="#231f20" />)}
+                  </svg>); })()}
+              </div>
+            );
           })()}
 
           {/* Grid lines */}
