@@ -3,6 +3,7 @@
 // PDF/SVG não depende da fonte instalada e a medida é exatamente a tinta impressa.
 
 import { hexToRgb } from "./emoji-art.mjs";
+import { barcodeText, code128Bars, QUIET } from "../../shared/barcode.mjs";
 
 export const PT_TO_MM = 25.4 / 72;
 
@@ -30,7 +31,8 @@ export const DEFAULT_OPTS = {
   topSize: 11,      // pt (Times)
   topGap: 3,        // linha de base da linha de cima → topo das letras do nome logo abaixo (mm)
   copies: 1,
-  orderCode: "",    // código do pedido, no canto superior esquerdo de cada folha
+  orderCode: "",    // código do pedido: vai no cabeçalho de cada folha (texto + código de barras)
+  store: "",        // loja do pedido, no cabeçalho
   codeSize: 10,     // pt (Times)
   emojiScale: 0.6,  // tamanho do emoji em relação ao texto
   optimize: true,   // reordena e gira nomes (em pé) quando isso gasta menos material
@@ -265,6 +267,50 @@ export function buildCode(fonts, opts) {
   return code ? textShape(fonts.role, code, o.codeSize, 0) : null;
 }
 
+// Cabeçalho de separação (arte CABEÇARIO_DTF do Corel, 285,4 mm): barras de cor nas duas pontas,
+// LOJA, CÓDIGO DO PEDIDO e o código de barras do pedido (Code 128, só o número, sem sufixo).
+// Medidas em mm, com o topo das barras em y = 0. Em folha mais estreita que a arte, tudo encolhe junto.
+export const HEADER = {
+  w: 285.37, h: 7.75,
+  bar: { w: 1.725, inks: [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0], [0, 0, 0, 1]] }, // M, Y, C, K
+  store: { x: 21.84, base: 6.69, maxRight: 88 },
+  code: { x: 94.49, base: 5.71, maxRight: 144 },
+  barcode: { cx: 177.82, y: 1.06, h: 5.67, maxW: 60.16, module: 0.4 },
+  sizePt: 13.8, // Montserrat Bold
+};
+
+// Texto da fonte do cabeçalho com a tinta começando em `left`, encolhendo até caber em `maxW`.
+function headerText(font, text, sizePt, left, base, maxW) {
+  let size = sizePt, t = textShape(font, text, size, base);
+  while (t && t.maxX - t.minX > maxW && size > 5) { size -= 0.25; t = textShape(font, text, size, base); }
+  if (!t) return "";
+  const dx = left - t.minX;
+  return mapPath(t.d, (x, y) => [x + dx, y]);
+}
+
+const rectPath = (x, y, w, h) => `M${fmt(x)} ${fmt(y)}L${fmt(x + w)} ${fmt(y)}L${fmt(x + w)} ${fmt(y + h)}L${fmt(x)} ${fmt(y + h)}Z`;
+
+// Caixa do cabeçalho no formato de `buildCode` (d = tudo o que sai em preto) + `bars` coloridas.
+// Sem a fonte do cabeçalho (`fonts.header`), cai no código simples em Times.
+export function buildHeader(fonts, opts) {
+  const o = { ...DEFAULT_OPTS, ...opts };
+  const code = String(o.orderCode || "").trim(), store = String(o.store || "").trim();
+  if (!code && !store) return null;
+  if (!fonts.header) return buildCode(fonts, o);
+  const W = o.sheetW - 2 * o.margin, H = HEADER, s = Math.min(1, W / H.w);
+  let d = "";
+  if (store) d += headerText(fonts.header, store.toUpperCase(), H.sizePt * s, H.store.x * s, H.store.base * s, (H.store.maxRight - H.store.x) * s);
+  if (code) d += headerText(fonts.header, code, H.sizePt * s, H.code.x * s, H.code.base * s, (H.code.maxRight - H.code.x) * s);
+  const bc = code128Bars(barcodeText(code));
+  if (bc) {
+    const m = Math.min(H.barcode.module * s, (H.barcode.maxW * s) / (bc.width - 2 * QUIET));
+    const x0 = H.barcode.cx * s - (bc.width * m) / 2;
+    for (const b of bc.bars) d += rectPath(x0 + b.x * m, H.barcode.y * s, b.w * m, H.barcode.h * s);
+  }
+  const bars = [0, W - H.bar.inks.length * H.bar.w * s].flatMap(x0 => H.bar.inks.map((cmyk, i) => ({ x: x0 + i * H.bar.w * s, y: 0, w: H.bar.w * s, h: H.h * s, cmyk })));
+  return { d, bars, header: true, minX: 0, maxX: W, minY: 0, maxY: H.h * s };
+}
+
 // Encaixe em prateleiras: da esquerda para a direita, linhas alinhadas pela linha de base
 // do nome. `gap` é a distância mínima entre a tinta de duas etiquetas vizinhas.
 // Recebe caixas { minX, maxX, minY, maxY } (relativas à origem da etiqueta) e devolve
@@ -389,7 +435,8 @@ const emojiShapeD = (e, s) => (e.rot ? mapPath(s.d, (u, v) => [v, 1 - u]) : s.d)
 
 // `art`: Map emoji → [{ d, fill }] (coordenadas 0–1), de emoji-art.mjs. Emoji ainda não carregado não aparece.
 export function sheetToSvg(sheet, { fill = "#000", codeFill = "#000", art = null } = {}) {
-  const code = sheet.code ? `<g fill="${codeFill}">${svgPath(sheet.code)}</g>` : "";
+  const bars = sheet.code?.box.bars ? `<g transform="translate(${fmt(sheet.code.x)} ${fmt(sheet.code.y)})">${sheet.code.box.bars.map(b => `<rect x="${fmt(b.x)}" y="${fmt(b.y)}" width="${fmt(b.w)}" height="${fmt(b.h)}" fill="${cmykToHex(b.cmyk)}"/>`).join("")}</g>` : "";
+  const code = sheet.code ? `<g fill="${codeFill}">${svgPath(sheet.code)}</g>${bars}` : "";
   const emojis = sheetEmojis(sheet).map(e => {
     const shapes = art?.get(e.seq);
     return shapes ? `<g transform="translate(${fmt(e.x)} ${fmt(e.y)}) scale(${fmt(e.s)})">${shapes.map(s => `<path fill="${s.fill}" d="${emojiShapeD(e, s)}"/>`).join("")}</g>` : "";
@@ -490,7 +537,10 @@ export function sheetContent(sheet, layers, pageH, gs, oy = 0, art = null, artRe
     byInk.set(k, (byInk.get(k) || "") + svgPathToPdf(p.box.d, p.x, p.y + oy, pageH) + "f\n");
   }
   const cmyk = [...byInk].map(([k, ps]) => `q\n${k} k\n${ps}Q\n`).join("");
-  const codeInk = codePath ? `q\n0 0 0 1 k\n${codePath}Q\n` : "";
+  // Barras de cor do cabeçalho: cada uma na sua cor de processo, só na camada CMYK.
+  const MMp = 72 / 25.4;
+  const barInk = (sheet.code?.box.bars || []).map(b => `${b.cmyk.map(fmt).join(" ")} k\n${fmt((sheet.code.x + b.x) * MMp)} ${fmt(pageH - (sheet.code.y + oy + b.y + b.h) * MMp)} ${fmt(b.w * MMp)} ${fmt(b.h * MMp)} re\nf\n`).join("");
+  const codeInk = codePath || barInk ? `q\n${barInk}0 0 0 1 k\n${codePath}Q\n` : "";
   return codeInk + cmyk + color + artColor + spots.map(layer).join("");
 }
 

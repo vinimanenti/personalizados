@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_OPTS, parseEntries, buildLabel, buildPencilLabel, rotateBox, buildCode, packLabels, optimizeLabels, sheetToSvg, pdfLayers, sheetContent, stackSheets, letterCmyk, cmykToHex, emojisIn, stripIcons, setIcon, mapListNames, PART_SEP, nameIndex, COLOR_PRESETS, PENCIL_COLORS, pencilInk, expandPencilRows, parsePencilList } from "../lib/name-labels.mjs";
+import { DEFAULT_OPTS, parseEntries, buildLabel, buildPencilLabel, rotateBox, buildCode, buildHeader, packLabels, optimizeLabels, sheetToSvg, pdfLayers, sheetContent, stackSheets, letterCmyk, cmykToHex, emojisIn, stripIcons, setIcon, mapListNames, PART_SEP, nameIndex, COLOR_PRESETS, PENCIL_COLORS, pencilInk, expandPencilRows, parsePencilList } from "../lib/name-labels.mjs";
 import { loadEmojiArt } from "../lib/emoji-art.mjs";
 import { ART_KINDS, fitArtBoxes, planRotation } from "../lib/art-upload.mjs";
 import { saveArtFile, loadArtFile, deleteArtFile } from "../lib/art-store.js";
@@ -7,7 +7,9 @@ import { saveArtFile, loadArtFile, deleteArtFile } from "../lib/art-store.js";
 const MM = 72 / 25.4; // mm → pt
 const STORE_KEY = "name_labels_v1";
 const QUEUE_KEY = "name_labels_queue_v1";
-const FONT_FILES = { role: "times.ttf" };
+const FONT_FILES = { role: "times.ttf", header: "montserrat-bold.ttf" };
+// Lojas para o cabeçalho de separação.
+const STORES = ["TR Etiquetas", "Casa do Condi", "VM Adesivos", "IG Stickers"];
 // Fontes do nome (arquivos em public/fonts). Para adicionar outra, é só incluir aqui.
 const NAME_FONTS = {
   greatvibes: { label: "Great Vibes", file: "greatvibes.ttf" },
@@ -54,8 +56,8 @@ const loadFonts = fontMap => {
       const base = import.meta.env.BASE_URL || "/";
       const get = async f => { const r = await fetch(`${base}fonts/${f}`); if (!r.ok) throw new Error(`Fonte ${f} não encontrada`); return new Uint8Array(await r.arrayBuffer()); };
       const keys = Object.keys(fontMap);
-      const [role, ...names] = await Promise.all([get(FONT_FILES.role), ...keys.map(k => get(fontMap[k].file))]);
-      return { role: fontkit.create(role), names: Object.fromEntries(keys.map((k, i) => [k, fontkit.create(names[i])])) };
+      const [role, header, ...names] = await Promise.all([get(FONT_FILES.role), get(FONT_FILES.header), ...keys.map(k => get(fontMap[k].file))]);
+      return { role: fontkit.create(role), header: fontkit.create(header), names: Object.fromEntries(keys.map((k, i) => [k, fontkit.create(names[i])])) };
     }).catch(e => { _fonts.delete(key); throw e; }));
   }
   return _fonts.get(key);
@@ -68,7 +70,7 @@ const readJson = (key, fallback) => { try { return JSON.parse(localStorage.getIt
 function layoutJob(text, opts, loaded) {
   const fonts = { role: loaded.role, name: loaded.names[opts.nameFont] || loaded.names[DEFAULT_OPTS.nameFont] };
   const labels = parseEntries(text, opts).map(e => buildLabel(e, fonts, opts)).filter(Boolean);
-  const code = buildCode(fonts, opts);
+  const code = buildHeader({ ...fonts, header: loaded.header }, opts);
   return packLabels(opts.optimize !== false ? optimizeLabels(labels, opts, code) : labels, opts, code);
 }
 
@@ -92,7 +94,7 @@ function layoutPencilJob(names, opts, loaded) {
     upright.push(...Array(p.tall).fill(tallBox));
     flat.push(...Array(p.short).fill(shortBox));
   }
-  return packLabels([...upright, ...flat], opts, buildCode({ role: loaded.role }, opts));
+  return packLabels([...upright, ...flat], opts, buildHeader({ role: loaded.role, header: loaded.header }, opts));
 }
 
 // Arte enviada: `qty` cópias de w × h mm, com o código do pedido no canto, como as etiquetas.
@@ -100,7 +102,7 @@ function layoutPencilJob(names, opts, loaded) {
 function layoutArtJob(job, loaded, prepared) {
   const o = { ...DEFAULT_OPTS, ...job.opts };
   const boxes = fitArtBoxes(job.qty, job.w, job.h, { W: o.sheetW - 2 * o.margin, gap: o.gap, autoRotate: job.autoRotate !== false }, { artId: job.id, preview: prepared?.preview });
-  return packLabels(boxes, job.opts, buildCode({ role: loaded.role }, job.opts));
+  return packLabels(boxes, job.opts, buildHeader({ role: loaded.role, header: loaded.header }, job.opts));
 }
 
 // Coloca no PDF a cor (imagem ou página vetorial) e a máscara de contorno de cada arte enviada.
@@ -423,6 +425,11 @@ export default function NameLabels({ variant = "names" }) {
         <input value={opts.orderCode} onChange={e => up("orderCode", e.target.value)} placeholder="ex.: 251101ABC123"
           style={{ flex: 1, padding: "7px 9px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 13, fontFamily: "monospace" }} />
       </label>
+      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--t2)" }}>
+        <span style={{ width: 120, fontWeight: 600 }}>Loja</span>
+        <input value={opts.store || ""} onChange={e => up("store", e.target.value)} list="lojas-cabecalho" placeholder="ex.: Casa do Condi"
+          style={{ flex: 1, padding: "7px 9px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 13 }} />
+      </label>
       <h3 style={{ fontSize: 15 }}>Arquivo</h3>
       <div onClick={() => fileRef.current?.click()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]); }}
         style={{ border: "2px dashed var(--brd)", borderRadius: 10, padding: 14, textAlign: "center", cursor: "pointer", fontSize: 13, color: "var(--t2)" }}>
@@ -538,6 +545,11 @@ export default function NameLabels({ variant = "names" }) {
         <input value={opts.orderCode} onChange={e => up("orderCode", e.target.value)} placeholder="ex.: 251101ABC123"
           style={{ flex: 1, padding: "7px 9px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 13, fontFamily: "monospace" }} />
       </label>
+      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--t2)" }}>
+        <span style={{ width: 120, fontWeight: 600 }}>Loja</span>
+        <input value={opts.store || ""} onChange={e => up("store", e.target.value)} list="lojas-cabecalho" placeholder="ex.: Casa do Condi"
+          style={{ flex: 1, padding: "7px 9px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 13 }} />
+      </label>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <h3 style={{ fontSize: 15, flex: 1 }}>Nomes</h3>
         {Object.entries(PENCIL_FONTS).map(([k, f]) => (
@@ -622,13 +634,14 @@ export default function NameLabels({ variant = "names" }) {
       </label>
       {num("Código do pedido", "codeSize", "pt", 0.5)}
       {num("Emoji (× texto)", "emojiScale", "×", 0.05)}
-      <button className="bs" style={{ marginTop: 6, ...small }} onClick={() => setOpts({ ...DEFAULT_OPTS, ...V.defaults, orderCode: opts.orderCode, nameFont: opts.nameFont, letter: opts.letter, cmyk: opts.cmyk, whiteSpot: opts.whiteSpot, varnishSpot: opts.varnishSpot })}>Restaurar padrão</button>
+      <button className="bs" style={{ marginTop: 6, ...small }} onClick={() => setOpts({ ...DEFAULT_OPTS, ...V.defaults, orderCode: opts.orderCode, store: opts.store, nameFont: opts.nameFont, letter: opts.letter, cmyk: opts.cmyk, whiteSpot: opts.whiteSpot, varnishSpot: opts.varnishSpot })}>Restaurar padrão</button>
     </div>
   </>;
 
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20, animation: "fadeIn .3s" }}>
+      <datalist id="lojas-cabecalho">{STORES.map(l => <option key={l} value={l} />)}</datalist>
       {!isDtf && <div style={{ display: "flex", gap: 6 }}>
         {[["names", "Etiquetas de nome"], ["art", "Arquivo (upload)"]].map(([m, l]) => (
           <button key={m} className={mode === m ? "bp" : "bs"} style={{ padding: "8px 16px", fontSize: 13 }} onClick={() => setMode(m)}>{l}</button>
@@ -642,6 +655,11 @@ export default function NameLabels({ variant = "names" }) {
               <span style={{ width: 120, fontWeight: 600 }}>Código do pedido</span>
               <input value={opts.orderCode} onChange={e => up("orderCode", e.target.value)} placeholder="ex.: 251101ABC123"
                 style={{ flex: 1, padding: "7px 9px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 13, fontFamily: "monospace" }} />
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--t2)", marginBottom: 14 }}>
+              <span style={{ width: 120, fontWeight: 600 }}>Loja</span>
+              <input value={opts.store || ""} onChange={e => up("store", e.target.value)} list="lojas-cabecalho" placeholder="ex.: Casa do Condi"
+                style={{ flex: 1, padding: "7px 9px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 13 }} />
             </label>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
               <h3 style={{ fontSize: 15, flex: 1 }}>Nomes</h3>
@@ -708,7 +726,7 @@ export default function NameLabels({ variant = "names" }) {
             <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--t2)" }}>
               <input type="checkbox" checked={opts.roleUpper} onChange={e => up("roleUpper", e.target.checked)} /> Linhas em Times em MAIÚSCULAS
             </label>
-            <button className="bs" style={{ marginTop: 6, ...small }} onClick={() => setOpts({ ...DEFAULT_OPTS, defaultRole: opts.defaultRole, orderCode: opts.orderCode, letter: opts.letter, cmyk: opts.cmyk, nameFont: opts.nameFont, lines: opts.lines, defaultTop: opts.defaultTop, whiteSpot: opts.whiteSpot, varnishSpot: opts.varnishSpot })}>Restaurar padrão</button>
+            <button className="bs" style={{ marginTop: 6, ...small }} onClick={() => setOpts({ ...DEFAULT_OPTS, defaultRole: opts.defaultRole, orderCode: opts.orderCode, store: opts.store, letter: opts.letter, cmyk: opts.cmyk, nameFont: opts.nameFont, lines: opts.lines, defaultTop: opts.defaultTop, whiteSpot: opts.whiteSpot, varnishSpot: opts.varnishSpot })}>Restaurar padrão</button>
           </div>
           </>}
         </div>
