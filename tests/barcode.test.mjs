@@ -10,6 +10,7 @@ test('takes the Shopee order code without the cartela suffix', () => {
   assert.equal(barcodeText('251206ABCD12_1'), '251206ABCD12');
   assert.equal(barcodeText('251206ABCD12_2 · 1/2 · DTF UV PRETO'), '251206ABCD12');
   assert.equal(barcodeText('ELABCDEFGH-3'), 'ELABCDEFGH');
+  assert.equal(barcodeText('2612079X8HN991_2-2'), '2612079X8HN991');
 });
 
 test('encodes Code 128 with start, checksum and stop', () => {

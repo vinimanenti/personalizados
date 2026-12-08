@@ -119,3 +119,14 @@ test('spreadsheet formulas are neutralized and round-trip without repeated apost
     assert.equal(exportNamesCsv([parsed]), csv);
   }
 });
+
+test('names CSV accepts suffixes like _2-2 and notes after the order code', () => {
+  const csv = 'ID,Nome_1,Nome_2,Nome_3,Observação\n261201P0R60V68_ já tem 1 impressa,Malu,,,\n2612079X8HN991_2-2,Maitê Costa,,,\n2612079X8HN991_1-2,Izadora Ramos,,,\n2612079XDFXXXK,Davi M. Gonçalves,,,conferir sobrenome';
+  const orders = parseNamesCsv(csv);
+  assert.deepEqual(orders.map(o => o.id), ['261201P0R60V68', '2612079X8HN991_2-2', '2612079X8HN991_1-2', '2612079XDFXXXK']);
+  assert.equal(orders[0].note, 'já tem 1 impressa');
+  assert.equal(orders[3].note, 'conferir sobrenome');
+  assert.deepEqual(orders.map(o => o.names.map(n => n.name)), [['Malu'], ['Maitê Costa'], ['Izadora Ramos'], ['Davi M. Gonçalves']]);
+  assert.throws(() => parseNamesCsv('ID,Nome\n já tem,Ana'));
+});
+

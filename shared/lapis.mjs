@@ -7,6 +7,17 @@ function validId(id) {
   if (typeof id !== 'string' || !ID_PATTERN.test(id)) throw new Error('Código de pedido inválido.');
   return id;
 }
+// ID vindo da planilha: aceita anotação depois do código ("261201P0R60V68_ já tem 1 impressa").
+// O código é o começo (letras, números, _ e -, sem _ ou - sobrando no fim); o resto vira observação.
+function splitCsvId(raw) {
+  const value = String(raw || '').trim();
+  if (ID_PATTERN.test(value)) return { id: value, note: '' };
+  const start = /^[A-Za-z0-9][A-Za-z0-9_-]*/u.exec(value);
+  // O código precisa terminar num espaço ou pontuação (não no meio de uma palavra, como em "já").
+  const next = start ? value[start[0].length] : '';
+  const id = start && (!next || /[\s(),;:]/u.test(next)) ? start[0].replace(/[_-]+$/u, '') : '';
+  return { id: validId(id), note: value.slice(start ? start[0].length : 0).trim() };
+}
 function validName(name) {
   if (typeof name !== 'string' || !name.trim() || name.trim().length > 120 || /[\u0000-\u001f\u007f]/u.test(name)) {
     throw new Error('Nome inválido.');
@@ -242,9 +253,12 @@ export function parseNamesCsv(text) {
   const idIndex = headers.indexOf('ID');
   const nameIndexes = headers.includes('NOME1') ? ['NOME1', 'NOME2', 'NOME3'].map(value => headers.indexOf(value)).filter(i => i >= 0) : [headers.indexOf('NOME')];
   if (idIndex < 0 || nameIndexes[0] < 0 || new Set(headers).size !== headers.length) throw new Error('CSV deve conter ID,Nome ou ID,Nome1,Nome2,Nome3.');
+  const noteIndex = headers.findIndex(h => h.startsWith('OBS'));
   const entries = rows.map(row => {
     if (row.length !== headers.length) throw new Error('Quantidade de colunas inválida no CSV.');
-    return { id: validId(unprotectCsv(row[idIndex]).trim()), names: nameIndexes.map(i => unprotectCsv(row[i]).trim()).filter(Boolean) };
+    const { id, note } = splitCsvId(unprotectCsv(row[idIndex]));
+    const obs = noteIndex >= 0 ? unprotectCsv(row[noteIndex]).trim() : '';
+    return { id, note: [note, obs].filter(Boolean).join(' · ').slice(0, 200), names: nameIndexes.map(i => unprotectCsv(row[i]).trim()).filter(Boolean) };
   });
   const seen = new Set();
   for (const entry of entries) { if (seen.has(entry.id)) throw new Error('ID duplicado no CSV.'); seen.add(entry.id); }
@@ -262,6 +276,7 @@ export function parseNamesCsv(text) {
     const isSibling = numbers && numbers.length > 1 && !seen.has(match[1]) && numbers.slice().sort((a,b) => a-b).every((n,i) => n === i + 1);
     const id = isSibling ? match[1] : entry.id;
     const order = groups.get(id) || { id, names: [], status: 'not_found', reason: '', text: '' };
+    if (entry.note) order.note = [order.note, entry.note].filter(Boolean).join(' · ');
     for (const name of entry.names) if (!missingName(name)) order.names.push({ name: validName(name), quantity: null, evidence: '', sequence: isSibling ? Number(match[2]) : 0 });
     if (order.names.length) order.status = 'found';
     groups.set(id, order);

@@ -16,9 +16,9 @@ const PATTERNS = (
 const START_B = 104, START_C = 105, CODE_B = 100, CODE_C = 99, STOP = 106;
 export const QUIET = 10; // zona livre de cada lado, em módulos
 
-// Texto que vai no código: só o número do pedido, sem o sufixo de cartela (" · 1/2 · material")
-// nem o sufixo de nome/kit ("_1", "_2" do CSV de nomes, "-1" dos pedidos do site) ("ABC123 · 1/2 · DTF UV" → "ABC123").
-export const barcodeText = pedido => String(pedido || '').split('·')[0].trim().replace(/[_-]\d{1,3}$/, '');
+// Texto que vai no código: só o número do pedido — o começo do texto, em letras e números.
+// Fica de fora tudo o que vem depois: " · 1/2 · material", "_1", "_2-2", "-1", anotações etc.
+export const barcodeText = pedido => (/^[A-Za-z0-9]+/u.exec(String(pedido || '').trim()) || [''])[0];
 
 // Símbolos Code 128 (com start, checksum e stop). Usa o conjunto C (2 dígitos por símbolo) nos
 // trechos de 4+ dígitos e o B no resto. null quando o texto tem caractere fora do ASCII 32–126.

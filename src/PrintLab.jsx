@@ -83,7 +83,7 @@ function autoQty(names) {
 function parseCSV(text) {
   return parseNamesCsv(text).filter(order => order.names.length > 0).map(order => {
     const fields = toLabelFields(order);
-    return { pedido: order.id, dataEnvio: "", labels: buildLabels(fields), fields, names: fields.map(f => f.nome) };
+    return { pedido: order.id, dataEnvio: "", labels: buildLabels(fields), fields, names: fields.map(f => f.nome), obs: order.note || "" };
   });
 }
 
@@ -547,6 +547,7 @@ export default function PrintLab() {
                     <div style={{ flex: 1, overflow: "hidden" }}>
                       <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: t1 }}>{(p.names || []).join(" | ") || "(vazio)"}</div>
                       {p.pedido && <div style={{ fontSize: 10, color: t3, marginTop: 1 }}>{p.pedido}</div>}
+                      {p.obs && <div style={{ fontSize: 10, color: "#e8a33d", marginTop: 1, fontWeight: 600 }}>⚠ {p.obs}</div>}
                     </div>
                     <button onClick={ev => { ev.stopPropagation(); setExpQ(isX ? null : i); }} style={{ background: "none", border: `1px solid ${brd}`, borderRadius: 6, color: isX ? accent : t3, fontSize: 10, padding: "2px 8px", fontWeight: 600, cursor: "pointer" }}>{isX ? "^" : "v"}</button>
                     <button onClick={ev => { ev.stopPropagation(); rmPage(i); }} style={{ background: "none", border: "none", color: "#ef4444", fontSize: 13, opacity: 0.5, cursor: "pointer" }}>X</button>
