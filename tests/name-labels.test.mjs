@@ -18,7 +18,7 @@ test('keeps hyphenated names intact', () => {
 
 test('packs rows with exact ink gap and wraps at sheet width', () => {
   const box = { minX: -40, maxX: 40, minY: -10, maxY: 8 }; // 80 x 18 mm
-  const [sheet] = packLabels([box, box, box, box], { sheetW: 290, margin: 0, gap: 6 });
+  const [sheet] = packLabels([box, box, box, box], { sheetW: 290, margin: 0, gap: 6, centerGap: 0 });
   const xs = sheet.placed.map(p => p.x + box.minX);
   assert.deepEqual(xs, [0, 86, 172, 0]);              // 3 cabem em 290 (80*3+12=252), o 4º quebra
   assert.equal(sheet.placed[3].y - sheet.placed[0].y, 18 + 6);
@@ -109,7 +109,7 @@ import { optimizeLabels, rotateBox } from '../src/lib/name-labels.mjs';
 
 test('optimizeLabels reorders and stands names up only when that saves material', () => {
   const box = (w, h, tag) => ({ d: 'M0 0Z', minX: 0, maxX: w, minY: -h, maxY: 0, tag });
-  const opts = { sheetW: 100, gap: 5, margin: 0, maxSheetH: 0 };
+  const opts = { sheetW: 100, gap: 5, margin: 0, maxSheetH: 0, centerGap: 0 };
   const total = order => packLabels(order, opts).reduce((sum, s) => sum + s.contentH, 0);
   // Wide + narrow alternated: the list order wastes the end of every row.
   const list = [box(60, 10, 'a'), box(60, 10, 'b'), box(35, 10, 'c'), box(35, 10, 'd')];
@@ -132,5 +132,34 @@ test('optimizeLabels reorders and stands names up only when that saves material'
   // A sheet height limit is respected: a 140 mm label cannot stand on a 100 mm sheet.
   assert.equal(optimizeLabels([box(140, 20), box(30, 10)], { ...opts, maxSheetH: 100 }).some(b => b.rot), false);
   assert.equal(rotateBox(box(90, 20)).maxY - rotateBox(box(90, 20)).minY, 90);
+});
+
+test('center cut strip: no label crosses the 3 mm in the middle of the 290 mm width', () => {
+  const box = { minX: -30, maxX: 30, minY: -9, maxY: 9 }; // 60 x 18 mm
+  const sheets = packLabels(Array(9).fill(box), { sheetW: 290, margin: 0, gap: 6, centerGap: 3 });
+  const [sheet] = sheets;
+  const cutA = (290 - 3) / 2, cutB = cutA + 3;
+  for (const p of sheet.placed) {
+    const left = p.x + box.minX, right = p.x + box.maxX;
+    assert.ok(right <= cutA + 1e-6 || left >= cutB - 1e-6, `label at ${left}-${right} crosses the cut strip`);
+  }
+  // 2 per half (60+6+60 = 126 <= 143.5), so 4 per row.
+  assert.deepEqual(sheet.placed.slice(0, 4).map(p => +(p.x + box.minX).toFixed(2)), [0, 66, 146.5, 212.5]);
+  assert.equal(sheet.cutX, 145);
+  // Default is 3 mm.
+  const [def] = packLabels([box, box, box], { sheetW: 290, margin: 0, gap: 6 });
+  assert.equal(def.cutX, 145);
+  // A label wider than half the sheet takes the whole row alone.
+  const wide = { minX: 0, maxX: 200, minY: -9, maxY: 9 };
+  const [w] = packLabels([box, wide, box], { sheetW: 290, margin: 0, gap: 6, centerGap: 3 });
+  assert.deepEqual(w.placed.map(p => p.y), [9, 9 + 18 + 6, 9 + 2 * (18 + 6)]);
+});
+
+test('optimizeLabels fills each half of the sheet when there is a center cut', () => {
+  const box = (w, h) => ({ d: 'M0 0Z', minX: 0, maxX: w, minY: -h, maxY: 0 });
+  const opts = { sheetW: 290, gap: 6, margin: 0, maxSheetH: 0, centerGap: 3 };
+  const order = optimizeLabels([box(70, 10), box(70, 10), box(60, 10), box(60, 10)], opts);
+  const [sheet] = packLabels(order, opts);
+  for (const p of sheet.placed) assert.ok(p.x + p.box.maxX - p.box.minX <= 143.5 + 1e-6 || p.x >= 146.5 - 1e-6);
 });
 

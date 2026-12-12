@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_OPTS, parseEntries, buildLabel, buildPencilLabel, rotateBox, buildCode, buildHeader, packLabels, optimizeLabels, sheetToSvg, pdfLayers, sheetContent, stackSheets, letterCmyk, cmykToHex, emojisIn, stripIcons, setIcon, mapListNames, PART_SEP, nameIndex, COLOR_PRESETS, PENCIL_COLORS, pencilInk, expandPencilRows, parsePencilList } from "../lib/name-labels.mjs";
+import { DEFAULT_OPTS, parseEntries, buildLabel, buildPencilLabel, rotateBox, buildCode, buildHeader, laneWidth, packLabels, optimizeLabels, sheetToSvg, pdfLayers, sheetContent, stackSheets, letterCmyk, cmykToHex, emojisIn, stripIcons, setIcon, mapListNames, PART_SEP, nameIndex, COLOR_PRESETS, PENCIL_COLORS, pencilInk, expandPencilRows, parsePencilList } from "../lib/name-labels.mjs";
 import { loadEmojiArt } from "../lib/emoji-art.mjs";
 import { ART_KINDS, fitArtBoxes, planRotation } from "../lib/art-upload.mjs";
 import { saveArtFile, loadArtFile, deleteArtFile } from "../lib/art-store.js";
@@ -80,7 +80,7 @@ function layoutJob(text, opts, loaded) {
 function layoutPencilJob(names, opts, loaded) {
   const f = PENCIL_FONTS[opts.nameFont] || PENCIL_FONTS.cookie;
   const font = loaded.names[opts.nameFont] || Object.values(loaded.names)[0];
-  const W = opts.sheetW - 2 * opts.margin;
+  const W = laneWidth(opts); // metade da folha quando há faixa de corte no meio
   const upright = [], flat = [];
   for (const n of names.filter(n => n.name.trim())) {
     const label = buildPencilLabel(n.name, font, { ...opts, upper: !!f.upper });
@@ -101,7 +101,7 @@ function layoutPencilJob(names, opts, loaded) {
 // Com autoRotate, parte das cópias pode ser girada 90° para gastar menos altura de rolo.
 function layoutArtJob(job, loaded, prepared) {
   const o = { ...DEFAULT_OPTS, ...job.opts };
-  const boxes = fitArtBoxes(job.qty, job.w, job.h, { W: o.sheetW - 2 * o.margin, gap: o.gap, autoRotate: job.autoRotate !== false }, { artId: job.id, preview: prepared?.preview });
+  const boxes = fitArtBoxes(job.qty, job.w, job.h, { W: laneWidth(o), gap: o.gap, autoRotate: job.autoRotate !== false }, { artId: job.id, preview: prepared?.preview });
   return packLabels(boxes, job.opts, buildHeader({ role: loaded.role, header: loaded.header }, job.opts));
 }
 
@@ -500,6 +500,7 @@ export default function NameLabels({ variant = "names" }) {
       <h3 style={{ fontSize: 15, marginBottom: 4 }}>Folha</h3>
       {num("Largura da folha", "sheetW", "mm")}
       {num("Altura máx.", "maxSheetH", "mm (0 = rolo)")}
+      {num("Faixa de corte", "centerGap", "mm no meio (0 = sem)")}
       {num("Margem", "margin", "mm", 0.5)}
       {num("Espaço entre", "gap", "mm", 0.5)}
       {num("Código do pedido", "codeSize", "pt", 0.5)}
@@ -625,6 +626,7 @@ export default function NameLabels({ variant = "names" }) {
       <h3 style={{ fontSize: 15, marginBottom: 4 }}>Folha e texto</h3>
       {num("Largura da folha", "sheetW", "mm")}
       {num("Altura máx.", "maxSheetH", "mm (0 = rolo)")}
+      {num("Faixa de corte", "centerGap", "mm no meio (0 = sem)")}
       {num("Margem", "margin", "mm", 0.5)}
       {num("Espaço entre", "gap", "mm", 0.5)}
       {num("Tamanho da fonte", "nameSize", "pt", 0.5)}
@@ -709,6 +711,7 @@ export default function NameLabels({ variant = "names" }) {
             </label>
             {num("Largura da folha", "sheetW", "mm")}
             {num("Altura máx.", "maxSheetH", "mm (0 = rolo)")}
+      {num("Faixa de corte", "centerGap", "mm no meio (0 = sem)")}
             {num("Margem", "margin", "mm", 0.5)}
             {num("Espaço entre", "gap", "mm", 0.5)}
             {num("Nome", "nameSize", "pt", 0.5)}
@@ -749,7 +752,7 @@ export default function NameLabels({ variant = "names" }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 16, maxHeight: "75vh", overflow: "auto" }}>
             {sheets.map((s, i) => (
               <div key={i} style={{ background: mode === "art" ? "repeating-conic-gradient(#d6d6d6 0 25%, #f4f4f4 0 50%) 0 0/16px 16px" : opts.letter === "white" ? "#3a3d45" : isDtf && pencilEntries.some(e => e.color === "branca") ? "#9aa0aa" : "#fff", borderRadius: 4, boxShadow: "0 1px 6px rgba(0,0,0,.3)" }}
-                dangerouslySetInnerHTML={{ __html: sheetToSvg(s, { fill: letterFill(opts), codeFill: "#000", art }).replace(/width="[^"]+" height="[^"]+"/, 'width="100%" style="display:block"') }} />
+                dangerouslySetInnerHTML={{ __html: sheetToSvg(s, { fill: letterFill(opts), codeFill: "#000", art, guides: true }).replace(/width="[^"]+" height="[^"]+"/, 'width="100%" style="display:block"') }} />
             ))}
           </div>
         </div>

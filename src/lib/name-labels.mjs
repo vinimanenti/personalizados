@@ -11,6 +11,7 @@ export const DEFAULT_OPTS = {
   sheetW: 290,      // largura da folha (mm)
   maxSheetH: 0,     // altura máxima por folha (mm); 0 = rolo contínuo
   margin: 0,        // margem da folha (mm)
+  centerGap: 3,     // faixa sem impressão no meio da largura, para cortar a folha ao meio (mm); 0 = sem faixa
   gap: 6,           // espaço entre etiquetas (mm), medido na tinta
   nameFont: "greatvibes", // fonte do nome (ver NAME_FONTS em NameLabels.jsx)
   nameSize: 32,     // pt
@@ -274,7 +275,7 @@ export const HEADER = {
   w: 285.37, h: 7.75,
   bar: { w: 1.725, inks: [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0], [0, 0, 0, 1]] }, // M, Y, C, K
   store: { x: 21.84, base: 6.69, maxRight: 88 },
-  code: { x: 94.49, base: 5.71, maxRight: 144 },
+  code: { x: 94.49, base: 5.71, maxRight: 142 }, // até 142 mm: não invade a faixa de corte do meio (143,5–146,5 mm)
   barcode: { cx: 177.82, y: 1.06, h: 5.67, maxW: 60.16, module: 0.4 },
   sizePt: 13.8, // Montserrat Bold
 };
@@ -316,20 +317,44 @@ export function buildHeader(fonts, opts) {
 // Recebe caixas { minX, maxX, minY, maxY } (relativas à origem da etiqueta) e devolve
 // folhas com { x, y } = posição da origem de cada etiqueta. Com `code`, cada folha
 // leva o código no canto superior esquerdo e as etiquetas começam `gap` abaixo dele.
+// Faixas da largura onde as etiquetas podem ficar. Com `centerGap`, a folha vira duas metades
+// separadas por uma faixa sem impressão no meio (para cortar ali); nenhuma etiqueta atravessa a faixa.
+export function sheetLanes(opts) {
+  const o = { ...DEFAULT_OPTS, ...opts };
+  const usable = o.sheetW - 2 * o.margin, cut = Math.max(0, +o.centerGap || 0);
+  if (!cut || cut >= usable) return [{ x0: 0, w: usable }];
+  const half = (usable - cut) / 2;
+  return [{ x0: 0, w: half }, { x0: half + cut, w: half }];
+}
+
+/** Largura útil de uma faixa (a metade da folha, quando há faixa de corte no meio). */
+export const laneWidth = opts => Math.max(...sheetLanes(opts).map(l => l.w));
+
 export function packLabels(boxes, opts, code = null) {
   const o = { ...DEFAULT_OPTS, ...opts };
   const usable = o.sheetW - 2 * o.margin;
+  const laneDefs = sheetLanes(o);
   const rows = [];
   let row = null;
+  const newRow = () => { row = { items: [], lanes: laneDefs.map(l => ({ ...l, used: 0, n: 0 })), up: 0, down: 0, full: false }; rows.push(row); };
+  // Lugar da etiqueta na linha atual: a primeira faixa (metade) onde ela ainda cabe.
+  const slot = w => row && !row.full ? row.lanes.find(l => (l.n ? l.used + o.gap + w : w) <= l.w + 1e-6) : null;
   for (const box of boxes) {
     const w = box.maxX - box.minX;
-    if (!row || (row.items.length && row.w + o.gap + w > usable + 1e-6)) {
-      row = { items: [], w: 0, up: 0, down: 0 };
-      rows.push(row);
+    let lane = slot(w);
+    if (!lane) {
+      if (!row || row.items.length) newRow();
+      lane = slot(w);
     }
-    if (row.items.length) row.w += o.gap;
-    row.items.push({ box, left: row.w });
-    row.w += w;
+    if (lane) {
+      if (lane.n) lane.used += o.gap;
+      row.items.push({ box, left: lane.x0 + lane.used });
+      lane.used += w; lane.n++;
+    } else {
+      // Mais larga que meia folha: ocupa a linha inteira sozinha (atravessa a faixa de corte).
+      row.items.push({ box, left: 0 });
+      row.full = true;
+    }
     row.up = Math.max(row.up, -box.minY);
     row.down = Math.max(row.down, box.maxY);
   }
@@ -356,6 +381,8 @@ export function packLabels(boxes, opts, code = null) {
     sheet.contentH = y;
   }
   for (const s of sheets) {
+    // Centro da faixa de corte (mm, na folha), para a prévia desenhar a linha de corte.
+    if (laneDefs.length > 1) s.cutX = o.margin + (laneDefs[0].w + laneDefs[1].x0) / 2;
     s.w = o.sheetW;
     s.h = o.maxSheetH > 0 ? o.maxSheetH : Math.ceil((s.contentH + 2 * o.margin) * 10) / 10;
   }
@@ -368,7 +395,7 @@ export function packLabels(boxes, opts, code = null) {
 // Um nome mais largo que a folha vai em pé sempre que couber assim. Empate fica com a lista original.
 export function optimizeLabels(boxes, opts, code = null) {
   const o = { ...DEFAULT_OPTS, ...opts };
-  const usable = o.sheetW - 2 * o.margin;
+  const usable = laneWidth(o); // com faixa de corte, cada metade é uma "linha" independente
   const limit = o.maxSheetH > 0 ? o.maxSheetH - 2 * o.margin - (code ? code.maxY - code.minY + o.gap : 0) : Infinity;
   const W = b => b.maxX - b.minX, H = b => b.maxY - b.minY;
   const rotated = new Map();
@@ -434,7 +461,7 @@ export function rotateBox(box) {
 const emojiShapeD = (e, s) => (e.rot ? mapPath(s.d, (u, v) => [v, 1 - u]) : s.d);
 
 // `art`: Map emoji → [{ d, fill }] (coordenadas 0–1), de emoji-art.mjs. Emoji ainda não carregado não aparece.
-export function sheetToSvg(sheet, { fill = "#000", codeFill = "#000", art = null } = {}) {
+export function sheetToSvg(sheet, { fill = "#000", codeFill = "#000", art = null, guides = false } = {}) {
   const bars = sheet.code?.box.bars ? `<g transform="translate(${fmt(sheet.code.x)} ${fmt(sheet.code.y)})">${sheet.code.box.bars.map(b => `<rect x="${fmt(b.x)}" y="${fmt(b.y)}" width="${fmt(b.w)}" height="${fmt(b.h)}" fill="${cmykToHex(b.cmyk)}"/>`).join("")}</g>` : "";
   const code = sheet.code ? `<g fill="${codeFill}">${svgPath(sheet.code)}</g>${bars}` : "";
   const emojis = sheetEmojis(sheet).map(e => {
@@ -451,7 +478,9 @@ export function sheetToSvg(sheet, { fill = "#000", codeFill = "#000", art = null
     const c = letterCmyk(p.box.ink);
     return svgPath(p).replace("<path ", `<path fill="${c ? cmykToHex(c) : "#fff"}" `);
   }).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sheet.w}mm" height="${sheet.h}mm" viewBox="0 0 ${sheet.w} ${sheet.h}">${code}<g fill="${fill}">${texts}</g>${emojis}${arts}</svg>`;
+  // Linha de corte (só na prévia): tracejada no meio da faixa sem impressão.
+  const cut = guides && sheet.cutX ? `<line x1="${fmt(sheet.cutX)}" y1="0" x2="${fmt(sheet.cutX)}" y2="${sheet.h}" stroke="#e5484d" stroke-width="0.35" stroke-dasharray="2 1.5"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sheet.w}mm" height="${sheet.h}mm" viewBox="0 0 ${sheet.w} ${sheet.h}">${code}<g fill="${fill}">${texts}</g>${emojis}${arts}${cut}</svg>`;
 }
 
 // Camadas do RIP, na ordem em que são impressas: CMYK > Branco > Verniz.

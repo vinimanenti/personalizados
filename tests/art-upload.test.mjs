@@ -26,7 +26,7 @@ test('alpha becomes a 1-bit stencil (0 = paint), rows padded to bytes', () => {
 });
 
 test('art copies pack in rows with gap', () => {
-  const sheets = packLabels(artBoxes(5, 80, 40), { sheetW: 290, gap: 6, margin: 0 });
+  const sheets = packLabels(artBoxes(5, 80, 40), { sheetW: 290, gap: 6, margin: 0, centerGap: 0 });
   assert.equal(sheets[0].placed.length, 5);
   assert.deepEqual(sheets[0].placed.map(p => [p.x, p.y]), [[0, 40], [86, 40], [172, 40], [0, 86], [86, 86]]);
   assert.equal(sheets[0].h, 86);
