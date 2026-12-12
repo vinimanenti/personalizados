@@ -516,6 +516,35 @@ export default function PrintLab({ variant = "classic" }) {
             );
   };
 
+  // Edição dos nomes do pedido selecionado (painel à direita da visualização).
+  const pageEditor = (i, p) => (
+    <>
+      {p.fields.map((f, fi) => {
+        if (!f.nome.trim() && fi > 0) return null;
+        return (
+          <div key={fi} style={{ marginBottom: fi < p.fields.length - 1 ? 10 : 0 }}>
+            <div style={{ display: "flex", gap: 6, marginBottom: 5 }} onClick={ev => ev.stopPropagation()}>
+              <input value={f.nome} onChange={ev => upQF(i, fi, "nome", ev.target.value)} placeholder={`Nome ${fi + 1}`}
+                style={{ flex: 1, fontSize: 14, padding: "8px 10px", borderRadius: 8, border: `1px solid ${brd}`, background: cardBg, color: t1, fontFamily: "inherit", outline: "none" }} />
+              <span style={{ fontSize: 11, color: t3, alignSelf: "center", flexShrink: 0, fontFamily: "monospace" }}>{f.qty}</span>
+            </div>
+            <div style={{ display: "flex", gap: 4, alignItems: "center", marginBottom: 4 }} onClick={ev => ev.stopPropagation()}>
+              <span style={{ fontSize: 9, color: t3, fontWeight: 600 }}>FONTE</span>
+              {FK.map(k => (
+                <button key={k} onClick={() => upQF(i, fi, "font", k)} style={{ padding: "3px 10px", borderRadius: 8, border: `1px solid ${f.font === k ? accent : brd}`, background: f.font === k ? accentBg : "transparent", color: f.font === k ? accent : t3, fontSize: 10, fontWeight: 600, fontFamily: FONTS[k].css, cursor: "pointer" }}>{FONTS[k].label}</button>
+              ))}
+            </div>
+            {!mesa && <div style={{ display: "flex", gap: 4, alignItems: "center" }} onClick={ev => ev.stopPropagation()}>
+              <span style={{ fontSize: 9, color: t3, fontWeight: 600 }}>TAM</span>
+              <input type="range" min="8" max="120" step="1" value={f.fs} onChange={ev => upQF(i, fi, "fs", ev.target.value)} style={{ flex: 1 }} />
+              <span style={{ fontSize: 12, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 30, textAlign: "right" }}>{f.fs}pt</span>
+            </div>}
+          </div>
+        );
+      })}
+    </>
+  );
+
   /* ─── Styles adapted for dark theme ─── */
   const cardBg = "var(--card, #1e1e2e)";
   const brd = "var(--brd, #333)";
@@ -672,10 +701,9 @@ export default function PrintLab({ variant = "classic" }) {
               <span style={{ fontSize: 11, color: t3, fontFamily: "monospace" }}>{total} pag | {Math.ceil(total / perPdf)} PDF{Math.ceil(total / perPdf) > 1 ? "s" : ""}</span>
             </div>
             {pages.map((p, i) => {
-              const isX = expQ === i;
-              const isSel = pvIdx === i;
+                            const isSel = pvIdx === i;
               return (
-                <div key={i} style={{ marginBottom: 4, borderRadius: 8, overflow: "hidden", border: `1px solid ${isSel ? accent : isX ? t3 : brd}`, background: isSel ? accentBg : cardBg, transition: "border-color 0.12s" }}>
+                <div key={i} style={{ marginBottom: 4, borderRadius: 8, overflow: "hidden", border: `1px solid ${isSel ? accent : brd}`, background: isSel ? accentBg : cardBg, transition: "border-color 0.12s" }}>
                   <div onClick={() => setPvIdx(i)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", cursor: "pointer", minHeight: 38 }}>
                     <span style={{ fontSize: 11, color: t3, fontWeight: 600, fontFamily: "monospace", minWidth: 22 }}>{String(i + 1).padStart(2, "0")}</span>
                     <div style={{ flex: 1, overflow: "hidden" }}>
@@ -683,36 +711,8 @@ export default function PrintLab({ variant = "classic" }) {
                       {p.pedido && <div style={{ fontSize: 10, color: t3, marginTop: 1 }}>{p.pedido}</div>}
                       {p.obs && <div style={{ fontSize: 10, color: "#e8a33d", marginTop: 1, fontWeight: 600 }}>⚠ {p.obs}</div>}
                     </div>
-                    <button onClick={ev => { ev.stopPropagation(); setExpQ(isX ? null : i); }} style={{ background: "none", border: `1px solid ${brd}`, borderRadius: 6, color: isX ? accent : t3, fontSize: 10, padding: "2px 8px", fontWeight: 600, cursor: "pointer" }}>{isX ? "^" : "v"}</button>
                     <button onClick={ev => { ev.stopPropagation(); rmPage(i); }} style={{ background: "none", border: "none", color: "#ef4444", fontSize: 13, opacity: 0.5, cursor: "pointer" }}>X</button>
                   </div>
-                  {isX && (
-                    <div style={{ padding: "8px 12px 12px", borderTop: `1px solid ${brd}`, background: "var(--bg, #12121a)" }}>
-                      {p.fields.map((f, fi) => {
-                        if (!f.nome.trim() && fi > 0) return null;
-                        return (
-                          <div key={fi} style={{ marginBottom: fi < p.fields.length - 1 ? 10 : 0 }}>
-                            <div style={{ display: "flex", gap: 6, marginBottom: 5 }} onClick={ev => ev.stopPropagation()}>
-                              <input value={f.nome} onChange={ev => upQF(i, fi, "nome", ev.target.value)} placeholder={`Nome ${fi + 1}`}
-                                style={{ flex: 1, fontSize: 13, padding: "7px 10px", borderRadius: 8, border: `1px solid ${brd}`, background: cardBg, color: t1, fontFamily: "inherit", outline: "none" }} />
-                              <span style={{ fontSize: 11, color: t3, alignSelf: "center", flexShrink: 0, fontFamily: "monospace" }}>{f.qty}</span>
-                            </div>
-                            <div style={{ display: "flex", gap: 4, alignItems: "center", marginBottom: 4 }} onClick={ev => ev.stopPropagation()}>
-                              <span style={{ fontSize: 9, color: t3, fontWeight: 600 }}>FONTE</span>
-                              {FK.map(k => (
-                                <button key={k} onClick={() => upQF(i, fi, "font", k)} style={{ padding: "3px 10px", borderRadius: 8, border: `1px solid ${f.font === k ? accent : brd}`, background: f.font === k ? accentBg : "transparent", color: f.font === k ? accent : t3, fontSize: 10, fontWeight: 600, fontFamily: FONTS[k].css, cursor: "pointer" }}>{FONTS[k].label}</button>
-                              ))}
-                            </div>
-                            {!mesa && <div style={{ display: "flex", gap: 4, alignItems: "center" }} onClick={ev => ev.stopPropagation()}>
-                              <span style={{ fontSize: 9, color: t3, fontWeight: 600 }}>TAM</span>
-                              <input type="range" min="8" max="120" step="1" value={f.fs} onChange={ev => upQF(i, fi, "fs", ev.target.value)} style={{ flex: 1 }} />
-                              <span style={{ fontSize: 12, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 30, textAlign: "right" }}>{f.fs}pt</span>
-                            </div>}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
                 </div>
               );
             })}
@@ -827,6 +827,25 @@ export default function PrintLab({ variant = "classic" }) {
         </div>
         )}
       </div>
+
+      {/* Edição do pedido em visualização */}
+      {!isEd && pages[pvIdx] && (() => { const p = pages[pvIdx]; return (
+        <div style={{ width: 320, flexShrink: 0, alignSelf: "flex-start", position: "sticky", top: 16, background: cardBg, borderRadius: 14, border: `1px solid ${brd}`, overflow: "hidden" }}>
+          <div style={{ padding: "14px 18px", borderBottom: `1px solid ${brd}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontSize: 10, fontWeight: 600, color: t3, textTransform: "uppercase", letterSpacing: 1 }}>Editar pedido {pvIdx + 1}/{total}</span>
+              <button onClick={() => setPvIdx(-1)} style={{ background: "none", border: "none", color: t3, fontSize: 13, cursor: "pointer" }} title="Fechar">X</button>
+            </div>
+            {p.pedido && <div style={{ fontSize: 15, fontWeight: 700, color: t1, marginTop: 6, fontFamily: "monospace" }}>{p.pedido}</div>}
+            {p.obs && <div style={{ fontSize: 11, color: "#e8a33d", marginTop: 4, fontWeight: 600 }}>⚠ {p.obs}</div>}
+          </div>
+          <div style={{ padding: "14px 18px", maxHeight: "70vh", overflowY: "auto" }}>{pageEditor(pvIdx, p)}</div>
+          <div style={{ padding: "10px 18px", borderTop: `1px solid ${brd}`, display: "flex", gap: 6 }}>
+            <button onClick={() => setPvIdx(Math.max(0, pvIdx - 1))} disabled={pvIdx === 0} style={{ flex: 1, padding: "8px", borderRadius: 8, border: `1px solid ${brd}`, background: "transparent", color: t2, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{"< Anterior"}</button>
+            <button onClick={() => setPvIdx(pvIdx < total - 1 ? pvIdx + 1 : pvIdx)} disabled={pvIdx >= total - 1} style={{ flex: 1, padding: "8px", borderRadius: 8, border: `1px solid ${brd}`, background: "transparent", color: t2, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{"Próximo >"}</button>
+            <button onClick={() => rmPage(pvIdx)} style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(239,68,68,0.4)", background: "transparent", color: "#ef4444", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }} title="Tirar da fila">Remover</button>
+          </div>
+        </div>); })()}
     </div>
     </>
   );
