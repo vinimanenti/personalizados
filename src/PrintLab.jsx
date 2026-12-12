@@ -25,7 +25,23 @@ const HDR = {
   date: { x: 61.69, base: 11.27, size: 16, maxW: 42 },
   barcode: { cx: 136.49, top: 2.41, h: 7.92, maxW: 58.6, module: 0.35 },
   code: { x: 170.79, base: 8.45, size: 14.29, maxW: 53, subBase: 12.1, subSize: 8 },
+  kit: { x: 89.3, top: 2.41, w: 15, h: 7.92, size: 13 }, // selo vermelho "1 de 2" entre a data e o código de barras (fora da zona de silêncio dele)
 };
+// Pedido dividido (ID com _1, _2… ou _1-2): { n, total }. O total vem do próprio ID (_1-2), da
+// observação "Kit 1 de 2" ou de quantas partes do mesmo pedido estão na fila — o maior deles.
+function kitDe(pd, pages = []) {
+  const id = splitPedido(pd?.pedido).id, m = /_(\d+)(?:-(\d+))?\s*$/.exec(id);
+  if (!m) return null;
+  const n = Number(m[1]), base = barcodeText(id);
+  let total = Math.max(n, Number(m[2]) || 0, Number((/kit\s*\d+\s*de\s*(\d+)/i.exec(pd.obs || "") || [])[1]) || 0);
+  for (const p of pages) {
+    const o = splitPedido(p.pedido).id;
+    if (barcodeText(o) !== base) continue;
+    const mm = /_(\d+)(?:-\d+)?\s*$/.exec(o);
+    total = Math.max(total, mm ? Number(mm[1]) : 0, pages.filter(q => barcodeText(splitPedido(q.pedido).id) === base).length);
+  }
+  return n >= 1 ? { n, total } : null;
+}
 const HX = (PW - HDR.w) / 2, HY = (MT - HDR.h) / 2;
 // QR Code da loja (mm): logo depois do "Leia o QR Code" da arte, centralizado na altura do cabeçalho.
 const QR_MM = 15, QR_X = HX + HDR.w + 3, QR_Y = HY + HDR.h / 2 - QR_MM / 2, QR_RETS = qrRetangulos();
@@ -329,7 +345,7 @@ export default function PrintLab({ variant = "classic" }) {
   const upQF = (pi, fi, k, v) => {
     setPages(prev => {
       const n = [...prev]; const pg = { ...n[pi] }; const fl = [...pg.fields];
-      fl[fi] = { ...fl[fi], [k]: k === "fs" ? Number(v) : (k === "margem" || k === "altura") ? (v == null ? undefined : Math.round(Number(v) * 10) / 10) : v };
+      fl[fi] = { ...fl[fi], [k]: k === "fs" ? Number(v) : k === "qty" ? Math.max(0, Math.min(LPP, Math.round(Number(v) || 0))) : (k === "margem" || k === "altura") ? (v == null ? undefined : Math.round(Number(v) * 10) / 10) : v };
       if (k === "nome" || k === "qty") delete pg.importRevision;
       pg.fields = fl; pg.labels = buildLabels(fl);
       pg.names = fl.filter(f => f.nome.trim()).map(f => f.nome.trim());
@@ -447,6 +463,13 @@ export default function PrintLab({ variant = "classic" }) {
     // QR Code da loja (canto superior direito da folha).
     const q = pl.qr, qm = q.size / QR_ESCOLAR.length;
     for (const r of QR_RETS) pg.drawRectangle({ x: (q.x + r.x * qm) * MM, y: pageH - (q.y + (r.y + 1) * qm) * MM, width: r.w * qm * MM, height: qm * MM, color });
+    // Selo do kit: retângulo vermelho com "1 de 2" em branco.
+    if (pd.kit) {
+      const K = HDR.kit, t = `${pd.kit.n} de ${pd.kit.total}`, sz = fit(black, t, K.size, K.w - 2, 6);
+      pg.drawRectangle({ x: X(K.x), y: Y(K.top + K.h), width: K.w * k * MM, height: K.h * k * MM, color: hdr.red });
+      const cap = black.heightAtSize(sz, { descender: false }) * 0.72;
+      pg.drawText(t, { x: X(K.x + K.w / 2) - black.widthOfTextAtSize(t, sz) / 2, y: Y(K.top + K.h / 2) - cap / 2, size: sz, font: black, color: hdr.white });
+    }
     const bc = code128Bars(barcodeText(pd.pedido));
     if (bc) {
       const { m, x0 } = barcodeLayout(bc), B = HDR.barcode;
@@ -487,7 +510,7 @@ export default function PrintLab({ variant = "classic" }) {
       const faltando = [...usadas].filter(k => !fb[k]).map(k => FONTS[k]?.label || k);
       if (faltando.length) throw new Error(`A fonte ${faltando.join(" e ")} não carregou. O PDF não foi gerado para não sair com a fonte errada — recarregue a página (Ctrl+F5) e tente de novo.`);
       const ha = await loadHeaderAssets();
-      const allP = pages.map(p => ({ ...p, pedido: p.pedido || pedido, dataEnvio: p.dataEnvio || dataEnvio }));
+      const allP = pages.map(p => ({ ...p, pedido: p.pedido || pedido, dataEnvio: p.dataEnvio || dataEnvio, kit: kitDe(p, pages) }));
       // Mesa: kits do mesmo pedido (_1, _2…) ficam juntos no mesmo layout; até 10 layouts por PDF.
       const groups = mesa ? groupPDFs(packKits(allP, p => barcodeText(p.pedido)), MESA_LAYOUTS_PER_PDF) : groupPDFs(allP, perPdf);
       const lk = [];
@@ -511,7 +534,7 @@ export default function PrintLab({ variant = "classic" }) {
         // Cabeçalho: recortes da arte (caixas em pt, origem embaixo à esquerda) e as fontes dele.
         const tplPage = (await PDFDocument.load(ha.template)).getPage(0);
         const parts = await Promise.all(HDR.fixed.map(([x0, y0, x1, y1]) => doc.embedPage(tplPage, { left: x0 * MM, right: x1 * MM, bottom: (HDR.h - y1) * MM, top: (HDR.h - y0) * MM })));
-        const hdr = { parts, ink: PL.cmyk(0, 0, 0, 1), fonts: {
+        const hdr = { parts, ink: PL.cmyk(0, 0, 0, 1), red: PL.cmyk(0, 1, 1, 0), white: PL.cmyk(0, 0, 0, 0), fonts: {
           regular: await doc.embedFont(ha.regular, { subset: true }), black: await doc.embedFont(ha.black, { subset: true }), arial: await doc.embedFont(ha.arial, { subset: true }) } };
         if (mesa) {
           // Uma página só: a cada 10 pedidos outro layout, 4 cm abaixo do anterior.
@@ -568,6 +591,8 @@ export default function PrintLab({ variant = "classic" }) {
                 {date && txt(date, D.x, D.base - 1.6, { fontFamily: "'PL Montserrat'", fontWeight: 900, fontSize: D.size * pt })}
                 {id && txt(id, C.x, C.base - 1.5, { fontFamily: "Arial", fontSize: Math.min(C.size, C.size * 14 / Math.max(14, id.length)) * pt })}
                 {rest && txt(rest, C.x, C.subBase - 0.8, { fontFamily: "Arial", fontSize: Math.min(C.subSize, C.subSize * 26 / Math.max(26, rest.length)) * pt })}
+                {(() => { const kt = kitDe(pvP, pages), K = HDR.kit; return kt && (
+                  <div style={{ position: "absolute", left: K.x * k, top: K.top * k, width: K.w * k, height: K.h * k, background: "#e30613", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'PL Montserrat'", fontWeight: 900, fontSize: Math.min(K.size, K.size * 6 / Math.max(6, `${kt.n} de ${kt.total}`.length)) * pt, whiteSpace: "nowrap" }}>{kt.n} de {kt.total}</div>); })()}
                 {bc && (() => { const { m, x0 } = barcodeLayout(bc); return (
                   <svg width={bc.width * m * k} height={HDR.barcode.h * k} viewBox={`0 0 ${bc.width} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" style={{ position: "absolute", left: x0 * k, top: HDR.barcode.top * k }}>
                     {bc.bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={1} fill="#231f20" />)}
@@ -586,8 +611,15 @@ export default function PrintLab({ variant = "classic" }) {
             <div style={{ display: "flex", gap: 6, marginBottom: 5 }} onClick={ev => ev.stopPropagation()}>
               <input value={f.nome} onChange={ev => upQF(i, fi, "nome", ev.target.value)} placeholder={`Nome ${fi + 1}`}
                 style={{ flex: 1, fontSize: 14, padding: "8px 10px", borderRadius: 8, border: `1px solid ${brd}`, background: cardBg, color: t1, fontFamily: "inherit", outline: "none" }} />
-              <span style={{ fontSize: 11, color: t3, alignSelf: "center", flexShrink: 0, fontFamily: "monospace" }}>{f.qty}</span>
             </div>
+            {f.nome.trim() && <div style={{ display: "flex", gap: 3, alignItems: "center", marginBottom: 5 }} onClick={ev => ev.stopPropagation()}>
+              <span style={{ fontSize: 9, color: t3, fontWeight: 600, minWidth: 30 }}>QTD</span>
+              {QO.map(q => (
+                <button key={q} onClick={() => upQF(i, fi, "qty", q)} style={{ flex: 1, padding: "4px 0", borderRadius: 6, border: `1px solid ${f.qty === q ? accent : brd}`, background: f.qty === q ? accentBg : "transparent", color: f.qty === q ? accent : t3, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{q}</button>
+              ))}
+              <input type="number" min="0" max={LPP} value={f.qty} onChange={ev => upQF(i, fi, "qty", ev.target.value)} title="Outra quantidade"
+                style={{ width: 54, padding: "4px 6px", borderRadius: 6, border: `1px solid ${QO.includes(f.qty) ? brd : accent}`, background: cardBg, color: t1, fontSize: 12, fontFamily: "monospace", outline: "none" }} />
+            </div>}
             <div style={{ display: "flex", gap: 4, alignItems: "center", marginBottom: 4 }} onClick={ev => ev.stopPropagation()}>
               <span style={{ fontSize: 9, color: t3, fontWeight: 600 }}>FONTE</span>
               {FK.map(k => (
@@ -620,6 +652,10 @@ export default function PrintLab({ variant = "classic" }) {
           </div>
         );
       })}
+      {(() => { const tot = p.fields.filter(f => f.nome.trim()).reduce((t, f) => t + (Number(f.qty) || 0), 0); return (
+        <div style={{ marginTop: 10, fontSize: 11, fontWeight: 600, color: tot === LPP ? "#10b981" : tot > LPP ? "#ef4444" : "#e8a33d" }}>
+          Total: {tot} de {LPP} etiquetas{tot > LPP ? ` — ${tot - LPP} não cabem` : tot < LPP ? ` — ${LPP - tot} espaços em branco` : ""}
+        </div>); })()}
     </>
   );
 
