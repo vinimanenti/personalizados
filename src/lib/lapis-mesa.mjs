@@ -73,3 +73,13 @@ export function fitLines(lines, measure, W, H, gap = 0.15, maxH = Infinity) {
   });
   return { size, items };
 }
+
+// Vários layouts (de 10 cartelas) um embaixo do outro na mesma página: a bolinha de cima do layout
+// seguinte fica MESA_GAP mm abaixo da bolinha de baixo do anterior (de borda a borda).
+export const MESA_GAP = 40;
+export const MESA_LAYOUTS_PER_PDF = 10;
+const dotTop = Math.min(...MESA.dots.map(d => d[1])) - MESA.dot / 2;
+const dotBottom = Math.max(...MESA.dots.map(d => d[1])) + MESA.dot / 2;
+export const MESA_LAYOUT_PITCH = dotBottom - dotTop + MESA_GAP; // distância entre o topo de um layout e o do seguinte
+export const mesaLayoutY = k => k * MESA_LAYOUT_PITCH;
+export const mesaPageHeight = n => mesaLayoutY(Math.max(1, n) - 1) + MESA.page.h;

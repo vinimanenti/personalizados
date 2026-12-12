@@ -101,3 +101,14 @@ test('fitLines: nome curto para na altura máxima das letras', async () => {
   const longo = fitLines(['Maria Eduarda Santos'], measure, 47.475, 14.592, 0.15, 7);
   assert.ok(Math.abs(longo.size * 10 - 47.475) < 1e-9); // nome longo continua limitado pela largura
 });
+
+test('layouts empilhados: bolinha do próximo corte a 40 mm da última do anterior', async () => {
+  const { MESA_GAP, mesaLayoutY, mesaPageHeight } = await import('../src/lib/lapis-mesa.mjs');
+  const bottomOfFirst = Math.max(...MESA.dots.map(d => d[1])) + MESA.dot / 2;
+  const topOfSecond = mesaLayoutY(1) + Math.min(...MESA.dots.map(d => d[1])) - MESA.dot / 2;
+  assert.ok(Math.abs(topOfSecond - bottomOfFirst - MESA_GAP) < 1e-9);
+  assert.equal(MESA_GAP, 40);
+  const lastBottom = mesaLayoutY(9) + Math.max(...MESA.dots.map(d => d[1])) + MESA.dot / 2;
+  assert.ok(lastBottom <= mesaPageHeight(10) + 0.01);
+  assert.equal(mesaPageHeight(1), MESA.page.h);
+});
