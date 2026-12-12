@@ -4,6 +4,7 @@ import { parseNamesCsv, toLabelFields } from "../shared/lapis.mjs";
 import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-queue.mjs";
 import { barcodeText, code128Bars, QUIET } from "../shared/barcode.mjs";
 import { QR_ESCOLAR, qrRetangulos } from "../shared/qr-escolar.mjs";
+import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace } from "./lib/lapis-mesa.mjs";
 
 /* ─── Constants ─── */
 const COLS = 6, ROWS = 25, LPP = COLS * ROWS, PPP = 12;
@@ -28,6 +29,8 @@ const HDR = {
 const HX = (PW - HDR.w) / 2, HY = (MT - HDR.h) / 2;
 // QR Code da loja (mm): logo depois do "Leia o QR Code" da arte, centralizado na altura do cabeçalho.
 const QR_MM = 15, QR_X = HX + HDR.w + 3, QR_Y = HY + HDR.h / 2 - QR_MM / 2, QR_RETS = qrRetangulos();
+// Onde o cabeçalho entra na folha (mm): posição da arte, escala e QR. Na mesa de corte vem de mesaHeaderPlace.
+const HDR_PLACE = { x: HX, y: HY, s: 1, qr: { x: QR_X, y: QR_Y, size: QR_MM } };
 const HDR_ASSETS = { template: "templates/cabecalho-lapis.pdf", regular: "fonts/montserrat-regular.ttf", black: "fonts/montserrat-black.ttf", arial: "fonts/arial.ttf" };
 const assetUrl = path => `${import.meta.env.BASE_URL || "/"}${path}`;
 // "08/12/2026" → "08/12/26", como na arte.
@@ -87,7 +90,7 @@ function parseCSV(text) {
   });
 }
 
-function groupPDFs(p) { const g = []; for (let i = 0; i < p.length; i += PPP) g.push(p.slice(i, i + PPP)); return g; }
+function groupPDFs(p, n = PPP) { const g = []; for (let i = 0; i < p.length; i += n) g.push(p.slice(i, i + n)); return g; }
 
 /* ─── Font / lib loaders ─── */
 let _pl = null;
@@ -127,12 +130,15 @@ async function loadFont(key) {
 }
 
 /* ─── Component ─── */
-export default function PrintLab() {
+// variant "mesa": gabarito novo da mesa de corte (em teste) — 10 cartelas numa folha só, sem CutContour,
+// só marcas de registro, cabeçalho e nomes nas posições da faca (ver src/lib/lapis-mesa.mjs).
+export default function PrintLab({ variant = "classic" }) {
+  const mesa = variant === "mesa", perPdf = mesa ? MESA_SLOTS : PPP;
   const [pedido, setPedido] = useState("");
   const [dataEnvio, setDataEnvio] = useState("");
   const [fields, setFields] = useState(emptyFields());
   const [queueStorageKey] = useState(() => {
-    try { return queueKey(localStorage); } catch { return null; }
+    try { const k = queueKey(localStorage); return k && mesa ? `${k}:mesa` : k; } catch { return null; }
   });
   const [pages, setPages] = useState(() => {
     try { return restoreQueue(sessionStorage, queueStorageKey, buildLabels); } catch { return []; }
@@ -232,7 +238,9 @@ export default function PrintLab() {
   const clearAll = () => { if (pages.length && confirm("Limpar toda a fila?")) { setPages([]); setPvIdx(-1); setExpQ(null); setLinks([]); } };
 
   /* ─── PDF Generation ─── */
-  const drawLabelText = (pg, x, y, name, fm, rgb, fs, fk) => {
+  // box (pt): área da célula e largura útil do texto. Padrão = cartela da aba Lápis.
+  const drawLabelText = (pg, x, y, name, fm, rgb, fs, fk, box = { w: LW_PT, h: LH_PT, aw: AW, fitH: false }) => {
+    const { w: BW, h: BH, aw: BAW } = box;
     const cf = fm[fk] || fm[DF];
     const fc = FONTS[fk] || FONTS[DF];
     const cn = name.replace(/[\u{1F600}-\u{1F9FF}\u{2600}-\u{2B55}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, "").trim();
@@ -240,20 +248,20 @@ export default function PrintLab() {
     const lines = splitN(cn);
     if (!lines.length) return;
     if (lines.length === 1) {
-      let sz = fs;
-      while (sz > MFS && cf.widthOfTextAtSize(lines[0], sz) > AW) sz -= 0.5;
+      let sz = box.fitH ? Math.min(fs, BH / 0.9) : fs; // na mesa, o nome também não passa da altura da célula
+      while (sz > MFS && cf.widthOfTextAtSize(lines[0], sz) > BAW) sz -= 0.5;
       const tw = cf.widthOfTextAtSize(lines[0], sz);
-      pg.drawText(lines[0], { x: x + (LW_PT - tw) / 2, y: y + (LH_PT - sz) / 2 + sz * fc.yO, size: sz, font: cf, color: rgb(0.216, 0.204, 0.208) });
+      pg.drawText(lines[0], { x: x + (BW - tw) / 2, y: y + (BH - sz) / 2 + sz * fc.yO, size: sz, font: cf, color: rgb(0.216, 0.204, 0.208) });
     } else {
       const mb = Math.min(fs, MLFS);
-      const info = lines.map(l => { let sz = mb; while (sz > MFS && cf.widthOfTextAtSize(l, sz) > AW) sz -= 0.5; return { t: l, s: Math.min(sz, mb) }; });
+      const info = lines.map(l => { let sz = mb; while (sz > MFS && cf.widthOfTextAtSize(l, sz) > BAW) sz -= 0.5; return { t: l, s: Math.min(sz, mb) }; });
       const ls = fc.ls;
       let th = info.reduce((s, li) => s + li.s * ls, 0);
-      if (th > LH_PT) { const r = LH_PT / th; info.forEach(li => { li.s = Math.max(MFS, li.s * r); }); th = info.reduce((s, li) => s + li.s * ls, 0); }
-      let cy = y + (LH_PT + th) / 2 - info[0].s * (ls - 0.2);
+      if (th > BH) { const r = BH / th; info.forEach(li => { li.s = Math.max(MFS, li.s * r); }); th = info.reduce((s, li) => s + li.s * ls, 0); }
+      let cy = y + (BH + th) / 2 - info[0].s * (ls - 0.2);
       for (const li of info) {
         const tw = cf.widthOfTextAtSize(li.t, li.s);
-        pg.drawText(li.t, { x: x + (LW_PT - tw) / 2, y: cy, size: li.s, font: cf, color: rgb(0.216, 0.204, 0.208) });
+        pg.drawText(li.t, { x: x + (BW - tw) / 2, y: cy, size: li.s, font: cf, color: rgb(0.216, 0.204, 0.208) });
         cy -= li.s * ls;
       }
     }
@@ -318,11 +326,12 @@ export default function PrintLab() {
 
   // Cabeçalho (ver HDR): partes fixas da arte + material, data, código de barras e pedido.
   // `hdr` = { parts: páginas da arte já recortadas, fonts: { regular, black, arial }, ink }.
-  const drawHeader = (pg, pd, mat, hdr) => {
-    const X = mm => (HX + mm) * MM, Y = mm => PH_PT - (HY + mm) * MM;
-    HDR.fixed.forEach(([x0, , , y1], i) => pg.drawPage(hdr.parts[i], { x: X(x0), y: Y(y1) }));
+  // `pl` = onde entra (HDR_PLACE ou mesaHeaderPlace), `pageH` = altura da página em pt.
+  const drawHeader = (pg, pd, mat, hdr, pl = HDR_PLACE, pageH = PH_PT) => {
+    const k = pl.s, X = mm => (pl.x + mm * k) * MM, Y = mm => pageH - (pl.y + mm * k) * MM;
+    HDR.fixed.forEach(([x0, , , y1], i) => pg.drawPage(hdr.parts[i], { x: X(x0), y: Y(y1), xScale: k, yScale: k }));
     const { regular, black, arial } = hdr.fonts, color = hdr.ink;
-    const fit = (font, text, size, maxW, min = 6) => { let s = size; while (s > min && font.widthOfTextAtSize(text, s) > maxW * MM) s -= 0.25; return s; };
+    const fit = (font, text, size, maxW, min = 6) => { let s = size * k; while (s > min * k && font.widthOfTextAtSize(text, s) > maxW * k * MM) s -= 0.25 * k; return s; };
     const M = HDR.material;
     [["Adesivo", M.base1], [mat || "", M.base2]].forEach(([t, base]) => {
       if (!t) return;
@@ -335,13 +344,27 @@ export default function PrintLab() {
     if (id) pg.drawText(id, { x: X(C.x), y: Y(C.base), size: fit(arial, id, C.size, C.maxW), font: arial, color });
     if (rest) pg.drawText(rest, { x: X(C.x), y: Y(C.subBase), size: fit(arial, rest, C.subSize, C.maxW, 5), font: arial, color });
     // QR Code da loja (canto superior direito da folha).
-    const qm = QR_MM / QR_ESCOLAR.length;
-    for (const r of QR_RETS) pg.drawRectangle({ x: (QR_X + r.x * qm) * MM, y: PH_PT - (QR_Y + (r.y + 1) * qm) * MM, width: r.w * qm * MM, height: qm * MM, color });
+    const q = pl.qr, qm = q.size / QR_ESCOLAR.length;
+    for (const r of QR_RETS) pg.drawRectangle({ x: (q.x + r.x * qm) * MM, y: pageH - (q.y + (r.y + 1) * qm) * MM, width: r.w * qm * MM, height: qm * MM, color });
     const bc = code128Bars(barcodeText(pd.pedido));
     if (bc) {
       const { m, x0 } = barcodeLayout(bc), B = HDR.barcode;
-      for (const b of bc.bars) pg.drawRectangle({ x: X(x0 + b.x * m), y: Y(B.top + B.h), width: b.w * m * MM, height: B.h * MM, color });
+      for (const b of bc.bars) pg.drawRectangle({ x: X(x0 + b.x * m), y: Y(B.top + B.h), width: b.w * m * k * MM, height: B.h * k * MM, color });
     }
+  };
+
+  // Folha da mesa de corte: 4 marcas de registro, e para cada pedido (até 10) o cabeçalho e os nomes
+  // nas células da faca. Sem contorno de corte: quem corta é a mesa, pela faca (.plt).
+  const drawMesaSheet = (pg, group, fm, mat, hdr) => {
+    const pageH = MESA.page.h * MM;
+    for (const [cx, cy] of MESA.dots) pg.drawCircle({ x: cx * MM, y: pageH - cy * MM, size: (MESA.dot / 2) * MM, color: hdr.ink });
+    group.forEach((pd, slot) => {
+      drawHeader(pg, pd, mat, hdr, mesaHeaderPlace(slot, HDR.w, HDR.h), pageH);
+      pd.labels.slice(0, 150).forEach((lb, i) => {
+        const b = mesaNameBox(slot, i);
+        drawLabelText(pg, b.x * MM, pageH - (b.y + b.h) * MM, lb.name, fm, hdr.rgb, lb.fs, lb.font, { w: b.w * MM, h: b.h * MM, aw: b.w * MM, fitH: true });
+      });
+    });
   };
 
   const genPDFs = async () => {
@@ -356,7 +379,7 @@ export default function PrintLab() {
       for (const k of FK) { fb[k] = await loadFont(k); }
       const ha = await loadHeaderAssets();
       const allP = pages.map(p => ({ ...p, pedido: p.pedido || pedido, dataEnvio: p.dataEnvio || dataEnvio }));
-      const groups = groupPDFs(allP);
+      const groups = groupPDFs(allP, perPdf);
       const lk = [];
       for (let gi = 0; gi < groups.length; gi++) {
         setProg(`PDF ${gi + 1}/${groups.length}`);
@@ -380,11 +403,12 @@ export default function PrintLab() {
         const parts = await Promise.all(HDR.fixed.map(([x0, y0, x1, y1]) => doc.embedPage(tplPage, { left: x0 * MM, right: x1 * MM, bottom: (HDR.h - y1) * MM, top: (HDR.h - y0) * MM })));
         const hdr = { parts, ink: PL.cmyk(0, 0, 0, 1), fonts: {
           regular: await doc.embedFont(ha.regular, { subset: true }), black: await doc.embedFont(ha.black, { subset: true }), arial: await doc.embedFont(ha.arial, { subset: true }) } };
-        for (const pd of groups[gi]) { const pg = doc.addPage([PW_PT, PH_PT]); drawPage(pg, pd, fm, hf, rgb, ctx, sepRef, PL, material, hdr); }
+        if (mesa) drawMesaSheet(doc.addPage([MESA.page.w * MM, MESA.page.h * MM]), groups[gi], fm, material, { ...hdr, rgb });
+        else for (const pd of groups[gi]) { const pg = doc.addPage([PW_PT, PH_PT]); drawPage(pg, pd, fm, hf, rgb, ctx, sepRef, PL, material, hdr); }
         const bytes = await doc.save();
         const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
         const d = new Date();
-        lk.push({ url, name: `${material}_${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}_${String(gi + 1).padStart(4, "0")}.pdf`, ct: groups[gi].length });
+        lk.push({ url, name: `${mesa ? "Mesa_" : ""}${material}_${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}_${String(gi + 1).padStart(4, "0")}.pdf`, ct: groups[gi].length });
       }
       setLinks(lk); setProg("");
       show(`${lk.length} PDF${lk.length > 1 ? "s" : ""} gerado${lk.length > 1 ? "s" : ""}!`);
@@ -410,6 +434,30 @@ export default function PrintLab() {
     const th = lines.length * sz * fc.ls;
     if (th > ch) sz = ch / (lines.length * fc.ls);
     return <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", fontFamily: fc.css, textAlign: "center", lineHeight: fc.ls, color: "#e0e0e0" }}>{lines.map((l, i) => <div key={i} style={{ fontSize: sz, whiteSpace: "nowrap" }}>{l}</div>)}</div>;
+  };
+
+  // Cabeçalho no preview: k = px por mm da arte; left/top em px.
+  const headerPreview = (k, left, top) => {
+            const pt = 0.3528 * k, { id, rest } = splitPedido(pvP.pedido), date = shortDate(pvP.dataEnvio), bc = code128Bars(barcodeText(pvP.pedido));
+            // Texto posicionado pela linha de base: o div termina na linha de base (line-height 0 + flex-end).
+            const txt = (t, x, base, style, anchor = "left") => (
+              <div style={{ position: "absolute", top: base * k, left: anchor === "center" ? (x - 30) * k : x * k, width: anchor === "center" ? 60 * k : undefined, textAlign: anchor, whiteSpace: "nowrap", lineHeight: 0, color: "#231f20", ...style }}>{t}</div>
+            );
+            const M = HDR.material, D = HDR.date, C = HDR.code;
+            return (
+              <div style={{ position: "absolute", left, top, width: HDR.w * k, height: HDR.h * k, zIndex: 2 }}>
+                <img src={assetUrl("templates/cabecalho-lapis-fundo.png")} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+                {txt("Adesivo", M.cx, M.base1 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: M.size * pt }, "center")}
+                {txt(material, M.cx, M.base2 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: Math.min(M.size, M.size * 12 / Math.max(12, material.length)) * pt }, "center")}
+                {date && txt(date, D.x, D.base - 1.6, { fontFamily: "'PL Montserrat'", fontWeight: 900, fontSize: D.size * pt })}
+                {id && txt(id, C.x, C.base - 1.5, { fontFamily: "Arial", fontSize: Math.min(C.size, C.size * 14 / Math.max(14, id.length)) * pt })}
+                {rest && txt(rest, C.x, C.subBase - 0.8, { fontFamily: "Arial", fontSize: Math.min(C.subSize, C.subSize * 26 / Math.max(26, rest.length)) * pt })}
+                {bc && (() => { const { m, x0 } = barcodeLayout(bc); return (
+                  <svg width={bc.width * m * k} height={HDR.barcode.h * k} viewBox={`0 0 ${bc.width} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" style={{ position: "absolute", left: x0 * k, top: HDR.barcode.top * k }}>
+                    {bc.bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={1} fill="#231f20" />)}
+                  </svg>); })()}
+              </div>
+            );
   };
 
   /* ─── Styles adapted for dark theme ─── */
@@ -442,7 +490,7 @@ export default function PrintLab() {
         <div style={{ padding: "16px 20px", borderBottom: `1px solid ${brd}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: accent, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ fontSize: 15, fontWeight: 700, color: "#fff" }}>PL</span></div>
-            <div><div style={{ fontSize: 16, fontWeight: 700, color: t1 }}>PrintLab</div><div style={{ fontSize: 11, color: t3 }}>Gerador de Etiquetas para Lapis</div></div>
+            <div><div style={{ fontSize: 16, fontWeight: 700, color: t1 }}>PrintLab</div><div style={{ fontSize: 11, color: mesa ? "#e8a33d" : t3 }}>{mesa ? "Lápis — mesa de corte (TESTE)" : "Gerador de Etiquetas para Lapis"}</div></div>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <div style={{ flex: 1 }}>
@@ -535,7 +583,7 @@ export default function PrintLab() {
           {pages.length > 0 ? <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
               <span style={{ fontSize: 10, fontWeight: 600, color: t3, textTransform: "uppercase", letterSpacing: 1 }}>Fila de impressao</span>
-              <span style={{ fontSize: 11, color: t3, fontFamily: "monospace" }}>{total} pag | {Math.ceil(total / PPP)} PDF{Math.ceil(total / PPP) > 1 ? "s" : ""}</span>
+              <span style={{ fontSize: 11, color: t3, fontFamily: "monospace" }}>{total} pag | {Math.ceil(total / perPdf)} PDF{Math.ceil(total / perPdf) > 1 ? "s" : ""}</span>
             </div>
             {pages.map((p, i) => {
               const isX = expQ === i;
@@ -604,7 +652,7 @@ export default function PrintLab() {
             </div>
           )}
           <button onClick={genPDFs} disabled={total === 0 || gen} style={{ width: "100%", padding: "12px", borderRadius: 8, border: "none", background: total === 0 ? brd : gen ? t3 : accent, color: total === 0 ? t3 : "#fff", fontSize: 14, fontWeight: 600, cursor: total === 0 || gen ? "not-allowed" : "pointer", fontFamily: "inherit", boxShadow: total > 0 && !gen ? "0 2px 12px rgba(67,97,238,0.2)" : "none" }}>
-            {gen ? `${prog}` : `Gerar ${total > 0 ? Math.ceil(total / PPP) : 0} PDF${Math.ceil(total / PPP) > 1 ? "s" : ""}`}
+            {gen ? `${prog}` : `Gerar ${total > 0 ? Math.ceil(total / perPdf) : 0} PDF${Math.ceil(total / perPdf) > 1 ? "s" : ""}`}
           </button>
         </div>
       </div>
@@ -616,13 +664,35 @@ export default function PrintLab() {
           {total > 0 && <button onClick={() => setPvIdx(p => Math.max(0, (p === -1 ? pages.length : p) - 1))} style={{ padding: "7px 16px", borderRadius: 8, border: `1px solid ${brd}`, background: cardBg, color: t2, fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}>{"<"}</button>}
           <span style={{ fontSize: 13, fontWeight: isEd ? 600 : 400, color: isEd ? "#10b981" : t2, fontFamily: "monospace" }}>
             {isEd ? "Editor" : ` ${pvIdx + 1} / ${total}`}
-            {!isEd && <span style={{ color: t3, marginLeft: 6 }}>PDF {Math.floor(pvIdx / PPP) + 1}</span>}
+            {!isEd && <span style={{ color: t3, marginLeft: 6 }}>PDF {Math.floor(pvIdx / perPdf) + 1}</span>}
           </span>
           {total > 0 && <button onClick={() => setPvIdx(p => p === -1 ? -1 : p < pages.length - 1 ? p + 1 : -1)} style={{ padding: "7px 16px", borderRadius: 8, border: `1px solid ${brd}`, background: cardBg, color: t2, fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}>{">"}</button>}
           {!isEd && <button onClick={() => setPvIdx(-1)} style={{ padding: "7px 14px", borderRadius: 8, border: "1px solid rgba(16,185,129,0.3)", background: "rgba(16,185,129,0.1)", color: "#10b981", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Editor</button>}
         </div>
 
         {/* Page preview */}
+        {mesa ? (() => {
+          // Uma cartela da folha (a 1ª posição), recortada na linha laranja do gabarito.
+          const O = MESA.outline, X = mm => (mm - O.x) * S, Y = mm => (mm - O.y) * S, hp = mesaHeaderPlace(0, HDR.w, HDR.h);
+          return (
+            <div style={{ position: "relative", width: O.w * S, height: O.h * S, background: "#ffffff", borderRadius: 4, boxShadow: "0 4px 32px rgba(0,0,0,0.3)", border: "1.5px solid #f39237", overflow: "hidden" }}>
+              {headerPreview(S * hp.s, X(hp.x), Y(hp.y))}
+              <svg width={hp.qr.size * S} height={hp.qr.size * S} viewBox={`0 0 ${QR_ESCOLAR.length} ${QR_ESCOLAR.length}`} shapeRendering="crispEdges" aria-label="QR Code da loja" style={{ position: "absolute", left: X(hp.qr.x), top: Y(hp.qr.y), zIndex: 3 }}>
+                {QR_RETS.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill="#231f20" />)}
+              </svg>
+              {Array.from({ length: 150 }).map((_, i) => {
+                const c = mesaCell(0, i), lb = pvL[i];
+                return (
+                  <div key={i} style={{ position: "absolute", left: X(c.x), top: Y(c.y), width: c.w * S, height: c.h * S, boxSizing: "border-box", border: `1px solid ${pink}40`, overflow: "hidden" }}>
+                    {lb && renderName(lb.name, (c.w - 2 * MESA.inset) * S, (c.h - 2 * MESA.inset) * S, Math.min(lb.fs, (c.h - 2 * MESA.inset) / 0.3528 / 0.9), lb.font)}
+                  </div>
+                );
+              })}
+              {pvL.length === 0 && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#999", fontSize: 13 }}>Adicione nomes ou importe CSV</div>}
+              <div style={{ position: "absolute", left: 6, bottom: 4, fontSize: 10, color: "#999" }}>Prévia de 1 cartela · o PDF junta 10 por folha (5 × 2) com as marcas de registro de 10 mm</div>
+            </div>
+          );
+        })() : (
         <div style={{ position: "relative", width: PW * S, height: PH * S, background: "#ffffff", borderRadius: 8, boxShadow: "0 4px 32px rgba(0,0,0,0.3)", border: `1px solid ${brd}`, overflow: "hidden" }}>
           {/* Gray border — cartela limit */}
           <div style={{ position: "absolute", inset: 0, border: "1.5px solid #373435", borderRadius: 0, pointerEvents: "none", zIndex: 5 }} />
@@ -632,28 +702,7 @@ export default function PrintLab() {
           </svg>
           {/* Cabeçalho: arte do Corel sem as partes variáveis + material, data, código de barras e pedido */}
           <style>{`@font-face{font-family:'PL Montserrat';src:url('${assetUrl(HDR_ASSETS.regular)}');font-weight:400}@font-face{font-family:'PL Montserrat';src:url('${assetUrl(HDR_ASSETS.black)}');font-weight:900}`}</style>
-          {(() => {
-            const k = S, pt = 0.3528 * k, { id, rest } = splitPedido(pvP.pedido), date = shortDate(pvP.dataEnvio), bc = code128Bars(barcodeText(pvP.pedido));
-            // Texto posicionado pela linha de base: o div termina na linha de base (line-height 0 + flex-end).
-            const txt = (t, x, base, style, anchor = "left") => (
-              <div style={{ position: "absolute", top: base * k, left: anchor === "center" ? (x - 30) * k : x * k, width: anchor === "center" ? 60 * k : undefined, textAlign: anchor, whiteSpace: "nowrap", lineHeight: 0, color: "#231f20", ...style }}>{t}</div>
-            );
-            const M = HDR.material, D = HDR.date, C = HDR.code;
-            return (
-              <div style={{ position: "absolute", left: HX * k, top: HY * k, width: HDR.w * k, height: HDR.h * k, zIndex: 2 }}>
-                <img src={assetUrl("templates/cabecalho-lapis-fundo.png")} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-                {txt("Adesivo", M.cx, M.base1 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: M.size * pt }, "center")}
-                {txt(material, M.cx, M.base2 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: Math.min(M.size, M.size * 12 / Math.max(12, material.length)) * pt }, "center")}
-                {date && txt(date, D.x, D.base - 1.6, { fontFamily: "'PL Montserrat'", fontWeight: 900, fontSize: D.size * pt })}
-                {id && txt(id, C.x, C.base - 1.5, { fontFamily: "Arial", fontSize: Math.min(C.size, C.size * 14 / Math.max(14, id.length)) * pt })}
-                {rest && txt(rest, C.x, C.subBase - 0.8, { fontFamily: "Arial", fontSize: Math.min(C.subSize, C.subSize * 26 / Math.max(26, rest.length)) * pt })}
-                {bc && (() => { const { m, x0 } = barcodeLayout(bc); return (
-                  <svg width={bc.width * m * k} height={HDR.barcode.h * k} viewBox={`0 0 ${bc.width} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" style={{ position: "absolute", left: x0 * k, top: HDR.barcode.top * k }}>
-                    {bc.bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={1} fill="#231f20" />)}
-                  </svg>); })()}
-              </div>
-            );
-          })()}
+          {headerPreview(S, HX * S, HY * S)}
 
           {/* Grid lines */}
           {Array.from({ length: COLS + 1 }).map((_, c) => (
@@ -683,6 +732,7 @@ export default function PrintLab() {
             </div>
           )}
         </div>
+        )}
       </div>
     </div>
     </>

@@ -1,0 +1,56 @@
+// Lápis — mesa de corte (gabarito em teste).
+// Geometria tirada da faca FACA_DE_CORTE_NOVO_LAPIS.plt (HPGL, 40 unidades por mm) e conferida com
+// LAYOUT-NOVO-LAPIS.pdf. Tudo em mm, a partir do canto de cima à esquerda da folha.
+// Folha com 10 cartelas (5 lado a lado × 2 linhas). Cada cartela tem 5 colunas × 30 linhas de células
+// (dois blocos de 15 linhas), cabeçalho em cima e 4 marcas de registro (bolinhas de 10 mm) nos cantos.
+
+const PLT = 40; // unidades HPGL por mm
+// Origem do PLT na folha: a linha de corte x = -24467 fica em 14,672 mm e y = 4152 em 27,929 mm.
+const px = x => (x + 24467) / PLT + 14.672;
+const py = y => (4152 - y) / PLT + 27.929;
+
+export const MESA = {
+  page: { w: 1253.06, h: 976.42 },
+  dot: 10, // diâmetro das marcas de registro
+  dots: [[px(-24854), py(5041)], [px(24840), py(5041)], [px(-24854), py(-33588)], [px(24840), py(-33588)]], // centros
+  slotsX: 5, slotsY: 2,
+  pitchX: 9840 / PLT, // 246 mm entre cartelas
+  pitchY: 18971 / PLT, // 474,275 mm entre as linhas de cartelas
+  cols: 5, rows: 30, blockRows: 15,
+  cell: { x: px(-24467), y: py(4152), w: 1915 / PLT, h: 8995 / 15 / PLT },
+  block2: 9238 / PLT, // topo do 2º bloco de 15 linhas, a partir do topo da cartela
+  inset: 0.2, // margem do nome dentro de cada célula
+  header: { x: 14.892, y: 15.745, w: 238.892, h: 9.269 }, // área do cabeçalho da 1ª cartela
+  outline: { x: 11.355, y: 13.718, w: 246, h: 474.27 }, // linha laranja (limite da cartela), só no preview
+};
+export const MESA_SLOTS = MESA.slotsX * MESA.slotsY; // cartelas por folha
+export const MESA_LABELS = MESA.cols * MESA.rows; // 150 etiquetas por cartela
+
+// Deslocamento da cartela `slot` (0–9: linha de cima da esquerda para a direita, depois a de baixo).
+export const slotOffset = slot => ({ x: (slot % MESA.slotsX) * MESA.pitchX, y: Math.floor(slot / MESA.slotsX) * MESA.pitchY });
+
+// Célula i (0–149) da cartela, na mesma ordem da aba Lápis (linha por linha, 5 por linha).
+export function mesaCell(slot, i) {
+  const o = slotOffset(slot), col = i % MESA.cols, row = Math.floor(i / MESA.cols);
+  const top = row < MESA.blockRows ? row * MESA.cell.h : MESA.block2 + (row - MESA.blockRows) * MESA.cell.h;
+  return { x: MESA.cell.x + o.x + col * MESA.cell.w, y: MESA.cell.y + o.y + top, w: MESA.cell.w, h: MESA.cell.h };
+}
+
+// Área do nome: a célula menos 0,2 mm de cada lado.
+export function mesaNameBox(slot, i) {
+  const c = mesaCell(slot, i), m = MESA.inset;
+  return { x: c.x + m, y: c.y + m, w: c.w - 2 * m, h: c.h - 2 * m };
+}
+
+export function mesaHeader(slot) {
+  const o = slotOffset(slot), H = MESA.header;
+  return { x: H.x + o.x, y: H.y + o.y, w: H.w, h: H.h };
+}
+
+// Cabeçalho da aba Lápis (arte artW × artH + espaço + QR) encaixado na área do cabeçalho:
+// a arte reduz para a altura da área, o QR fica com a altura da área, o conjunto é centralizado.
+export function mesaHeaderPlace(slot, artW, artH, gap = 3) {
+  const H = mesaHeader(slot), s = H.h / artH, qr = H.h, g = gap * s;
+  const total = artW * s + g + qr, x = H.x + (H.w - total) / 2;
+  return { x, y: H.y, s, qr: { x: x + artW * s + g, y: H.y, size: qr } };
+}
