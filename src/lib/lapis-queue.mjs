@@ -18,8 +18,10 @@ function compactPages(pages) {
   return pages.map(page => {
     if (!page || !short(page.pedido, 200) || !short(page.dataEnvio, 100) || !Array.isArray(page.fields) || page.fields.length > 3) throw new Error('Invalid page');
     const fields = page.fields.map(field => {
+      // Bebas Neue foi trocada por Arial Negrito: filas antigas continuam válidas.
+      if (field?.font === 'bebas') field = { ...field, font: 'arial' };
       if (!field || !short(field.nome, 500) || !Number.isInteger(field.qty) || field.qty < 0 || field.qty > 150 ||
-          !Number.isFinite(field.fs) || field.fs < 8 || field.fs > 120 || !['cookie', 'bebas'].includes(field.font) ||
+          !Number.isFinite(field.fs) || field.fs < 8 || field.fs > 120 || !['cookie', 'arial'].includes(field.font) ||
           !short(field.emoji, 30) || !['before', 'after'].includes(field.emojiPos)) throw new Error('Invalid field');
       return { nome: field.nome, qty: field.qty, fs: field.fs, font: field.font, emoji: field.emoji, emojiPos: field.emojiPos };
     });

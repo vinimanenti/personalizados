@@ -46,3 +46,12 @@ test('malformed or failed storage never restores an old or invalid queue', () =>
   assert.equal(store.getItem('queue'), null);
   assert.equal(saveQueue({ ...store, setItem: () => { throw new Error('Full'); } }, 'queue', [page]), false);
 });
+
+test('fila antiga com Bebas Neue volta como Arial Negrito', async () => {
+  const { restoreQueue } = await import('../src/lib/lapis-queue.mjs');
+  const store = new Map(), storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  const now = Date.now();
+  store.set('k', JSON.stringify({ version: 1, ts: now - 1000, pages: [{ pedido: 'A1', dataEnvio: '', fields: [{ nome: 'Ana', qty: 150, fs: 24, font: 'bebas', emoji: '', emojiPos: 'before' }] }] }));
+  const pages = restoreQueue(storage, 'k', fields => fields, now);
+  assert.equal(pages[0].fields[0].font, 'arial');
+});

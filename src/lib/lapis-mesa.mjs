@@ -36,9 +36,9 @@ export function mesaCell(slot, i) {
   return { x: MESA.cell.x + o.x + col * MESA.cell.w, y: MESA.cell.y + o.y + top, w: MESA.cell.w, h: MESA.cell.h };
 }
 
-// Área do nome: a célula menos 0,2 mm de cada lado.
-export function mesaNameBox(slot, i) {
-  const c = mesaCell(slot, i), m = MESA.inset;
+// Área do nome: a célula menos a margem (padrão 0,2 mm) de cada lado.
+export function mesaNameBox(slot, i, inset = MESA.inset) {
+  const c = mesaCell(slot, i), m = Math.max(0, Math.min(inset, c.h / 2 - 0.5));
   return { x: c.x + m, y: c.y + m, w: c.w - 2 * m, h: c.h - 2 * m };
 }
 

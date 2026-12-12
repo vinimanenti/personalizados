@@ -53,7 +53,7 @@ async function loadHeaderAssets() {
 }
 const FONTS = {
   cookie: { label: "Cookie", urls: ["https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cookie/Cookie-Regular.ttf", "https://github.com/google/fonts/raw/main/ofl/cookie/Cookie-Regular.ttf"], css: "'Cookie',cursive", yO: 0.25, ls: 1.2, cw: 0.48 },
-  bebas: { label: "Bebas Neue", urls: ["https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bebasneue/BebasNeue-Regular.ttf", "https://github.com/google/fonts/raw/main/ofl/bebasneue/BebasNeue-Regular.ttf"], css: "'Bebas Neue',sans-serif", yO: 0.2, ls: 1.0, cw: 0.35 },
+  arial: { label: "ARIAL NEGRITO", urls: ["fonts/arialbd.ttf"], local: true, upper: true, css: "'PL Arial Bold',Arial,sans-serif", yO: 0.2, ls: 1.0, cw: 0.62 },
 };
 const FK = Object.keys(FONTS), DF = "cookie";
 const EMOJIS = ["😀","😂","🥰","😍","😘","🤩","😎","🥳","😇","🤗","❤️","🧡","💛","💚","💙","💜","🖤","🤍","💖","💝","👍","👏","🙏","✌️","🤞","💪","👋","🤝","✨","🔥","🌸","🌺","🌻","🌹","🌷","🌼","🍀","🌈","⭐","🌙","🦋","🐾","🐶","🐱","🦄","🐻","🐰","🦊","🐝","🕊️","👑","💎","🎀","🎁","🎉","🎂","🎈","💐","📿","🧿","🍕","🍰","🧁","🍫","☕","🍷","🥂","🍓","🍒","🫶"];
@@ -64,6 +64,8 @@ const emptyFields = () => [
   { nome: "", qty: 150, fs: DFS, font: DF, emoji: "", emojiPos: "before" },
 ];
 
+// Arial Negrito sai sempre em maiúsculas.
+const shown = (name, fk) => (FONTS[fk]?.upper ? String(name).toLocaleUpperCase("pt-BR") : name);
 const stripEmoji = n => n.replace(/[\u{1F600}-\u{1F9FF}\u{2600}-\u{2B55}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, "").trim();
 // Contorno real das letras (tamanho 1) para encaixar o nome na célula da mesa de corte.
 const pdfMeasure = cf => t => {
@@ -132,7 +134,7 @@ async function loadFont(key) {
   if (!fc) return null;
   for (const u of fc.urls) {
     try {
-      const r = await fetch(u);
+      const r = await fetch(fc.local ? assetUrl(u) : u);
       if (!r.ok) continue;
       const b = await r.arrayBuffer();
       if (b.byteLength < 1000) continue;
@@ -170,6 +172,9 @@ export default function PrintLab({ variant = "classic" }) {
   const [emojiO, setEmojiO] = useState(null);
   const [toast, setToast] = useState(null);
   const [material, setMaterial] = useState("Branco"); // "Branco" ou "Transparente"
+  // Margem do nome dentro da célula da mesa (mm), ajustável na tela e guardada neste navegador.
+  const [margem, setMargemRaw] = useState(() => { try { const v = parseFloat(localStorage.getItem("ss_mesa_margem")); return Number.isFinite(v) ? v : MESA.inset; } catch { return MESA.inset; } });
+  const setMargem = v => { const n = Math.max(0, Math.min(5, Math.round(Number(v) * 10) / 10)); setMargemRaw(n); setLinks([]); try { localStorage.setItem("ss_mesa_margem", String(n)); } catch { /* sem storage */ } };
   // Prévia da mesa mede as letras no canvas: refaz quando as fontes terminam de carregar.
   const [fontsTick, setFontsTick] = useState(0);
   useEffect(() => {
@@ -199,8 +204,11 @@ export default function PrintLab({ variant = "classic" }) {
       const link = document.createElement("link");
       link.id = "printlab-fonts";
       link.rel = "stylesheet";
-      link.href = "https://fonts.googleapis.com/css2?family=Cookie&family=Bebas+Neue&display=swap";
+      link.href = "https://fonts.googleapis.com/css2?family=Cookie&display=swap";
       document.head.appendChild(link);
+      const st = document.createElement("style");
+      st.textContent = `@font-face{font-family:'PL Arial Bold';src:url('${assetUrl("fonts/arialbd.ttf")}')}`;
+      document.head.appendChild(st);
     }
   }, []);
 
@@ -267,7 +275,7 @@ export default function PrintLab({ variant = "classic" }) {
     const { w: BW, h: BH, aw: BAW } = box;
     const cf = fm[fk] || fm[DF];
     const fc = FONTS[fk] || FONTS[DF];
-    const cn = name.replace(/[\u{1F600}-\u{1F9FF}\u{2600}-\u{2B55}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, "").trim();
+    const cn = stripEmoji(shown(name, fk));
     if (!cn) return;
     const lines = splitN(cn);
     if (!lines.length) return;
@@ -387,8 +395,8 @@ export default function PrintLab({ variant = "classic" }) {
       // Cada nome ocupa a célula toda (menos 0,2 mm de cada lado), pelo contorno real das letras.
       const fits = {};
       pd.labels.slice(0, 150).forEach((lb, i) => {
-        const b = mesaNameBox(slot, i), cf = fm[lb.font] || fm[DF], key = `${lb.font}|${lb.name}`;
-        const fit = fits[key] || (fits[key] = fitLines(splitN(stripEmoji(lb.name)), pdfMeasure(cf), b.w * MM, b.h * MM));
+        const b = mesaNameBox(slot, i, margem), cf = fm[lb.font] || fm[DF], key = `${lb.font}|${lb.name}`;
+        const fit = fits[key] || (fits[key] = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), pdfMeasure(cf), b.w * MM, b.h * MM));
         for (const it of fit.items) pg.drawText(it.text, { x: b.x * MM + it.x, y: pageH - b.y * MM - it.baseline, size: fit.size, font: cf, color: hdr.rgb(0.216, 0.204, 0.208) });
       });
     });
@@ -416,7 +424,7 @@ export default function PrintLab({ variant = "classic" }) {
         for (const [k, b] of Object.entries(fb)) { if (b) try { fm[k] = await doc.embedFont(b); } catch (e) { /* fallback */ } }
         const hf = await doc.embedFont(StandardFonts.Helvetica);
         if (!fm.cookie) fm.cookie = hf;
-        if (!fm.bebas) fm.bebas = hf;
+        if (!fm.arial) fm.arial = hf;
 
         // Create CutContour spot color (Separation color space)
         const ctx = doc.context;
@@ -448,6 +456,7 @@ export default function PrintLab({ variant = "classic" }) {
   const S = 2.0;
   const renderName = (name, cw, ch, fs, fk) => {
     const fc = FONTS[fk] || FONTS[DF];
+    name = shown(name, fk);
     const lines = splitN(name);
     const pp = S * 0.353;
     if (lines.length <= 1) {
@@ -538,6 +547,23 @@ export default function PrintLab({ variant = "classic" }) {
             <button key={m} onClick={() => { setMaterial(m); setLinks([]); }} style={{ flex: 1, padding: "7px", borderRadius: 8, border: `1px solid ${material === m ? accent : brd}`, background: material === m ? accentBg : "transparent", color: material === m ? accent : t2, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{m}</button>
           ))}
         </div>
+
+        {/* Margem do nome (só na mesa de corte) */}
+        {mesa && (
+          <div style={{ padding: "10px 20px", borderBottom: `1px solid ${brd}` }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ fontSize: 10, fontWeight: 600, color: t3, textTransform: "uppercase", letterSpacing: 1, minWidth: 92 }}>Margem nome</span>
+              <button onClick={() => setMargem(margem - 0.1)} style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer", fontSize: 15 }} title="Nome maior">−</button>
+              <input type="range" min="0" max="5" step="0.1" value={margem} onChange={e => setMargem(e.target.value)} style={{ flex: 1 }} />
+              <button onClick={() => setMargem(margem + 0.1)} style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer", fontSize: 15 }} title="Nome menor">+</button>
+              <span style={{ fontSize: 13, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 52, textAlign: "right" }}>{margem.toFixed(1).replace(".", ",")} mm</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 10, color: t3 }}>
+              <span>Espaço entre o nome e a linha de corte, em cada lado</span>
+              {margem !== MESA.inset && <button onClick={() => setMargem(MESA.inset)} style={{ background: "none", border: "none", color: accent, fontSize: 10, cursor: "pointer", padding: 0 }}>voltar a 0,2</button>}
+            </div>
+          </div>
+        )}
 
         {/* Actions */}
         <div style={{ padding: "10px 20px", borderBottom: `1px solid ${brd}`, display: "flex", gap: 6 }}>
@@ -712,9 +738,10 @@ export default function PrintLab({ variant = "classic" }) {
                 return (
                   <div key={i} style={{ position: "absolute", left: X(c.x), top: Y(c.y), width: c.w * S, height: c.h * S, boxSizing: "border-box", border: `1px solid ${pink}40`, overflow: "hidden" }}>
                     {lb && (() => {
-                      const W = (c.w - 2 * MESA.inset) * S, H = (c.h - 2 * MESA.inset) * S, css = (FONTS[lb.font] || FONTS[DF]).css;
-                      const fit = fitLines(splitN(stripEmoji(lb.name)), cssMeasure(css), W, H);
-                      return <svg width={W} height={H} style={{ position: "absolute", left: MESA.inset * S, top: MESA.inset * S, overflow: "visible" }} data-f={fontsTick}>
+                      const nb = mesaNameBox(0, i, margem), W = nb.w * S, H = nb.h * S, css = (FONTS[lb.font] || FONTS[DF]).css;
+                      const fit = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), cssMeasure(css), W, H);
+                      return <svg width={W} height={H} style={{ position: "absolute", left: (nb.x - c.x) * S, top: (nb.y - c.y) * S, overflow: "visible" }} data-f={fontsTick}>
+                        {margem > 0 && <rect x={0} y={0} width={W} height={H} fill="none" stroke="#4361ee" strokeOpacity={0.35} strokeDasharray="2 2" strokeWidth={0.6} />}
                         {fit.items.map((it, j) => <text key={j} x={it.x} y={it.baseline} fontSize={fit.size} fontFamily={css} fill="#373435">{it.text}</text>)}
                       </svg>;
                     })()}
