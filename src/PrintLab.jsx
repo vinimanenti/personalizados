@@ -30,6 +30,7 @@ const HX = (PW - HDR.w) / 2, HY = (MT - HDR.h) / 2;
 // QR Code da loja (mm): logo depois do "Leia o QR Code" da arte, centralizado na altura do cabeçalho.
 const QR_MM = 15, QR_X = HX + HDR.w + 3, QR_Y = HY + HDR.h / 2 - QR_MM / 2, QR_RETS = qrRetangulos();
 // Onde o cabeçalho entra na folha (mm): posição da arte, escala e QR. Na mesa de corte vem de mesaHeaderPlace.
+const MARGEM_PADRAO = 2; // mm, margem do nome dentro da célula na mesa de corte
 const HDR_PLACE = { x: HX, y: HY, s: 1, qr: { x: QR_X, y: QR_Y, size: QR_MM } };
 const HDR_ASSETS = { template: "templates/cabecalho-lapis.pdf", regular: "fonts/montserrat-regular.ttf", black: "fonts/montserrat-black.ttf", arial: "fonts/arial.ttf" };
 const assetUrl = path => `${import.meta.env.BASE_URL || "/"}${path}`;
@@ -173,8 +174,12 @@ export default function PrintLab({ variant = "classic" }) {
   const [toast, setToast] = useState(null);
   const [material, setMaterial] = useState("Branco"); // "Branco" ou "Transparente"
   // Margem do nome dentro da célula da mesa (mm), ajustável na tela e guardada neste navegador.
-  const [margem, setMargemRaw] = useState(() => { try { const v = parseFloat(localStorage.getItem("ss_mesa_margem")); return Number.isFinite(v) ? v : MESA.inset; } catch { return MESA.inset; } });
-  const setMargem = v => { const n = Math.max(0, Math.min(5, Math.round(Number(v) * 10) / 10)); setMargemRaw(n); setLinks([]); try { localStorage.setItem("ss_mesa_margem", String(n)); } catch { /* sem storage */ } };
+  // Padrão 2,0 mm (o que ficou melhor nos testes de corte). Chave nova para todos começarem no padrão novo.
+  const [margem, setMargemRaw] = useState(() => { try { const v = parseFloat(localStorage.getItem("ss_mesa_margem_v2")); return Number.isFinite(v) ? v : MARGEM_PADRAO; } catch { return MARGEM_PADRAO; } });
+  const setMargem = v => { const n = Math.max(0, Math.min(5, Math.round(Number(v) * 10) / 10)); setMargemRaw(n); setLinks([]); try { localStorage.setItem("ss_mesa_margem_v2", String(n)); } catch { /* sem storage */ } };
+  // Altura máxima das letras na mesa (mm): nomes curtos param nela em vez de encher a célula.
+  const [alturaMax, setAlturaRaw] = useState(() => { try { const v = parseFloat(localStorage.getItem("ss_mesa_altura")); return Number.isFinite(v) ? v : 7; } catch { return 7; } });
+  const setAlturaMax = v => { const n = Math.max(2, Math.min(15, Math.round(Number(v) * 10) / 10)); setAlturaRaw(n); setLinks([]); try { localStorage.setItem("ss_mesa_altura", String(n)); } catch { /* sem storage */ } };
   // Prévia da mesa mede as letras no canvas: refaz quando as fontes terminam de carregar.
   const [fontsTick, setFontsTick] = useState(0);
   useEffect(() => {
@@ -396,7 +401,7 @@ export default function PrintLab({ variant = "classic" }) {
       const fits = {};
       pd.labels.slice(0, 150).forEach((lb, i) => {
         const b = mesaNameBox(slot, i, margem), cf = fm[lb.font] || fm[DF], key = `${lb.font}|${lb.name}`;
-        const fit = fits[key] || (fits[key] = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), pdfMeasure(cf), b.w * MM, b.h * MM));
+        const fit = fits[key] || (fits[key] = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), pdfMeasure(cf), b.w * MM, b.h * MM, 0.15, alturaMax * MM));
         for (const it of fit.items) pg.drawText(it.text, { x: b.x * MM + it.x, y: pageH - b.y * MM - it.baseline, size: fit.size, font: cf, color: hdr.rgb(0.216, 0.204, 0.208) });
       });
     });
@@ -560,7 +565,18 @@ export default function PrintLab({ variant = "classic" }) {
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 10, color: t3 }}>
               <span>Espaço entre o nome e a linha de corte, em cada lado</span>
-              {margem !== MESA.inset && <button onClick={() => setMargem(MESA.inset)} style={{ background: "none", border: "none", color: accent, fontSize: 10, cursor: "pointer", padding: 0 }}>voltar a 0,2</button>}
+              {margem !== MARGEM_PADRAO && <button onClick={() => setMargem(MARGEM_PADRAO)} style={{ background: "none", border: "none", color: accent, fontSize: 10, cursor: "pointer", padding: 0 }}>voltar a 2,0</button>}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 10 }}>
+              <span style={{ fontSize: 10, fontWeight: 600, color: t3, textTransform: "uppercase", letterSpacing: 1, minWidth: 92 }}>Altura máx.</span>
+              <button onClick={() => setAlturaMax(alturaMax - 0.1)} style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer", fontSize: 15 }} title="Letra mais baixa">−</button>
+              <input type="range" min="2" max="15" step="0.1" value={alturaMax} onChange={e => setAlturaMax(e.target.value)} style={{ flex: 1 }} />
+              <button onClick={() => setAlturaMax(alturaMax + 0.1)} style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer", fontSize: 15 }} title="Letra mais alta">+</button>
+              <span style={{ fontSize: 13, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 52, textAlign: "right" }}>{alturaMax.toFixed(1).replace(".", ",")} mm</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 10, color: t3 }}>
+              <span>Altura das letras nos nomes curtos (do topo à base)</span>
+              {alturaMax !== 7 && <button onClick={() => setAlturaMax(7)} style={{ background: "none", border: "none", color: accent, fontSize: 10, cursor: "pointer", padding: 0 }}>voltar a 7</button>}
             </div>
           </div>
         )}
@@ -739,7 +755,7 @@ export default function PrintLab({ variant = "classic" }) {
                   <div key={i} style={{ position: "absolute", left: X(c.x), top: Y(c.y), width: c.w * S, height: c.h * S, boxSizing: "border-box", border: `1px solid ${pink}40`, overflow: "hidden" }}>
                     {lb && (() => {
                       const nb = mesaNameBox(0, i, margem), W = nb.w * S, H = nb.h * S, css = (FONTS[lb.font] || FONTS[DF]).css;
-                      const fit = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), cssMeasure(css), W, H);
+                      const fit = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), cssMeasure(css), W, H, 0.15, alturaMax * S);
                       return <svg width={W} height={H} style={{ position: "absolute", left: (nb.x - c.x) * S, top: (nb.y - c.y) * S, overflow: "visible" }} data-f={fontsTick}>
                         {margem > 0 && <rect x={0} y={0} width={W} height={H} fill="none" stroke="#4361ee" strokeOpacity={0.35} strokeDasharray="2 2" strokeWidth={0.6} />}
                         {fit.items.map((it, j) => <text key={j} x={it.x} y={it.baseline} fontSize={fit.size} fontFamily={css} fill="#373435">{it.text}</text>)}

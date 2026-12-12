@@ -90,3 +90,14 @@ test('fitLines: nome ocupa a área toda e fica centralizado', async () => {
   const last = two.items[1], bottom = last.baseline + 0.2 * two.size, top = two.items[0].baseline - 0.7 * two.size;
   assert.ok(Math.abs(top - (14.592 - bottom)) < 1e-9 && bottom <= 14.592 + 1e-9);
 });
+
+test('fitLines: nome curto para na altura máxima das letras', async () => {
+  const { fitLines } = await import('../src/lib/lapis-mesa.mjs');
+  const measure = t => ({ left: 0, right: 0.5 * t.length, ascent: 0.7, descent: 0.2 });
+  const lu = fitLines(['Lu'], measure, 47.475, 14.592, 0.15, 7);
+  assert.ok(Math.abs(lu.size * 0.9 - 7) < 1e-9);
+  const top = lu.items[0].baseline - 0.7 * lu.size;
+  assert.ok(Math.abs(top - (14.592 - 7) / 2) < 1e-9); // centralizado na altura
+  const longo = fitLines(['Maria Eduarda Santos'], measure, 47.475, 14.592, 0.15, 7);
+  assert.ok(Math.abs(longo.size * 10 - 47.475) < 1e-9); // nome longo continua limitado pela largura
+});
