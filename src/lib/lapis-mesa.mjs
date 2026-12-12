@@ -54,3 +54,20 @@ export function mesaHeaderPlace(slot, artW, artH, gap = 3) {
   const total = artW * s + g + qr, x = H.x + (H.w - total) / 2;
   return { x, y: H.y, s, qr: { x: x + artW * s + g, y: H.y, size: qr } };
 }
+
+// Encaixa o nome (1 ou mais linhas) para ocupar a área W × H o máximo possível, pelo contorno real
+// das letras. `measure(texto)` devolve { left, right, ascent, descent } para tamanho 1.
+// Devolve o tamanho e, para cada linha, x e a linha de base a partir do canto de cima à esquerda.
+export function fitLines(lines, measure, W, H, gap = 0.15) {
+  const ms = lines.map(t => ({ t, ...measure(t) })).filter(m => m.right > m.left);
+  if (!ms.length) return { size: 0, items: [] };
+  const sumH = ms.reduce((s, m) => s + m.ascent + m.descent, 0) + (ms.length - 1) * gap;
+  const size = Math.min(...ms.map(m => W / (m.right - m.left)), H / sumH);
+  let y = (H - size * sumH) / 2;
+  const items = ms.map(m => {
+    const baseline = y + m.ascent * size;
+    y = baseline + (m.descent + gap) * size;
+    return { text: m.t, x: (W - (m.right - m.left) * size) / 2 - m.left * size, baseline };
+  });
+  return { size, items };
+}

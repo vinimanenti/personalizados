@@ -4,7 +4,7 @@ import { parseNamesCsv, toLabelFields } from "../shared/lapis.mjs";
 import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-queue.mjs";
 import { barcodeText, code128Bars, QUIET } from "../shared/barcode.mjs";
 import { QR_ESCOLAR, qrRetangulos } from "../shared/qr-escolar.mjs";
-import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace } from "./lib/lapis-mesa.mjs";
+import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace, fitLines } from "./lib/lapis-mesa.mjs";
 
 /* ─── Constants ─── */
 const COLS = 6, ROWS = 25, LPP = COLS * ROWS, PPP = 12;
@@ -63,6 +63,22 @@ const emptyFields = () => [
   { nome: "", qty: 150, fs: DFS, font: DF, emoji: "", emojiPos: "before" },
   { nome: "", qty: 150, fs: DFS, font: DF, emoji: "", emojiPos: "before" },
 ];
+
+const stripEmoji = n => n.replace(/[\u{1F600}-\u{1F9FF}\u{2600}-\u{2B55}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, "").trim();
+// Contorno real das letras (tamanho 1) para encaixar o nome na célula da mesa de corte.
+const pdfMeasure = cf => t => {
+  const f = cf.embedder?.font;
+  if (f?.layout) { const b = f.layout(t).bbox, u = f.unitsPerEm; return { left: b.minX / u, right: b.maxX / u, ascent: b.maxY / u, descent: -b.minY / u }; }
+  const a = cf.heightAtSize(1, { descender: false });
+  return { left: 0, right: cf.widthOfTextAtSize(t, 1), ascent: a, descent: cf.heightAtSize(1) - a };
+};
+let _cv = null;
+const cssMeasure = css => t => {
+  _cv = _cv || document.createElement("canvas").getContext("2d");
+  _cv.font = `100px ${css}`;
+  const m = _cv.measureText(t);
+  return { left: -m.actualBoundingBoxLeft / 100, right: m.actualBoundingBoxRight / 100, ascent: m.actualBoundingBoxAscent / 100, descent: m.actualBoundingBoxDescent / 100 };
+};
 
 function splitN(n) { return n.split("-").map(s => s.trim()).filter(s => s.length > 0); }
 
@@ -154,6 +170,14 @@ export default function PrintLab({ variant = "classic" }) {
   const [emojiO, setEmojiO] = useState(null);
   const [toast, setToast] = useState(null);
   const [material, setMaterial] = useState("Branco"); // "Branco" ou "Transparente"
+  // Prévia da mesa mede as letras no canvas: refaz quando as fontes terminam de carregar.
+  const [fontsTick, setFontsTick] = useState(0);
+  useEffect(() => {
+    if (!mesa || !document.fonts) return;
+    const up = () => setFontsTick(t => t + 1);
+    document.fonts.ready.then(up); document.fonts.addEventListener?.("loadingdone", up);
+    return () => document.fonts.removeEventListener?.("loadingdone", up);
+  }, [mesa]);
 
   const total = pages.length;
   const curL = buildLabels(fields);
@@ -360,9 +384,12 @@ export default function PrintLab({ variant = "classic" }) {
     for (const [cx, cy] of MESA.dots) pg.drawCircle({ x: cx * MM, y: pageH - cy * MM, size: (MESA.dot / 2) * MM, color: hdr.ink });
     group.forEach((pd, slot) => {
       drawHeader(pg, pd, mat, hdr, mesaHeaderPlace(slot, HDR.w, HDR.h), pageH);
+      // Cada nome ocupa a célula toda (menos 0,2 mm de cada lado), pelo contorno real das letras.
+      const fits = {};
       pd.labels.slice(0, 150).forEach((lb, i) => {
-        const b = mesaNameBox(slot, i);
-        drawLabelText(pg, b.x * MM, pageH - (b.y + b.h) * MM, lb.name, fm, hdr.rgb, lb.fs, lb.font, { w: b.w * MM, h: b.h * MM, aw: b.w * MM, fitH: true });
+        const b = mesaNameBox(slot, i), cf = fm[lb.font] || fm[DF], key = `${lb.font}|${lb.name}`;
+        const fit = fits[key] || (fits[key] = fitLines(splitN(stripEmoji(lb.name)), pdfMeasure(cf), b.w * MM, b.h * MM));
+        for (const it of fit.items) pg.drawText(it.text, { x: b.x * MM + it.x, y: pageH - b.y * MM - it.baseline, size: fit.size, font: cf, color: hdr.rgb(0.216, 0.204, 0.208) });
       });
     });
   };
@@ -543,12 +570,12 @@ export default function PrintLab({ variant = "classic" }) {
                   ))}
                 </div>
 
-                {/* Font size slider */}
-                <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8 }}>
+                {/* Font size slider (na mesa o nome sempre ocupa a célula toda) */}
+                {!mesa && <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8 }}>
                   <span style={{ fontSize: 10, color: t3, fontWeight: 600 }}>TAM</span>
                   <input type="range" min="8" max="120" step="1" value={f.fs} onChange={e => upF(idx, "fs", e.target.value)} style={{ flex: 1 }} />
                   <span style={{ fontSize: 13, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 34, textAlign: "right" }}>{f.fs}pt</span>
-                </div>
+                </div>}
 
                 {/* Emoji */}
                 <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
@@ -617,11 +644,11 @@ export default function PrintLab({ variant = "classic" }) {
                                 <button key={k} onClick={() => upQF(i, fi, "font", k)} style={{ padding: "3px 10px", borderRadius: 8, border: `1px solid ${f.font === k ? accent : brd}`, background: f.font === k ? accentBg : "transparent", color: f.font === k ? accent : t3, fontSize: 10, fontWeight: 600, fontFamily: FONTS[k].css, cursor: "pointer" }}>{FONTS[k].label}</button>
                               ))}
                             </div>
-                            <div style={{ display: "flex", gap: 4, alignItems: "center" }} onClick={ev => ev.stopPropagation()}>
+                            {!mesa && <div style={{ display: "flex", gap: 4, alignItems: "center" }} onClick={ev => ev.stopPropagation()}>
                               <span style={{ fontSize: 9, color: t3, fontWeight: 600 }}>TAM</span>
                               <input type="range" min="8" max="120" step="1" value={f.fs} onChange={ev => upQF(i, fi, "fs", ev.target.value)} style={{ flex: 1 }} />
                               <span style={{ fontSize: 12, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 30, textAlign: "right" }}>{f.fs}pt</span>
-                            </div>
+                            </div>}
                           </div>
                         );
                       })}
@@ -684,7 +711,13 @@ export default function PrintLab({ variant = "classic" }) {
                 const c = mesaCell(0, i), lb = pvL[i];
                 return (
                   <div key={i} style={{ position: "absolute", left: X(c.x), top: Y(c.y), width: c.w * S, height: c.h * S, boxSizing: "border-box", border: `1px solid ${pink}40`, overflow: "hidden" }}>
-                    {lb && renderName(lb.name, (c.w - 2 * MESA.inset) * S, (c.h - 2 * MESA.inset) * S, Math.min(lb.fs, (c.h - 2 * MESA.inset) / 0.3528 / 0.9), lb.font)}
+                    {lb && (() => {
+                      const W = (c.w - 2 * MESA.inset) * S, H = (c.h - 2 * MESA.inset) * S, css = (FONTS[lb.font] || FONTS[DF]).css;
+                      const fit = fitLines(splitN(stripEmoji(lb.name)), cssMeasure(css), W, H);
+                      return <svg width={W} height={H} style={{ position: "absolute", left: MESA.inset * S, top: MESA.inset * S, overflow: "visible" }} data-f={fontsTick}>
+                        {fit.items.map((it, j) => <text key={j} x={it.x} y={it.baseline} fontSize={fit.size} fontFamily={css} fill="#373435">{it.text}</text>)}
+                      </svg>;
+                    })()}
                   </div>
                 );
               })}

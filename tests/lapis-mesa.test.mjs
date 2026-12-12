@@ -77,3 +77,16 @@ test('tudo dentro da folha', () => {
   assert.ok(last.x + last.w < MESA.page.w && last.y + last.h < MESA.page.h);
   for (const [x, y] of MESA.dots) assert.ok(x - 5 >= -0.01 && y + 5 <= MESA.page.h + 0.01 && x + 5 <= MESA.page.w + 0.01);
 });
+
+test('fitLines: nome ocupa a área toda e fica centralizado', async () => {
+  const { fitLines } = await import('../src/lib/lapis-mesa.mjs');
+  const measure = t => ({ left: 0.05, right: 0.05 + 0.5 * t.length, ascent: 0.7, descent: 0.2 });
+  const one = fitLines(['Ana'], measure, 47.475, 14.592);
+  assert.ok(Math.abs(one.size * 0.9 - 14.592) < 1e-9); // limitado pela altura
+  const long = fitLines(['Maria Eduarda'], measure, 47.475, 14.592);
+  assert.ok(Math.abs(long.size * 6.5 - 47.475) < 1e-9); // limitado pela largura
+  assert.ok(Math.abs(long.items[0].x + 0.05 * long.size) < 1e-9);
+  const two = fitLines(['Ana Clara', 'Silva'], measure, 47.475, 14.592);
+  const last = two.items[1], bottom = last.baseline + 0.2 * two.size, top = two.items[0].baseline - 0.7 * two.size;
+  assert.ok(Math.abs(top - (14.592 - bottom)) < 1e-9 && bottom <= 14.592 + 1e-9);
+});
