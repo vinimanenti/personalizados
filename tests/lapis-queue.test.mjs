@@ -55,3 +55,14 @@ test('fila antiga com Bebas Neue volta como Arial Negrito', async () => {
   const pages = restoreQueue(storage, 'k', fields => fields, now);
   assert.equal(pages[0].fields[0].font, 'arial');
 });
+
+test('fila guarda o ajuste próprio de margem e altura de cada nome', async () => {
+  const { restoreQueue, saveQueue } = await import('../src/lib/lapis-queue.mjs');
+  const store = new Map(), storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  const field = { nome: 'Ana', qty: 150, fs: 24, font: 'cookie', emoji: '', emojiPos: 'before', margem: 1.5, altura: 9 };
+  assert.ok(saveQueue(storage, 'k', [{ pedido: 'A', dataEnvio: '', fields: [field, { ...field, nome: 'Bia', margem: 99 }] }]));
+  const [page] = restoreQueue(storage, 'k', f => f);
+  assert.equal(page.fields[0].margem, 1.5);
+  assert.equal(page.fields[0].altura, 9);
+  assert.equal(page.fields[1].margem, undefined); // fora da faixa: ignorado
+});

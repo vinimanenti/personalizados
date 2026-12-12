@@ -69,7 +69,7 @@ export function fitLines(lines, measure, W, H, gap = 0.15, maxH = Infinity) {
   const items = ms.map(m => {
     const baseline = y + m.ascent * size;
     y = baseline + (m.descent + gap) * size;
-    return { text: m.t, x: (W - (m.right - m.left) * size) / 2 - m.left * size, baseline };
+    return { text: m.t, x: (W - (m.right - m.left) * size) / 2 - m.left * size, baseline, h: (m.ascent + m.descent) * size };
   });
   return { size, items };
 }
@@ -83,3 +83,27 @@ const dotBottom = Math.max(...MESA.dots.map(d => d[1])) + MESA.dot / 2;
 export const MESA_LAYOUT_PITCH = dotBottom - dotTop + MESA_GAP; // distância entre o topo de um layout e o do seguinte
 export const mesaLayoutY = k => k * MESA_LAYOUT_PITCH;
 export const mesaPageHeight = n => mesaLayoutY(Math.max(1, n) - 1) + MESA.page.h;
+
+// Distribui os pedidos nos layouts de `size` cartelas mantendo juntos (e lado a lado) os pedidos do
+// mesmo kit — mesma chave, ex.: 2612066BSU2K6K_1 e _2. Se um kit não cabe no que sobrou do layout,
+// puxa o próximo pedido/kit que caiba; se nenhum couber, o kit começa no layout seguinte.
+// Kits maiores que um layout são divididos. Devolve a lista de layouts (cada um, a lista de pedidos).
+export function packKits(pages, keyOf, size = MESA_SLOTS) {
+  const groups = [], byKey = new Map();
+  for (const p of pages) {
+    const k = keyOf(p);
+    if (k && byKey.has(k)) byKey.get(k).push(p);
+    else { const g = [p]; groups.push(g); if (k) byKey.set(k, g); }
+  }
+  const queue = groups.flatMap(g => { const parts = []; for (let i = 0; i < g.length; i += size) parts.push(g.slice(i, i + size)); return parts; });
+  const layouts = [];
+  let cur = [];
+  while (queue.length) {
+    const free = size - cur.length, i = queue.findIndex(g => g.length <= free);
+    if (i === -1) { layouts.push(cur); cur = []; continue; }
+    cur.push(...queue.splice(i, 1)[0]);
+    if (cur.length === size) { layouts.push(cur); cur = []; }
+  }
+  if (cur.length) layouts.push(cur);
+  return layouts;
+}

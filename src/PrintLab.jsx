@@ -4,7 +4,7 @@ import { parseNamesCsv, toLabelFields } from "../shared/lapis.mjs";
 import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-queue.mjs";
 import { barcodeText, code128Bars, QUIET } from "../shared/barcode.mjs";
 import { QR_ESCOLAR, qrRetangulos } from "../shared/qr-escolar.mjs";
-import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace, fitLines, MESA_LAYOUTS_PER_PDF, mesaLayoutY, mesaPageHeight } from "./lib/lapis-mesa.mjs";
+import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace, fitLines, packKits, MESA_LAYOUTS_PER_PDF, mesaLayoutY, mesaPageHeight } from "./lib/lapis-mesa.mjs";
 
 /* ─── Constants ─── */
 const COLS = 6, ROWS = 25, LPP = COLS * ROWS, PPP = 12;
@@ -31,6 +31,7 @@ const HX = (PW - HDR.w) / 2, HY = (MT - HDR.h) / 2;
 const QR_MM = 15, QR_X = HX + HDR.w + 3, QR_Y = HY + HDR.h / 2 - QR_MM / 2, QR_RETS = qrRetangulos();
 // Onde o cabeçalho entra na folha (mm): posição da arte, escala e QR. Na mesa de corte vem de mesaHeaderPlace.
 const MARGEM_PADRAO = 2;
+const NOME_MIN = 3; // mm: na mesa, avisa quando a letra maiúscula de um nome fica menor que isso
 const ALTURA_PADRAO = { cookie: 7, arial: 5.5 }; // mm, altura máxima das letras por fonte na mesa de corte // mm, margem do nome dentro da célula na mesa de corte
 const HDR_PLACE = { x: HX, y: HY, s: 1, qr: { x: QR_X, y: QR_Y, size: QR_MM } };
 const HDR_ASSETS = { template: "templates/cabecalho-lapis.pdf", regular: "fonts/montserrat-regular.ttf", black: "fonts/montserrat-black.ttf", arial: "fonts/arial.ttf" };
@@ -54,8 +55,8 @@ async function loadHeaderAssets() {
   return out;
 }
 const FONTS = {
-  cookie: { label: "Cookie", urls: ["https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cookie/Cookie-Regular.ttf", "https://github.com/google/fonts/raw/main/ofl/cookie/Cookie-Regular.ttf"], css: "'Cookie',cursive", yO: 0.25, ls: 1.2, cw: 0.48 },
-  arial: { label: "ARIAL NEGRITO", urls: ["fonts/arialbd.ttf"], local: true, upper: true, css: "'PL Arial Bold',Arial,sans-serif", yO: 0.2, ls: 1.0, cw: 0.62 },
+  cookie: { label: "Cookie", urls: ["fonts/cookie.ttf", "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cookie/Cookie-Regular.ttf", "https://github.com/google/fonts/raw/main/ofl/cookie/Cookie-Regular.ttf"], css: "'PL Cookie','Cookie',cursive", yO: 0.25, ls: 1.2, cw: 0.48 },
+  arial: { label: "ARIAL NEGRITO", urls: ["fonts/arialbd.ttf"], upper: true, css: "'PL Arial Bold',Arial,sans-serif", yO: 0.2, ls: 1.0, cw: 0.62 },
 };
 const FK = Object.keys(FONTS), DF = "cookie";
 const EMOJIS = ["😀","😂","🥰","😍","😘","🤩","😎","🥳","😇","🤗","❤️","🧡","💛","💚","💙","💜","🖤","🤍","💖","💝","👍","👏","🙏","✌️","🤞","💪","👋","🤝","✨","🔥","🌸","🌺","🌻","🌹","🌷","🌼","🍀","🌈","⭐","🌙","🦋","🐾","🐶","🐱","🦄","🐻","🐰","🦊","🐝","🕊️","👑","💎","🎀","🎁","🎉","🎂","🎈","💐","📿","🧿","🍕","🍰","🧁","🍫","☕","🍷","🥂","🍓","🍒","🫶"];
@@ -93,7 +94,7 @@ function buildLabels(fields) {
     if (!nm || SKIP.has(nm.toUpperCase())) continue;
     let d = nm;
     if (f.emoji) d = f.emojiPos === "after" ? `${nm} ${f.emoji}` : `${f.emoji} ${nm}`;
-    for (let i = 0; i < f.qty; i++) o.push({ name: d, fs: f.fs || DFS, font: f.font || DF });
+    for (let i = 0; i < f.qty; i++) o.push({ name: d, fs: f.fs || DFS, font: f.font || DF, margem: f.margem, altura: f.altura });
   }
   return o.slice(0, LPP);
 }
@@ -136,7 +137,7 @@ async function loadFont(key) {
   if (!fc) return null;
   for (const u of fc.urls) {
     try {
-      const r = await fetch(fc.local ? assetUrl(u) : u);
+      const r = await fetch(/^https?:/.test(u) ? u : assetUrl(u)); // caminho sem http = arquivo do próprio site
       if (!r.ok) continue;
       const b = await r.arrayBuffer();
       if (b.byteLength < 1000) continue;
@@ -188,7 +189,32 @@ export default function PrintLab({ variant = "classic" }) {
     setAlturas(a => { const next = { ...a, [fk]: n }; try { localStorage.setItem("ss_mesa_alturas", JSON.stringify(next)); } catch { /* sem storage */ } return next; });
     setLinks([]);
   };
+  const [ajustesOpen, setAjustesOpen] = useState(false);
   const alturaDe = fk => alturas[fk] ?? ALTURA_PADRAO[fk] ?? 7;
+  // Nomes do pedido que, na mesa, ficam com letra menor que NOME_MIN (nomes longos encolhem para caber).
+  const _pequenos = useRef(new Map());
+  const nomesPequenos = p => {
+    if (!mesa) return [];
+    const out = [];
+    for (const f of p.fields || []) {
+      const nome = f.nome?.trim();
+      if (!nome || SKIP.has(nome.toUpperCase())) continue;
+      const font = f.font || DF, mg = f.margem ?? margem, alt = f.altura ?? alturaDe(font), box = mesaNameBox(0, 0, mg);
+      const key = [nome, font, mg, alt, fontsTick].join("|");
+      let h = _pequenos.current.get(key);
+      if (h === undefined) {
+        // Altura de uma letra maiúscula (H) no tamanho em que o nome cabe na célula.
+        const ms = cssMeasure((FONTS[font] || FONTS[DF]).css), fit = fitLines(splitN(stripEmoji(shown(nome, font))), ms, box.w, box.h, 0.15, alt);
+        h = fit.items.length ? fit.size * ms("H").ascent : Infinity;
+        _pequenos.current.set(key, h);
+      }
+      if (h < NOME_MIN) out.push({ nome, h });
+    }
+    return out;
+  };
+  const avisoPequeno = (p, size = 10) => nomesPequenos(p).map(({ nome, h }) => (
+    <div key={nome} style={{ fontSize: size, color: "#e8a33d", marginTop: 1, fontWeight: 600 }}>⚠ Letra pequena ({(Math.floor(h * 10) / 10).toFixed(1).replace(".", ",")} mm): {nome} — use "-" para quebrar em 2 linhas</div>
+  ));
   // Prévia da mesa mede as letras no canvas: refaz quando as fontes terminam de carregar.
   const [fontsTick, setFontsTick] = useState(0);
   useEffect(() => {
@@ -221,7 +247,7 @@ export default function PrintLab({ variant = "classic" }) {
       link.href = "https://fonts.googleapis.com/css2?family=Cookie&display=swap";
       document.head.appendChild(link);
       const st = document.createElement("style");
-      st.textContent = `@font-face{font-family:'PL Arial Bold';src:url('${assetUrl("fonts/arialbd.ttf")}')}`;
+      st.textContent = `@font-face{font-family:'PL Arial Bold';src:url('${assetUrl("fonts/arialbd.ttf")}')}@font-face{font-family:'PL Cookie';src:url('${assetUrl("fonts/cookie.ttf")}')}`;
       document.head.appendChild(st);
     }
   }, []);
@@ -274,7 +300,7 @@ export default function PrintLab({ variant = "classic" }) {
   const upQF = (pi, fi, k, v) => {
     setPages(prev => {
       const n = [...prev]; const pg = { ...n[pi] }; const fl = [...pg.fields];
-      fl[fi] = { ...fl[fi], [k]: k === "fs" ? Number(v) : v };
+      fl[fi] = { ...fl[fi], [k]: k === "fs" ? Number(v) : (k === "margem" || k === "altura") ? (v == null ? undefined : Math.round(Number(v) * 10) / 10) : v };
       if (k === "nome" || k === "qty") delete pg.importRevision;
       pg.fields = fl; pg.labels = buildLabels(fl);
       pg.names = fl.filter(f => f.nome.trim()).map(f => f.nome.trim());
@@ -410,8 +436,8 @@ export default function PrintLab({ variant = "classic" }) {
       // Cada nome ocupa a célula toda (menos 0,2 mm de cada lado), pelo contorno real das letras.
       const fits = {};
       pd.labels.slice(0, 150).forEach((lb, i) => {
-        const b = mesaNameBox(slot, i, margem), cf = fm[lb.font] || fm[DF], key = `${lb.font}|${lb.name}`;
-        const fit = fits[key] || (fits[key] = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), pdfMeasure(cf), b.w * MM, b.h * MM, 0.15, alturaDe(lb.font) * MM));
+        const b = mesaNameBox(slot, i, lb.margem ?? margem), cf = fm[lb.font] || fm[DF], key = `${lb.font}|${lb.name}|${lb.margem}|${lb.altura}`;
+        const fit = fits[key] || (fits[key] = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), pdfMeasure(cf), b.w * MM, b.h * MM, 0.15, (lb.altura ?? alturaDe(lb.font)) * MM));
         for (const it of fit.items) pg.drawText(it.text, { x: b.x * MM + it.x, y: pageH - (b.y + oy) * MM - it.baseline, size: fit.size, font: cf, color: hdr.rgb(0.216, 0.204, 0.208) });
       });
     });
@@ -427,16 +453,21 @@ export default function PrintLab({ variant = "classic" }) {
       setProg("Fontes...");
       const fb = {};
       for (const k of FK) { fb[k] = await loadFont(k); }
+      // Não gera com fonte trocada: se uma fonte usada na fila não carregou, para e avisa.
+      const usadas = new Set(pages.flatMap(p => (p.labels || []).map(l => l.font || DF)));
+      const faltando = [...usadas].filter(k => !fb[k]).map(k => FONTS[k]?.label || k);
+      if (faltando.length) throw new Error(`A fonte ${faltando.join(" e ")} não carregou. O PDF não foi gerado para não sair com a fonte errada — recarregue a página (Ctrl+F5) e tente de novo.`);
       const ha = await loadHeaderAssets();
       const allP = pages.map(p => ({ ...p, pedido: p.pedido || pedido, dataEnvio: p.dataEnvio || dataEnvio }));
-      const groups = groupPDFs(allP, perPdf);
+      // Mesa: kits do mesmo pedido (_1, _2…) ficam juntos no mesmo layout; até 10 layouts por PDF.
+      const groups = mesa ? groupPDFs(packKits(allP, p => barcodeText(p.pedido)), MESA_LAYOUTS_PER_PDF) : groupPDFs(allP, perPdf);
       const lk = [];
       for (let gi = 0; gi < groups.length; gi++) {
         setProg(`PDF ${gi + 1}/${groups.length}`);
         const doc = await PDFDocument.create();
         if (fk) doc.registerFontkit(fk);
         const fm = {};
-        for (const [k, b] of Object.entries(fb)) { if (b) try { fm[k] = await doc.embedFont(b); } catch (e) { /* fallback */ } }
+        for (const [k, b] of Object.entries(fb)) { if (b) try { fm[k] = await doc.embedFont(b); } catch (e) { if (usadas.has(k)) throw new Error(`Não foi possível usar a fonte ${FONTS[k].label} no PDF`); } }
         const hf = await doc.embedFont(StandardFonts.Helvetica);
         if (!fm.cookie) fm.cookie = hf;
         if (!fm.arial) fm.arial = hf;
@@ -455,7 +486,7 @@ export default function PrintLab({ variant = "classic" }) {
           regular: await doc.embedFont(ha.regular, { subset: true }), black: await doc.embedFont(ha.black, { subset: true }), arial: await doc.embedFont(ha.arial, { subset: true }) } };
         if (mesa) {
           // Uma página só: a cada 10 pedidos outro layout, 4 cm abaixo do anterior.
-          const layouts = groupPDFs(groups[gi], MESA_SLOTS), pageH = mesaPageHeight(layouts.length) * MM;
+          const layouts = groups[gi], pageH = mesaPageHeight(layouts.length) * MM;
           const pg = doc.addPage([MESA.page.w * MM, pageH]);
           layouts.forEach((lay, k) => drawMesaSheet(pg, lay, fm, material, { ...hdr, rgb }, mesaLayoutY(k), pageH));
         }
@@ -463,7 +494,7 @@ export default function PrintLab({ variant = "classic" }) {
         const bytes = await doc.save();
         const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
         const d = new Date();
-        lk.push({ url, name: `${mesa ? "Mesa_" : ""}${material}_${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}_${String(gi + 1).padStart(4, "0")}.pdf`, ct: groups[gi].length });
+        lk.push({ url, name: `${mesa ? "Mesa_" : ""}${material}_${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}_${String(gi + 1).padStart(4, "0")}.pdf`, ct: mesa ? groups[gi].flat().length : groups[gi].length });
       }
       setLinks(lk); setProg("");
       show(`${lk.length} PDF${lk.length > 1 ? "s" : ""} gerado${lk.length > 1 ? "s" : ""}!`);
@@ -539,6 +570,24 @@ export default function PrintLab({ variant = "classic" }) {
               <input type="range" min="8" max="120" step="1" value={f.fs} onChange={ev => upQF(i, fi, "fs", ev.target.value)} style={{ flex: 1 }} />
               <span style={{ fontSize: 12, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 30, textAlign: "right" }}>{f.fs}pt</span>
             </div>}
+            {mesa && f.nome.trim() && [
+              ["margem", "Margem", f.margem ?? margem, 0, 5, "Nome maior", "Nome menor"],
+              ["altura", "Altura máx.", f.altura ?? alturaDe(f.font || DF), 2, 15, "Letra mais baixa", "Letra mais alta"],
+            ].map(([k, label, v, min, max, tMenos, tMais]) => {
+              const proprio = f[k] != null, set = x => upQF(i, fi, k, Math.max(min, Math.min(max, x)));
+              return (
+                <div key={k} style={{ display: "flex", gap: 4, alignItems: "center", marginTop: 4 }} onClick={ev => ev.stopPropagation()}>
+                  <span style={{ fontSize: 9, color: t3, fontWeight: 600, minWidth: 62, textTransform: "uppercase" }}>{label}</span>
+                  <button onClick={() => set(v - 0.1)} title={tMenos} style={{ width: 24, height: 24, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer" }}>−</button>
+                  <input type="range" min={min} max={max} step="0.1" value={v} onChange={ev => set(Number(ev.target.value))} style={{ flex: 1, minWidth: 0 }} />
+                  <button onClick={() => set(v + 0.1)} title={tMais} style={{ width: 24, height: 24, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer" }}>+</button>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: proprio ? "#e8a33d" : accent, fontFamily: "monospace", minWidth: 46, textAlign: "right" }}>{v.toFixed(1).replace(".", ",")}mm</span>
+                  {proprio
+                    ? <button onClick={() => upQF(i, fi, k, null)} title="Voltar ao padrão" style={{ background: "none", border: "none", color: accent, fontSize: 10, cursor: "pointer", padding: 0, minWidth: 38 }}>padrão</button>
+                    : <span style={{ fontSize: 9, color: t3, minWidth: 38 }}>padrão</span>}
+                </div>
+              );
+            })}
           </div>
         );
       })}
@@ -597,8 +646,13 @@ export default function PrintLab({ variant = "classic" }) {
           ))}
         </div>
 
-        {/* Margem do nome (só na mesa de corte) */}
+        {/* Ajustes padrão (só na mesa de corte), escondidos até clicar */}
         {mesa && (
+          <button onClick={() => setAjustesOpen(o => !o)} style={{ padding: "10px 20px", border: "none", borderBottom: `1px solid ${brd}`, background: "transparent", color: t2, fontSize: 11, fontWeight: 600, textAlign: "left", cursor: "pointer", fontFamily: "inherit", textTransform: "uppercase", letterSpacing: 1 }}>
+            {ajustesOpen ? "▾" : "▸"} Ajustes padrão <span style={{ color: t3, textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>· margem {margem.toFixed(1).replace(".", ",")} mm · altura {FK.map(k => alturaDe(k).toFixed(1).replace(".", ",")).join(" / ")} mm</span>
+          </button>
+        )}
+        {mesa && ajustesOpen && (
           <div style={{ padding: "10px 20px", borderBottom: `1px solid ${brd}` }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ fontSize: 10, fontWeight: 600, color: t3, textTransform: "uppercase", letterSpacing: 1, minWidth: 92 }}>Margem nome</span>
@@ -710,6 +764,7 @@ export default function PrintLab({ variant = "classic" }) {
                       <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: t1 }}>{(p.names || []).join(" | ") || "(vazio)"}</div>
                       {p.pedido && <div style={{ fontSize: 10, color: t3, marginTop: 1 }}>{p.pedido}</div>}
                       {p.obs && <div style={{ fontSize: 10, color: "#e8a33d", marginTop: 1, fontWeight: 600 }}>⚠ {p.obs}</div>}
+                      {avisoPequeno(p)}
                     </div>
                     <button onClick={ev => { ev.stopPropagation(); rmPage(i); }} style={{ background: "none", border: "none", color: "#ef4444", fontSize: 13, opacity: 0.5, cursor: "pointer" }}>X</button>
                   </div>
@@ -760,7 +815,7 @@ export default function PrintLab({ variant = "classic" }) {
         {mesa ? (() => {
           // Uma cartela da folha (a 1ª posição), recortada na linha laranja do gabarito.
           const O = MESA.outline, X = mm => (mm - O.x) * S, Y = mm => (mm - O.y) * S, hp = mesaHeaderPlace(0, HDR.w, HDR.h);
-          return (
+          return (<>
             <div style={{ position: "relative", width: O.w * S, height: O.h * S, background: "#ffffff", borderRadius: 4, boxShadow: "0 4px 32px rgba(0,0,0,0.3)", border: "1.5px solid #f39237", overflow: "hidden" }}>
               {headerPreview(S * hp.s, X(hp.x), Y(hp.y))}
               <svg width={hp.qr.size * S} height={hp.qr.size * S} viewBox={`0 0 ${QR_ESCOLAR.length} ${QR_ESCOLAR.length}`} shapeRendering="crispEdges" aria-label="QR Code da loja" style={{ position: "absolute", left: X(hp.qr.x), top: Y(hp.qr.y), zIndex: 3 }}>
@@ -771,10 +826,10 @@ export default function PrintLab({ variant = "classic" }) {
                 return (
                   <div key={i} style={{ position: "absolute", left: X(c.x), top: Y(c.y), width: c.w * S, height: c.h * S, boxSizing: "border-box", border: `1px solid ${pink}40`, overflow: "hidden" }}>
                     {lb && (() => {
-                      const nb = mesaNameBox(0, i, margem), W = nb.w * S, H = nb.h * S, css = (FONTS[lb.font] || FONTS[DF]).css;
-                      const fit = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), cssMeasure(css), W, H, 0.15, alturaDe(lb.font) * S);
+                      const nb = mesaNameBox(0, i, lb.margem ?? margem), W = nb.w * S, H = nb.h * S, css = (FONTS[lb.font] || FONTS[DF]).css;
+                      const fit = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), cssMeasure(css), W, H, 0.15, (lb.altura ?? alturaDe(lb.font)) * S);
                       return <svg width={W} height={H} style={{ position: "absolute", left: (nb.x - c.x) * S, top: (nb.y - c.y) * S, overflow: "visible" }} data-f={fontsTick}>
-                        {margem > 0 && <rect x={0} y={0} width={W} height={H} fill="none" stroke="#4361ee" strokeOpacity={0.35} strokeDasharray="2 2" strokeWidth={0.6} />}
+                        {(lb.margem ?? margem) > 0 && <rect x={0} y={0} width={W} height={H} fill="none" stroke="#4361ee" strokeOpacity={0.35} strokeDasharray="2 2" strokeWidth={0.6} />}
                         {fit.items.map((it, j) => <text key={j} x={it.x} y={it.baseline} fontSize={fit.size} fontFamily={css} fill="#373435">{it.text}</text>)}
                       </svg>;
                     })()}
@@ -782,9 +837,9 @@ export default function PrintLab({ variant = "classic" }) {
                 );
               })}
               {pvL.length === 0 && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#999", fontSize: 13 }}>Adicione nomes ou importe CSV</div>}
-              <div style={{ position: "absolute", left: 6, bottom: 4, fontSize: 10, color: "#999" }}>Prévia de 1 cartela · o PDF junta 10 por folha (5 × 2) com as marcas de registro de 10 mm</div>
             </div>
-          );
+            <div style={{ marginTop: 8, fontSize: 11, color: t3, textAlign: "center" }}>Prévia de 1 cartela · o PDF junta 10 por layout (5 × 2) com as marcas de registro de 10 mm</div>
+          </>);
         })() : (
         <div style={{ position: "relative", width: PW * S, height: PH * S, background: "#ffffff", borderRadius: 8, boxShadow: "0 4px 32px rgba(0,0,0,0.3)", border: `1px solid ${brd}`, overflow: "hidden" }}>
           {/* Gray border — cartela limit */}
@@ -838,6 +893,7 @@ export default function PrintLab({ variant = "classic" }) {
             </div>
             {p.pedido && <div style={{ fontSize: 15, fontWeight: 700, color: t1, marginTop: 6, fontFamily: "monospace" }}>{p.pedido}</div>}
             {p.obs && <div style={{ fontSize: 11, color: "#e8a33d", marginTop: 4, fontWeight: 600 }}>⚠ {p.obs}</div>}
+            {avisoPequeno(p, 11)}
           </div>
           <div style={{ padding: "14px 18px", maxHeight: "70vh", overflowY: "auto" }}>{pageEditor(pvIdx, p)}</div>
           <div style={{ padding: "10px 18px", borderTop: `1px solid ${brd}`, display: "flex", gap: 6 }}>

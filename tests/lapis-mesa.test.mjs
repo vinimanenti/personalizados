@@ -112,3 +112,15 @@ test('layouts empilhados: bolinha do próximo corte a 40 mm da última do anteri
   assert.ok(lastBottom <= mesaPageHeight(10) + 0.01);
   assert.equal(mesaPageHeight(1), MESA.page.h);
 });
+
+test('packKits: kits ficam juntos no mesmo layout, sem buracos desnecessários', async () => {
+  const { packKits } = await import('../src/lib/lapis-mesa.mjs');
+  const key = p => p.split('_')[0];
+  const pages = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K_1', 'K_2', 'J', 'L_1', 'L_2', 'M'];
+  const lay = packKits(pages, key, 10);
+  assert.deepEqual(lay[0], ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']); // J puxado para não partir o kit K
+  assert.deepEqual(lay[1], ['K_1', 'K_2', 'L_1', 'L_2', 'M']);
+  assert.equal(lay.flat().length, pages.length);
+  const big = packKits(Array.from({ length: 12 }, (_, i) => `Z_${i}`), key, 10);
+  assert.deepEqual(big.map(l => l.length), [10, 2]);
+});

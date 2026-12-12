@@ -23,7 +23,10 @@ function compactPages(pages) {
       if (!field || !short(field.nome, 500) || !Number.isInteger(field.qty) || field.qty < 0 || field.qty > 150 ||
           !Number.isFinite(field.fs) || field.fs < 8 || field.fs > 120 || !['cookie', 'arial'].includes(field.font) ||
           !short(field.emoji, 30) || !['before', 'after'].includes(field.emojiPos)) throw new Error('Invalid field');
-      return { nome: field.nome, qty: field.qty, fs: field.fs, font: field.font, emoji: field.emoji, emojiPos: field.emojiPos };
+      // Ajuste próprio do nome na mesa de corte (mm), quando houver.
+      const extra = {};
+      for (const [k, min, max] of [['margem', 0, 5], ['altura', 2, 15]]) if (Number.isFinite(field[k]) && field[k] >= min && field[k] <= max) extra[k] = field[k];
+      return { nome: field.nome, qty: field.qty, fs: field.fs, font: field.font, emoji: field.emoji, emojiPos: field.emojiPos, ...extra };
     });
     return { pedido: page.pedido, dataEnvio: page.dataEnvio, fields,
       ...(short(page.importRevision, 2000) ? { importRevision: page.importRevision } : {}) };
