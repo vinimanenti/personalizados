@@ -69,6 +69,8 @@ const emptyFields = () => [
 
 // Arial Negrito sai sempre em maiúsculas.
 const shown = (name, fk) => (FONTS[fk]?.upper ? String(name).toLocaleUpperCase("pt-BR") : name);
+// Aviso falso do Duoke ("logística em transporte"): some da observação.
+const limpaObs = o => String(o || "").replace(/[^.;]*Duoke mostra log[íi]stica em transporte[^.]*\.?/giu, "").replace(/\s{2,}/g, " ").replace(/[;,.\s]+$/u, m => m.includes(".") ? "." : "").trim();
 const stripEmoji = n => n.replace(/[\u{1F600}-\u{1F9FF}\u{2600}-\u{2B55}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, "").trim();
 // Contorno real das letras (tamanho 1) para encaixar o nome na célula da mesa de corte.
 const pdfMeasure = cf => t => {
@@ -210,6 +212,33 @@ export default function PrintLab({ variant = "classic" }) {
       }
       if (h < NOME_MIN) out.push({ nome, h });
     }
+    return out;
+  };
+  // Quadro "Atenção": tudo o que vale conferir antes de gerar, com atalho para o pedido.
+  const alertasDaFila = () => {
+    const out = [], laranja = "#e8a33d", vermelho = "#ef4444";
+    const porBase = new Map(), porPedido = new Map();
+    pages.forEach((p, i) => {
+      const id = String(p.pedido || "").trim(), base = barcodeText(id);
+      if (base) { if (!porBase.has(base)) porBase.set(base, []); porBase.get(base).push(i); }
+      if (id) { if (!porPedido.has(id)) porPedido.set(id, []); porPedido.get(id).push(i); }
+    });
+    pages.forEach((p, i) => {
+      const add = (tipo, texto, cor = laranja) => out.push({ i, tipo, texto, cor, pedido: p.pedido });
+      const nomes = (p.fields || []).filter(f => f.nome?.trim() && !SKIP.has(f.nome.trim().toUpperCase()));
+      const id = String(p.pedido || "").trim(), base = barcodeText(id);
+      if (!nomes.length) add("Sem nome", "Pedido sem nenhum nome para imprimir", vermelho);
+      if (!base) add("Sem número do pedido", "Não sai código de barras nem número no cabeçalho", vermelho);
+      if (limpaObs(p.obs)) add("Observação", limpaObs(p.obs));
+      for (const { nome, h } of nomesPequenos(p)) add(`Letra pequena (${(Math.floor(h * 10) / 10).toFixed(1).replace(".", ",")} mm)`, nome);
+      const qtd = nomes.reduce((t, f) => t + (Number(f.qty) || 0), 0);
+      if (nomes.length && qtd > LPP) add("Etiquetas demais", `${qtd} etiquetas para ${LPP} espaços — ${qtd - LPP} não saem`, vermelho);
+      else if (nomes.length && qtd < LPP) add("Cartela incompleta", `${qtd} de ${LPP} etiquetas — ${LPP - qtd} espaços em branco`);
+      if (nomes.some(f => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(f.nome) || f.emoji)) add("Emoji", "Emoji não sai na impressão");
+      if (id && porPedido.get(id).length > 1 && porPedido.get(id)[0] === i) add("Pedido repetido", `${id} está ${porPedido.get(id).length}× na fila`, vermelho);
+      const kit = /kit\s*(\d+)\s*de\s*(\d+)/i.exec(p.obs || "");
+      if (kit && base && porBase.get(base).length < Number(kit[2]) && porBase.get(base)[0] === i) add("Kit incompleto", `${porBase.get(base).length} de ${kit[2]} partes do kit na fila`, vermelho);
+    });
     return out;
   };
   const avisoPequeno = (p, size = 10) => nomesPequenos(p).map(({ nome, h }) => (
@@ -763,7 +792,7 @@ export default function PrintLab({ variant = "classic" }) {
                     <div style={{ flex: 1, overflow: "hidden" }}>
                       <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: t1 }}>{(p.names || []).join(" | ") || "(vazio)"}</div>
                       {p.pedido && <div style={{ fontSize: 10, color: t3, marginTop: 1 }}>{p.pedido}</div>}
-                      {p.obs && <div style={{ fontSize: 10, color: "#e8a33d", marginTop: 1, fontWeight: 600 }}>⚠ {p.obs}</div>}
+                      {limpaObs(p.obs) && <div style={{ fontSize: 10, color: "#e8a33d", marginTop: 1, fontWeight: 600 }}>⚠ {limpaObs(p.obs)}</div>}
                       {avisoPequeno(p)}
                     </div>
                     <button onClick={ev => { ev.stopPropagation(); rmPage(i); }} style={{ background: "none", border: "none", color: "#ef4444", fontSize: 13, opacity: 0.5, cursor: "pointer" }}>X</button>
@@ -883,25 +912,49 @@ export default function PrintLab({ variant = "classic" }) {
         )}
       </div>
 
-      {/* Edição do pedido em visualização */}
+      {/* Coluna da direita: edição do pedido em visualização + quadro de atenção */}
+      {(() => { const alertas = alertasDaFila(); if (isEd && !alertas.length) return null; return (
+      <div style={{ width: 320, flexShrink: 0, alignSelf: "flex-start", position: "sticky", top: 16, display: "flex", flexDirection: "column", gap: 12 }}>
       {!isEd && pages[pvIdx] && (() => { const p = pages[pvIdx]; return (
-        <div style={{ width: 320, flexShrink: 0, alignSelf: "flex-start", position: "sticky", top: 16, background: cardBg, borderRadius: 14, border: `1px solid ${brd}`, overflow: "hidden" }}>
+        <div style={{ background: cardBg, borderRadius: 14, border: `1px solid ${brd}`, overflow: "hidden" }}>
           <div style={{ padding: "14px 18px", borderBottom: `1px solid ${brd}` }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontSize: 10, fontWeight: 600, color: t3, textTransform: "uppercase", letterSpacing: 1 }}>Editar pedido {pvIdx + 1}/{total}</span>
               <button onClick={() => setPvIdx(-1)} style={{ background: "none", border: "none", color: t3, fontSize: 13, cursor: "pointer" }} title="Fechar">X</button>
             </div>
             {p.pedido && <div style={{ fontSize: 15, fontWeight: 700, color: t1, marginTop: 6, fontFamily: "monospace" }}>{p.pedido}</div>}
-            {p.obs && <div style={{ fontSize: 11, color: "#e8a33d", marginTop: 4, fontWeight: 600 }}>⚠ {p.obs}</div>}
+            {limpaObs(p.obs) && <div style={{ fontSize: 11, color: "#e8a33d", marginTop: 4, fontWeight: 600 }}>⚠ {limpaObs(p.obs)}</div>}
             {avisoPequeno(p, 11)}
           </div>
-          <div style={{ padding: "14px 18px", maxHeight: "70vh", overflowY: "auto" }}>{pageEditor(pvIdx, p)}</div>
+          <div style={{ padding: "14px 18px", maxHeight: "50vh", overflowY: "auto" }}>{pageEditor(pvIdx, p)}</div>
           <div style={{ padding: "10px 18px", borderTop: `1px solid ${brd}`, display: "flex", gap: 6 }}>
             <button onClick={() => setPvIdx(Math.max(0, pvIdx - 1))} disabled={pvIdx === 0} style={{ flex: 1, padding: "8px", borderRadius: 8, border: `1px solid ${brd}`, background: "transparent", color: t2, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{"< Anterior"}</button>
             <button onClick={() => setPvIdx(pvIdx < total - 1 ? pvIdx + 1 : pvIdx)} disabled={pvIdx >= total - 1} style={{ flex: 1, padding: "8px", borderRadius: 8, border: `1px solid ${brd}`, background: "transparent", color: t2, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{"Próximo >"}</button>
             <button onClick={() => rmPage(pvIdx)} style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(239,68,68,0.4)", background: "transparent", color: "#ef4444", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }} title="Tirar da fila">Remover</button>
           </div>
         </div>); })()}
+      {alertas.length > 0 && (
+        <div style={{ background: cardBg, borderRadius: 14, border: "1px solid rgba(232,163,61,0.45)", overflow: "hidden" }}>
+          <div style={{ padding: "12px 18px", borderBottom: `1px solid ${brd}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "#e8a33d", textTransform: "uppercase", letterSpacing: 1 }}>⚠ Atenção</span>
+            <span style={{ fontSize: 11, color: t3, fontFamily: "monospace" }}>{alertas.length} {alertas.length > 1 ? "itens" : "item"} · {new Set(alertas.map(a => a.i)).size} ped.</span>
+          </div>
+          <div style={{ maxHeight: isEd ? "75vh" : "32vh", overflowY: "auto", padding: 6 }}>
+            {alertas.map((a, k) => (
+              <button key={k} onClick={() => setPvIdx(a.i)} title="Ir para o pedido" style={{ display: "flex", gap: 8, width: "100%", textAlign: "left", padding: "7px 10px", borderRadius: 8, border: `1px solid ${pvIdx === a.i ? accent : "transparent"}`, background: pvIdx === a.i ? accentBg : "transparent", cursor: "pointer", fontFamily: "inherit", marginBottom: 2 }}>
+                <span style={{ fontSize: 11, color: t3, fontFamily: "monospace", minWidth: 26, paddingTop: 1 }}>{String(a.i + 1).padStart(2, "0")}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontSize: 11, fontWeight: 700, color: a.cor }}>{a.tipo}</span>
+                  <span style={{ display: "block", fontSize: 11, color: t2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.texto}</span>
+                  {a.pedido && <span style={{ display: "block", fontSize: 10, color: t3, fontFamily: "monospace" }}>{a.pedido}</span>}
+                </span>
+                <span style={{ color: accent, fontSize: 12, alignSelf: "center" }}>→</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      </div>); })()}
     </div>
     </>
   );
