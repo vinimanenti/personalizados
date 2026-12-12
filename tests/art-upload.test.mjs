@@ -35,7 +35,7 @@ test('art copies pack in rows with gap', () => {
 import { sheetContent, pdfLayers } from '../src/lib/name-labels.mjs';
 
 test('art: colors after CMYK, then mask (stencil or rectangle) in white and varnish', () => {
-  const [sheet] = packLabels([...artBoxes(1, 25.4, 25.4, { artId: 'a' }), ...artBoxes(1, 25.4, 25.4, { artId: 'b' })], { sheetW: 290, gap: 6 });
+  const [sheet] = packLabels([...artBoxes(1, 25.4, 25.4, { artId: 'a' }), ...artBoxes(1, 25.4, 25.4, { artId: 'b' })], { sheetW: 290, gap: 6, centerGap: 0 });
   const artRes = new Map([['a', { color: 'A1', form: null, mask: 'M1' }], ['b', { color: 'F2', form: { w: 36, h: 36 }, mask: null }]]);
   const layers = pdfLayers({ letter: 'white', whiteLayer: true, varnishLayer: true, whiteSpot: 'W', varnishSpot: 'V' });
   const c = sheetContent(sheet, layers, 100, 'GS0', 0, null, artRes);

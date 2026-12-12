@@ -143,8 +143,9 @@ test('center cut strip: no label crosses the 3 mm in the middle of the 290 mm wi
     const left = p.x + box.minX, right = p.x + box.maxX;
     assert.ok(right <= cutA + 1e-6 || left >= cutB - 1e-6, `label at ${left}-${right} crosses the cut strip`);
   }
-  // 2 per half (60+6+60 = 126 <= 143.5), so 4 per row.
-  assert.deepEqual(sheet.placed.slice(0, 4).map(p => +(p.x + box.minX).toFixed(2)), [0, 66, 146.5, 212.5]);
+  // 2 per half (60+6+60 = 126 <= 143.5), so 4 per row; each half's block is centered in it
+  // ((143.5 - 126) / 2 = 8.75 mm on both sides).
+  assert.deepEqual(sheet.placed.slice(0, 4).map(p => +(p.x + box.minX).toFixed(2)), [8.75, 74.75, 155.25, 221.25]);
   assert.equal(sheet.cutX, 145);
   // Default is 3 mm.
   const [def] = packLabels([box, box, box], { sheetW: 290, margin: 0, gap: 6 });

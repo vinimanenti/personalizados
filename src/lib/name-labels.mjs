@@ -348,15 +348,22 @@ export function packLabels(boxes, opts, code = null) {
     }
     if (lane) {
       if (lane.n) lane.used += o.gap;
-      row.items.push({ box, left: lane.x0 + lane.used });
+      row.items.push({ box, left: lane.x0 + lane.used, lane: row.lanes.indexOf(lane) });
       lane.used += w; lane.n++;
     } else {
       // Mais larga que meia folha: ocupa a linha inteira sozinha (atravessa a faixa de corte).
-      row.items.push({ box, left: 0 });
+      row.items.push({ box, left: Math.max(0, (usable - w) / 2), lane: -1 });
       row.full = true;
     }
     row.up = Math.max(row.up, -box.minY);
     row.down = Math.max(row.down, box.maxY);
+  }
+
+  // Com faixa de corte, o bloco de etiquetas de cada metade fica centralizado nela: a sobra é
+  // dividida igual entre a borda da folha e a faixa (mesmo recuo em todas as linhas da metade).
+  if (laneDefs.length > 1) {
+    const offsets = laneDefs.map((l, i) => (l.w - Math.max(0, ...rows.map(r => (r.full ? 0 : r.lanes[i].used)))) / 2);
+    for (const r of rows) for (const it of r.items) if (it.lane >= 0) it.left += offsets[it.lane];
   }
 
   const limit = o.maxSheetH > 0 ? o.maxSheetH - 2 * o.margin : Infinity;
