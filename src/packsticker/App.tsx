@@ -8,6 +8,8 @@ import type { UploadedImage, CanvasConfig, PackedItem } from './types';
 import { trimTransparentEdges, hasTransparency, getImageDimensions, removeColorBackground } from './utils/trimTransparency';
 import { removeBackground } from './utils/backgroundRemoval';
 import { packRects } from './utils/maxrects';
+import { cleanWithoutAI } from './utils/cleanNoAI';
+import { listArts, saveArt, deleteArt, type SavedArt } from './utils/artLibrary';
 import './packsticker.css';
 
 const DEFAULT_CONFIG: CanvasConfig = {
@@ -291,6 +293,37 @@ export default function PackSticker() {
     }
   }, [images]);
 
+  // Biblioteca de artes aprovadas (IndexedDB deste navegador): reusar não chama a IA.
+  const [arts, setArts] = useState<SavedArt[]>([]);
+  const [libMsg, setLibMsg] = useState('');
+  const reloadArts = useCallback(() => { listArts().then(setArts).catch(() => setArts([])); }, []);
+  useEffect(() => { reloadArts(); }, [reloadArts]);
+  const flash = (m: string) => { setLibMsg(m); setTimeout(() => setLibMsg(''), 3000); };
+  const storeArt = useCallback(async (name: string, dataUrl: string, source: 'ia' | 'manual') => {
+    const dims = await getImageDimensions(dataUrl);
+    await saveArt({ name, dataUrl, width: dims.width, height: dims.height, source });
+    reloadArts();
+    flash(`"${name}" salva na biblioteca.`);
+  }, [reloadArts]);
+  const handleSaveArt = useCallback(async (id: string) => {
+    const img = images.find((i) => i.id === id);
+    if (!img) return;
+    try { await storeArt(img.file.name.replace(/\.[a-z0-9]+$/i, ''), img.processedDataUrl, 'manual'); }
+    catch { alert('Não consegui salvar na biblioteca deste navegador.'); }
+  }, [images, storeArt]);
+  const useSavedArt = useCallback((art: SavedArt) => {
+    const file = new File([], `${art.name}.png`, { type: 'image/png' });
+    setImages((prev) => [...prev, {
+      id: nanoid(), file, originalDataUrl: art.dataUrl, processedDataUrl: art.dataUrl,
+      naturalWidth: art.width, naturalHeight: art.height, targetWidthCm: 5, isProcessing: false,
+      copies: 1, balancedCopies: 0, bgQuality: 'high', hasTransparency: true,
+    }]);
+  }, []);
+  const removeSavedArt = useCallback(async (art: SavedArt) => {
+    if (!window.confirm(`Apagar "${art.name}" da biblioteca?`)) return;
+    await deleteArt(art.id); reloadArts();
+  }, [reloadArts]);
+
   // Troca a imagem pela versão recriada com IA (guarda a anterior para "Voltar à anterior").
   const handleApplyAi = useCallback(async (id: string, dataUrl: string) => {
     setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: true } : i)));
@@ -298,15 +331,18 @@ export default function PackSticker() {
       const transparent = await hasTransparency(dataUrl);
       const processed = transparent ? await trimTransparentEdges(dataUrl) : dataUrl;
       const dims = await getImageDimensions(processed);
+      const name = (images.find((i) => i.id === id)?.file.name || 'arte').replace(/\.[a-z0-9]+$/i, '');
       setImages((prev) => prev.map((i) => (i.id === id ? {
         ...i, previousDataUrl: i.processedDataUrl, originalDataUrl: dataUrl, processedDataUrl: processed,
         naturalWidth: dims.width, naturalHeight: dims.height, hasTransparency: transparent, isProcessing: false,
       } : i)));
+      // PNG aprovado vai para a biblioteca: reusar depois não chama a IA.
+      try { await storeArt(`${name} (IA)`, processed, 'ia'); } catch { /* biblioteca indisponível: segue sem salvar */ }
     } catch {
       alert('Não consegui usar a imagem da IA.');
       setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: false } : i)));
     }
-  }, []);
+  }, [images, storeArt]);
 
   const handleRevertAi = useCallback(async (id: string) => {
     const img = images.find((i) => i.id === id);
@@ -318,6 +354,24 @@ export default function PackSticker() {
       ...i, processedDataUrl: prev, originalDataUrl: prev, previousDataUrl: undefined,
       naturalWidth: dims.width, naturalHeight: dims.height, hasTransparency: transparent,
     } : i)));
+  }, [images]);
+
+  // Limpar sem IA: fundo sólido fora + bordas transparentes aparadas, no navegador (sem API).
+  const handleCleanNoAI = useCallback(async (id: string) => {
+    const img = images.find((i) => i.id === id);
+    if (!img) return;
+    setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: true } : i)));
+    try {
+      const out = await cleanWithoutAI(img.processedDataUrl);
+      const dims = await getImageDimensions(out);
+      setImages((prev) => prev.map((i) => (i.id === id ? {
+        ...i, previousDataUrl: i.processedDataUrl, processedDataUrl: out, originalDataUrl: i.originalDataUrl || out,
+        naturalWidth: dims.width, naturalHeight: dims.height, hasTransparency: true, isProcessing: false,
+      } : i)));
+    } catch (e) {
+      alert((e as Error).message || 'Não consegui limpar a imagem.');
+      setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: false } : i)));
+    }
   }, [images]);
 
   const totalPacked = packedItems.length;
@@ -363,6 +417,26 @@ export default function PackSticker() {
             <div className="sidebar-section">
               <h3 className="section-title">Imagens</h3>
               <ImageUploader onFiles={handleFiles} />
+              <div className="art-library">
+                <div className="art-library-head">
+                  <span>Biblioteca de artes ({arts.length})</span>
+                  {libMsg && <span className="art-library-msg">{libMsg}</span>}
+                </div>
+                {arts.length === 0
+                  ? <p className="art-library-empty">Artes aprovadas da IA (e as que você salvar) ficam aqui para reusar sem gastar crédito.</p>
+                  : <div className="art-library-grid">
+                      {arts.map((a) => (
+                        <div key={a.id} className="art-library-item" title={`${a.name} · ${a.width}×${a.height}px`}>
+                          <img src={a.dataUrl} alt={a.name} />
+                          <span className="art-library-name">{a.name}</span>
+                          <div className="art-library-actions">
+                            <button className="btn-sm btn-primary-ai" onClick={() => useSavedArt(a)}>Usar</button>
+                            <button className="btn-sm btn-danger" onClick={() => removeSavedArt(a)} title="Apagar da biblioteca">✕</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>}
+              </div>
               {images.length > 0 && (
                 <div className="image-list">
                   {images.map((img) => (
@@ -375,7 +449,8 @@ export default function PackSticker() {
                       onUpdate={handleUpdate}
                       onRemove={handleRemove}
                       onRemoveBg={handleRemoveBg}
-                      onRemoveColorBg={handleRemoveColorBg}
+                      onCleanNoAI={handleCleanNoAI}
+                      onSaveArt={handleSaveArt}
                       onApplyAi={handleApplyAi}
                       onRevertAi={handleRevertAi}
                     />

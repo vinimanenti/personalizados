@@ -103,12 +103,8 @@ export function createImagemIaHandler({ env = {}, fetchImpl = globalThis.fetch, 
         const data = await res.json().catch(() => null);
         return { res, data };
       };
-      let transparent = req.transparent, { res, data } = await send(transparent);
-      // Modelos que não fazem fundo transparente: tenta de novo sem, e o navegador avisa para remover o fundo.
-      if (!res.ok && transparent && res.status === 400 && /background|transparen/iu.test(data?.error?.message || '')) {
-        transparent = false;
-        ({ res, data } = await send(false));
-      }
+      // Uma chamada só por clique (n=1), sem novas tentativas automáticas: cada chamada gasta crédito.
+      const transparent = req.transparent, { res, data } = await send(transparent);
       if (!res.ok) {
         const msg = String(data?.error?.message || '').slice(0, 300);
         if (res.status === 401) throw new HttpError(502, 'A OpenAI recusou a chave. Confira o segredo OPENAI_API_KEY.');

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { UploadedImage } from '../types';
 import { recreateWithAI, getAccessCode, saveAccessCode, DEFAULT_PROMPT } from '../utils/aiRecreate';
+import { cleanWithoutAI } from '../utils/cleanNoAI';
 
 interface Props {
   image: UploadedImage;
@@ -10,29 +11,42 @@ interface Props {
   onUpdate: (id: string, changes: Partial<UploadedImage>) => void;
   onRemove: (id: string) => void;
   onRemoveBg: (id: string) => void;
-  onRemoveColorBg: (id: string) => void;
+  onCleanNoAI: (id: string) => void;
+  onSaveArt: (id: string) => void;
   onApplyAi: (id: string, dataUrl: string) => void;
   onRevertAi: (id: string) => void;
 }
 
-export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUpdate, onRemove, onRemoveBg, onRemoveColorBg, onApplyAi, onRevertAi }: Props) {
+export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUpdate, onRemove, onRemoveBg, onCleanNoAI, onSaveArt, onApplyAi, onRevertAi }: Props) {
   // Recriar com IA (OpenAI pela função imagem-ia do Supabase)
   const [aiOpen, setAiOpen] = useState(false);
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
-  const [quality, setQuality] = useState<'low' | 'medium' | 'high'>('medium');
+  const [quality, setQuality] = useState<'low' | 'medium' | 'high'>('low'); // Baixa por padrão (mais barata)
   const [transparent, setTransparent] = useState(true);
   const [code, setCode] = useState(getAccessCode);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<{ image: string; transparent: boolean } | null>(null);
-  const runAi = async () => {
-    setBusy(true); setError(''); setResult(null);
+  const [result, setResult] = useState<{ image: string; transparent: boolean; quality: 'low' | 'medium' | 'high'; raw: string; cleaned: boolean } | null>(null);
+  const [cleaning, setCleaning] = useState(false);
+  // Uma chamada à API por clique (n=1). Nada de nova tentativa automática.
+  const runAi = async (q: 'low' | 'medium' | 'high' = quality) => {
+    setBusy(true); setError('');
     try {
       saveAccessCode(code);
-      setResult(await recreateWithAI(image.originalDataUrl || image.processedDataUrl, { prompt, quality, transparent, code }));
+      const r = await recreateWithAI(image.originalDataUrl || image.processedDataUrl, { prompt, quality: q, transparent, code });
+      setResult({ ...r, quality: q, raw: r.image, cleaned: false });
     } catch (e) { setError((e as Error).message || 'Falha ao recriar a imagem.'); }
     finally { setBusy(false); }
   };
+  // Limpar sem IA no resultado (no navegador, sem API).
+  const cleanResult = async () => {
+    if (!result) return;
+    setCleaning(true); setError('');
+    try { const img = await cleanWithoutAI(result.raw); setResult({ ...result, image: img, cleaned: true }); }
+    catch (e) { setError((e as Error).message); }
+    finally { setCleaning(false); }
+  };
+  const qLabel = (q: string) => (q === 'low' ? 'Baixa' : q === 'medium' ? 'Média' : 'Alta');
 
   const aspect = image.naturalHeight / image.naturalWidth;
   const heightCm = (image.targetWidthCm * aspect).toFixed(2);
@@ -167,16 +181,15 @@ export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUp
                   >Rápida</button>
                 </div>
               </div>
-              <button
-                className="btn-sm btn-secondary"
-                onClick={() => onRemoveColorBg(image.id)}
-                disabled={image.isProcessing}
-                title="Remove só o fundo branco que encosta na borda — bom para logos, traços e ilustrações"
-              >
-                Remover fundo branco
-              </button>
             </>
           )}
+          <button className="btn-sm btn-secondary" onClick={() => onCleanNoAI(image.id)} disabled={image.isProcessing}
+            title="No navegador, sem API: tira o fundo de cor sólida que encosta na borda e apara as bordas transparentes. Letras, cores e detalhes de dentro ficam.">
+            🧹 Limpar sem IA
+          </button>
+          <button className="btn-sm btn-secondary" onClick={() => onSaveArt(image.id)} disabled={image.isProcessing} title="Guarda este PNG na biblioteca para reusar depois">
+            💾 Salvar na biblioteca
+          </button>
           <button className="btn-sm btn-secondary" onClick={() => setAiOpen((v) => !v)} disabled={image.isProcessing} title="Redesenha a arte com a IA da OpenAI (ChatGPT)">
             ✨ Recriar com IA
           </button>
@@ -207,27 +220,48 @@ export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUp
               <label className="ai-label">Código de acesso</label>
               <input type="password" value={code} onChange={(e) => setCode(e.target.value)} disabled={busy} placeholder="mesmo da extração" />
             </div>
-            <button className="btn-sm btn-primary-ai" onClick={runAi} disabled={busy || !prompt.trim()}>
-              {busy ? <><span className="spinner" /> Gerando… (até 1–2 min)</> : 'Gerar com IA'}
+            <button className="btn-sm btn-primary-ai" onClick={() => runAi()} disabled={busy || !prompt.trim()}>
+              {busy ? <><span className="spinner" /> Gerando… (até 1–2 min)</> : `Gerar 1 imagem (${qLabel(quality)})`}
             </button>
-            <p className="ai-hint">Cada geração é cobrada na sua conta da OpenAI (Baixa ≈ centavos; Alta custa mais).</p>
-            {error && <p className="ai-error">{error}</p>}
-            {result && (
-              <div className="ai-result">
-                <div className="ai-compare">
+            <p className="ai-hint">Cada clique faz 1 chamada à OpenAI e é cobrado na sua conta. Baixa é a mais barata.</p>
+            {error && !result && <p className="ai-error">{error}</p>}
+            {result && !busy && <button className="btn-sm btn-secondary" onClick={() => setResult({ ...result })}>Ver resultado de novo</button>}
+          </div>
+        )}
+
+        {/* Pré-visualização grande do resultado da IA */}
+        {result && (
+          <div className="ai-modal" onClick={() => setResult(null)}>
+            <div className="ai-modal-box" onClick={(e) => e.stopPropagation()}>
+              <div className="ai-modal-head">
+                <strong>Resultado da IA</strong>
+                <span className="ai-modal-meta">qualidade {qLabel(result.quality)} · 1 chamada{result.cleaned ? ' · limpo sem IA' : ''}</span>
+                <button className="ai-modal-x" onClick={() => setResult(null)} title="Fechar">✕</button>
+              </div>
+              <div className="ai-modal-body">
+                <div className="ai-modal-big"><img src={result.image} alt="Resultado da IA" /></div>
+                <div className="ai-modal-side">
                   <figure><img src={image.processedDataUrl} alt="Atual" /><figcaption>Atual</figcaption></figure>
-                  <figure><img src={result.image} alt="Nova" /><figcaption>Nova (IA)</figcaption></figure>
-                </div>
-                {transparent && !result.transparent && (
-                  <p className="ai-error">O modelo configurado não faz fundo transparente — depois de usar, clique em "Remover fundo".</p>
-                )}
-                <div className="ai-row">
-                  <button className="btn-sm btn-primary-ai" onClick={() => { onApplyAi(image.id, result.image); setResult(null); setAiOpen(false); }}>Usar a nova</button>
-                  <button className="btn-sm btn-secondary" onClick={runAi} disabled={busy}>Gerar outra</button>
-                  <button className="btn-sm btn-secondary" onClick={() => setResult(null)}>Descartar</button>
+                  {transparent && !result.transparent && !result.cleaned && (
+                    <p className="ai-error">Veio com fundo — use "Limpar sem IA".</p>
+                  )}
+                  {error && <p className="ai-error">{error}</p>}
+                  <button className="btn-sm btn-primary-ai" onClick={() => { onApplyAi(image.id, result.image); setResult(null); setAiOpen(false); }} disabled={busy || cleaning}>
+                    ✓ Aprovar e usar
+                  </button>
+                  <p className="ai-hint">Aprovado, o PNG vai para a biblioteca. Montar as cópias na cartela não chama a IA de novo.</p>
+                  {!result.cleaned
+                    ? <button className="btn-sm btn-secondary" onClick={cleanResult} disabled={busy || cleaning}>{cleaning ? 'Limpando…' : '🧹 Limpar sem IA'}</button>
+                    : <button className="btn-sm btn-secondary" onClick={() => setResult({ ...result, image: result.raw, cleaned: false })}>Desfazer limpeza</button>}
+                  {result.quality !== 'high' && (
+                    <button className="btn-sm btn-secondary" onClick={() => runAi('high')} disabled={busy || cleaning} title="Faz mais 1 chamada, em qualidade Alta (custa mais)">
+                      {busy ? <><span className="spinner" /> Gerando em alta…</> : 'Refazer em alta (1 chamada)'}
+                    </button>
+                  )}
+                  <button className="btn-sm btn-secondary" onClick={() => setResult(null)} disabled={busy}>Descartar</button>
                 </div>
               </div>
-            )}
+            </div>
           </div>
         )}
       </div>

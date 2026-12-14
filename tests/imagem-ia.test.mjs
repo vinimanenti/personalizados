@@ -41,19 +41,16 @@ test('envia a imagem para /images/edits com fundo transparente e devolve PNG', a
   assert.equal(res.headers.get('access-control-allow-origin'), ORIGIN);
 });
 
-test('modelo sem fundo transparente: tenta de novo sem e avisa', async () => {
-  const forms = [];
-  const h = createImagemIaHandler({ env: { ...env, OPENAI_IMAGE_MODEL: 'gpt-image-2' }, fetchImpl: async (_u, init) => {
-    forms.push(init.body);
-    return forms.length === 1
-      ? new Response(JSON.stringify({ error: { message: 'Transparent background is not supported for this model.' } }), { status: 400 })
-      : ok('QUJD');
+test('uma chamada só por clique: erro da OpenAI não gera nova tentativa', async () => {
+  let calls = 0;
+  const h = createImagemIaHandler({ env, fetchImpl: async () => {
+    calls++;
+    return new Response(JSON.stringify({ error: { message: 'Transparent background is not supported for this model.' } }), { status: 400 });
   } });
-  const body = await (await h(req({ image: png, prompt: 'x' }))).json();
-  assert.equal(forms.length, 2);
-  assert.equal(forms[1].get('background'), null);
-  assert.equal(forms[0].get('input_fidelity'), null); // gpt-image-2 não aceita input_fidelity
-  assert.equal(body.transparent, false);
+  const res = await h(req({ image: png, prompt: 'x', quality: 'low' }));
+  assert.equal(calls, 1);
+  assert.equal(res.status, 400);
+  assert.match((await res.json()).error, /Transparent background/);
 });
 
 test('erros da OpenAI viram mensagens claras', async () => {

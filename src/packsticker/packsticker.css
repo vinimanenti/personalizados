@@ -771,3 +771,30 @@
 .packsticker .ai-compare figure { background: repeating-conic-gradient(#3a3a52 0 25%, #2a2a3e 0 50%) 0 0 / 12px 12px; border-radius: 6px; padding: 4px; text-align: center; }
 .packsticker .ai-compare img { width: 100%; height: 110px; object-fit: contain; display: block; }
 .packsticker .ai-compare figcaption { font-size: 10px; color: var(--text-sidebar-muted); margin-top: 2px; }
+
+/* Pré-visualização grande do resultado da IA */
+.packsticker .ai-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(10,10,20,0.75); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.packsticker .ai-modal-box { background: var(--sidebar-bg); border: 1px solid var(--sidebar-border); border-radius: 14px; width: min(1200px, 96vw); max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; color: var(--text-sidebar); }
+.packsticker .ai-modal-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--sidebar-border); }
+.packsticker .ai-modal-meta { font-size: 12px; color: var(--text-sidebar-muted); flex: 1; }
+.packsticker .ai-modal-x { background: none; border: none; color: var(--text-sidebar-muted); font-size: 18px; cursor: pointer; }
+.packsticker .ai-modal-body { display: flex; gap: 16px; padding: 16px; min-height: 0; flex: 1; }
+.packsticker .ai-modal-big { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: repeating-conic-gradient(#d8d8e0 0 25%, #f4f4f8 0 50%) 0 0 / 20px 20px; padding: 12px; }
+.packsticker .ai-modal-big img { max-width: 100%; max-height: calc(94vh - 120px); object-fit: contain; display: block; }
+.packsticker .ai-modal-side { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+.packsticker .ai-modal-side figure { background: repeating-conic-gradient(#3a3a52 0 25%, #2a2a3e 0 50%) 0 0 / 12px 12px; border-radius: 8px; padding: 6px; text-align: center; }
+.packsticker .ai-modal-side figure img { width: 100%; height: 130px; object-fit: contain; }
+.packsticker .ai-modal-side figcaption { font-size: 11px; color: var(--text-sidebar-muted); }
+.packsticker .ai-modal-side .btn-sm { width: 100%; justify-content: center; }
+/* Biblioteca de artes */
+.packsticker .art-library { margin-top: 12px; padding: 10px; border: 1px solid var(--sidebar-border); border-radius: 8px; }
+.packsticker .art-library-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-sidebar); }
+.packsticker .art-library-msg { color: var(--success); font-weight: 500; font-size: 11px; }
+.packsticker .art-library-empty { font-size: 11px; color: var(--text-sidebar-muted); margin-top: 6px; }
+.packsticker .art-library-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.packsticker .art-library-item { background: repeating-conic-gradient(#3a3a52 0 25%, #2a2a3e 0 50%) 0 0 / 10px 10px; border-radius: 6px; padding: 4px; display: flex; flex-direction: column; gap: 3px; }
+.packsticker .art-library-item img { width: 100%; height: 60px; object-fit: contain; }
+.packsticker .art-library-name { font-size: 10px; color: var(--text-sidebar); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.packsticker .art-library-actions { display: flex; gap: 3px; }
+.packsticker .art-library-actions .btn-sm { padding: 3px 6px; font-size: 10px; }
+.packsticker .art-library-actions .btn-primary-ai { flex: 1; }
