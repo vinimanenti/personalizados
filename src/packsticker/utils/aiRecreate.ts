@@ -1,7 +1,8 @@
 // "Recriar com IA": manda a arte para a função imagem-ia (Supabase), que chama a OpenAI com a
 // chave guardada no servidor. Aqui só fica o código de acesso, salvo neste navegador.
 const CODE_KEY = 'ss_ia_codigo';
-const MAX_SIDE = 1536; // a OpenAI trabalha até ~1536 px; mandar maior só deixa lento
+// Manda o arquivo original; só reduz se passar do limite da OpenAI (16,7 milhões de pixels) ou do envio (~10 MB).
+const MAX_PIXELS = 16_000_000, MAX_BYTES = 10 * 1024 * 1024;
 
 export const DEFAULT_PROMPT =
   'Redesenhe esta arte em alta resolução, com traços limpos e cores fiéis, mantendo exatamente o mesmo desenho, ' +
@@ -23,7 +24,9 @@ function endpoint(): string {
 
 async function shrink(dataUrl: string): Promise<string> {
   const img = await new Promise<HTMLImageElement>((res, rej) => { const el = new Image(); el.onload = () => res(el); el.onerror = rej; el.src = dataUrl; });
-  const k = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+  const px = img.naturalWidth * img.naturalHeight, bytes = dataUrl.length * 0.75;
+  if (/^data:image\/(png|jpeg|webp);base64,/.test(dataUrl) && px <= MAX_PIXELS && bytes <= MAX_BYTES) return dataUrl;
+  const k = Math.min(1, Math.sqrt(MAX_PIXELS / px), Math.sqrt(MAX_BYTES / bytes) * 0.9);
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(img.naturalWidth * k));
   c.height = Math.max(1, Math.round(img.naturalHeight * k));

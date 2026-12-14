@@ -245,7 +245,15 @@ export default function PackSticker() {
     if (!img) return;
     setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: true } : i)));
     try {
-      const result = await removeBackground(img.originalDataUrl || img.processedDataUrl, img.bgQuality);
+      const src = img.originalDataUrl || img.processedDataUrl;
+      let result: string;
+      try { result = await removeBackground(src, img.bgQuality); }
+      catch (e) {
+        // Se a qualidade Alta falhar (download do modelo de 80 MB ou memória), tenta a Rápida antes de desistir.
+        if (img.bgQuality !== 'high') throw e;
+        console.error('[Montar Adesivos] remover fundo (Alta) falhou, tentando Rápida:', e);
+        result = await removeBackground(src, 'fast');
+      }
       const trimmed = await trimTransparentEdges(result);
       const dims = await getImageDimensions(trimmed);
       setImages((prev) =>
@@ -255,8 +263,9 @@ export default function PackSticker() {
             : i
         )
       );
-    } catch {
-      alert('Falha ao remover o fundo. Tente de novo.');
+    } catch (e) {
+      console.error('[Montar Adesivos] remover fundo com IA falhou:', e);
+      alert(`Falha ao remover o fundo com IA.\n\nDetalhe: ${(e as Error)?.message || e}\n\nSe aparecer "Failed to fetch", o download do modelo (40–80 MB) foi interrompido: confira a internet e tente de novo.`);
       setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: false } : i)));
     }
   }, [images]);

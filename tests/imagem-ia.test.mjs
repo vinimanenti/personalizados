@@ -29,11 +29,15 @@ test('envia a imagem para /images/edits com fundo transparente e devolve PNG', a
   assert.equal(sent.url, 'https://api.openai.com/v1/images/edits');
   assert.equal(sent.init.headers.Authorization, 'Bearer sk-teste');
   const f = sent.init.body;
-  assert.equal(f.get('model'), 'gpt-image-1');
+  assert.equal(f.get('model'), 'gpt-image-2.6-flare');
+  assert.equal(f.get('size'), '1024x1024');
+  assert.equal(f.get('n'), '1');
+  assert.equal(f.get('output_format'), 'png');
+  assert.ok(f.get('image[]') instanceof Blob);
   assert.equal(f.get('background'), 'transparent');
   assert.equal(f.get('quality'), 'high');
   assert.equal(f.get('prompt'), 'Redesenhe');
-  assert.equal(f.get('input_fidelity'), 'high');
+  assert.equal(f.get('input_fidelity'), null); // gpt-image-2.x não aceita input_fidelity
   assert.equal(res.headers.get('access-control-allow-origin'), ORIGIN);
 });
 

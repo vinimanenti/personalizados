@@ -3,7 +3,9 @@
 // Proteção igual à da extração dos lápis: Origin na lista STICKER_ALLOWED_ORIGINS e o código
 // STICKER_AI_ACCESS_CODE no cabeçalho x-sticker-access-code.
 
-export const DEFAULT_IMAGE_MODEL = 'gpt-image-1';
+export const DEFAULT_IMAGE_MODEL = 'gpt-image-2.6-flare';
+export const DEFAULT_IMAGE_SIZE = '1024x1024';
+const SIZE_PATTERN = /^(auto|\d{3,4}x\d{3,4})$/u;
 export const MAX_IMAGE_BYTES = 12 * 1024 * 1024; // imagem já decodificada
 const MAX_REQUEST_BYTES = 17 * 1024 * 1024; // JSON com a imagem em base64
 const MODEL_PATTERN = /^[a-z0-9][a-z0-9._-]{1,63}$/u;
@@ -74,8 +76,8 @@ export function createImagemIaHandler({ env = {}, fetchImpl = globalThis.fetch, 
       if (typeof accessCode !== 'string' || !accessCode.trim()) throw new HttpError(503, 'Serviço de imagem não configurado.');
       const supplied = request.headers.get('x-sticker-access-code');
       if (!supplied || supplied.length > 256 || !equalCode(supplied, accessCode)) throw new HttpError(401, 'Código de acesso inválido.');
-      const key = get('OPENAI_API_KEY'), model = get('OPENAI_IMAGE_MODEL') || DEFAULT_IMAGE_MODEL;
-      if (typeof key !== 'string' || !key.trim() || !MODEL_PATTERN.test(model)) throw new HttpError(503, 'Chave da OpenAI não configurada no servidor.');
+      const key = get('OPENAI_API_KEY'), model = get('OPENAI_IMAGE_MODEL') || DEFAULT_IMAGE_MODEL, size = get('OPENAI_IMAGE_SIZE') || DEFAULT_IMAGE_SIZE;
+      if (typeof key !== 'string' || !key.trim() || !MODEL_PATTERN.test(model) || !SIZE_PATTERN.test(size)) throw new HttpError(503, 'Chave da OpenAI não configurada no servidor.');
       const declared = request.headers.get('content-length');
       if (declared !== null && Number(declared) > MAX_REQUEST_BYTES) throw new HttpError(413, 'Imagem grande demais.');
       let body;
@@ -87,11 +89,12 @@ export function createImagemIaHandler({ env = {}, fetchImpl = globalThis.fetch, 
       const send = async transparent => {
         const form = new FormData();
         form.append('model', model);
-        form.append('image', new Blob([bin], { type: `image/${req.type}` }), `arte.${req.type === 'jpeg' ? 'jpg' : req.type}`);
+        form.append('image[]', new Blob([bin], { type: `image/${req.type}` }), `arte.${req.type === 'jpeg' ? 'jpg' : req.type}`);
         form.append('prompt', req.prompt);
         form.append('quality', req.quality);
-        form.append('size', 'auto');
+        form.append('size', size);
         form.append('output_format', 'png');
+        form.append('n', '1');
         if (transparent) form.append('background', 'transparent');
         if (model.startsWith('gpt-image-1')) form.append('input_fidelity', 'high'); // segura os detalhes da arte original
         const res = await fetchImpl('https://api.openai.com/v1/images/edits', {
