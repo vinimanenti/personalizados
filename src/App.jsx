@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } fro
 import * as db from "./lib/db";
 import { getUsers, refreshUsers, updateUsers } from "./lib/users";
 const PrintLab = lazy(() => import("./PrintLab"));
+const PackSticker = lazy(() => import("./packsticker/App.tsx"));
 const NameLabels = lazy(() => import("./components/NameLabels"));
 const Vectorize = lazy(() => import("./components/Vectorize"));
 const Upscale = lazy(() => import("./components/Upscale"));
@@ -3040,6 +3041,7 @@ export default function App() {
           <Tab active={tab === "lapisdtf"} onClick={() => setTab("lapisdtf")} icon="list" label="Lápis DTF UV" />
           <Tab active={tab === "lapis"} onClick={() => setTab("lapis")} icon="list" label="Lapis" />
           <Tab active={tab === "lapismesa"} onClick={() => setTab("lapismesa")} icon="list" label="Lápis - Mesa corte (teste)" />
+          <Tab active={tab === "montar"} onClick={() => setTab("montar")} icon="grid" label="Montar Adesivos" />
           <Tab active={tab === "vetorizar"} onClick={() => setTab("vetorizar")} icon="target" label="Vetorizar" />
           <Tab active={tab === "ampliar"} onClick={() => setTab("ampliar")} icon="zap" label="Ampliar" />
           <Tab active={tab === "help"} onClick={() => setTab("help")} icon="help" label="Ajuda" />
@@ -4740,6 +4742,7 @@ export default function App() {
         {tab === "lapisdtf" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando...</div>}><NameLabels key="dtf" variant="dtf" /></Suspense>}
         {tab === "lapis" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando PrintLab...</div>}><PrintLab /></Suspense>}
         {tab === "lapismesa" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando PrintLab...</div>}><PrintLab key="mesa" variant="mesa" /></Suspense>}
+        {tab === "montar" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando Montar Adesivos...</div>}><PackSticker /></Suspense>}
         {tab === "vetorizar" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando...</div>}><Vectorize /></Suspense>}
         {tab === "ampliar" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando...</div>}><Upscale onVectorize={file => { sendFiles([file]); setTab("vetorizar"); }} /></Suspense>}
 
