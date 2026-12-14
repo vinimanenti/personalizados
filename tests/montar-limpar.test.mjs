@@ -43,3 +43,19 @@ test('imagem já transparente: não apaga a arte preta, só apara', () => {
   assert.equal(px(data, w, 4, 4)[3], 255);
   assert.deepEqual(opaqueBounds(data, w, h), { x: 3, y: 2, w: 4, h: 6 });
 });
+
+test('dentro das letras: tira o miolo pequeno e tira a franja da borda', () => {
+  const w = 30, h = 30, bg = [255, 255, 255], ink = [20, 20, 20];
+  const data = makeImage(w, h, bg, set => {
+    for (let y = 5; y < 25; y++) for (let x = 5; x < 25; x++) set(x, y, ink);
+    for (let y = 12; y < 16; y++) for (let x = 12; x < 16; x++) set(x, y, bg);   // miolo pequeno
+    for (let y = 5; y < 25; y++) set(4, y, [140, 140, 140]);                    // franja cinza (antialias)
+  });
+  const r = cleanPixels(data, w, h, 30, { inner: true });
+  assert.equal(r.holes, 1);
+  assert.equal(px(data, w, 13, 13)[3], 0);           // miolo saiu
+  const edge = px(data, w, 4, 10);                     // franja: vira tinta semitransparente, sem branco
+  assert.deepEqual(edge.slice(0, 3), ink);
+  assert.ok(edge[3] > 80 && edge[3] < 200);
+  assert.deepEqual(px(data, w, 8, 8), [...ink, 255]); // tinta sólida intacta
+});

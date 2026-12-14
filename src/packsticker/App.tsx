@@ -8,7 +8,6 @@ import type { UploadedImage, CanvasConfig, PackedItem } from './types';
 import { trimTransparentEdges, hasTransparency, getImageDimensions, removeColorBackground } from './utils/trimTransparency';
 import { removeBackground } from './utils/backgroundRemoval';
 import { packRects } from './utils/maxrects';
-import { cleanWithoutAI } from './utils/cleanNoAI';
 import { listArts, saveArt, deleteArt, type SavedArt } from './utils/artLibrary';
 import './packsticker.css';
 
@@ -356,23 +355,14 @@ export default function PackSticker() {
     } : i)));
   }, [images]);
 
-  // Limpar sem IA: fundo sólido fora + bordas transparentes aparadas, no navegador (sem API).
-  const handleCleanNoAI = useCallback(async (id: string) => {
-    const img = images.find((i) => i.id === id);
-    if (!img) return;
-    setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: true } : i)));
-    try {
-      const out = await cleanWithoutAI(img.processedDataUrl);
-      const dims = await getImageDimensions(out);
-      setImages((prev) => prev.map((i) => (i.id === id ? {
-        ...i, previousDataUrl: i.processedDataUrl, processedDataUrl: out, originalDataUrl: i.originalDataUrl || out,
-        naturalWidth: dims.width, naturalHeight: dims.height, hasTransparency: true, isProcessing: false,
-      } : i)));
-    } catch (e) {
-      alert((e as Error).message || 'Não consegui limpar a imagem.');
-      setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: false } : i)));
-    }
-  }, [images]);
+  // Limpar sem IA aprovado na pré-visualização grande (o processamento roda no navegador, sem API).
+  const handleCleanApply = useCallback(async (id: string, out: string) => {
+    const dims = await getImageDimensions(out);
+    setImages((prev) => prev.map((i) => (i.id === id ? {
+      ...i, previousDataUrl: i.processedDataUrl, processedDataUrl: out, originalDataUrl: i.originalDataUrl || out,
+      naturalWidth: dims.width, naturalHeight: dims.height, hasTransparency: true,
+    } : i)));
+  }, []);
 
   const totalPacked = packedItems.length;
 
@@ -449,7 +439,7 @@ export default function PackSticker() {
                       onUpdate={handleUpdate}
                       onRemove={handleRemove}
                       onRemoveBg={handleRemoveBg}
-                      onCleanNoAI={handleCleanNoAI}
+                      onCleanApply={handleCleanApply}
                       onSaveArt={handleSaveArt}
                       onApplyAi={handleApplyAi}
                       onRevertAi={handleRevertAi}
