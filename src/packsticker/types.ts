@@ -11,6 +11,7 @@ export interface UploadedImage {
   balancedCopies: number;
   bgQuality: 'high' | 'fast';
   hasTransparency: boolean;
+  previousDataUrl?: string; // versão antes de "Recriar com IA", para poder voltar
 }
 
 export type PaperSize = 'A4' | 'A5' | 'A6' | 'custom';

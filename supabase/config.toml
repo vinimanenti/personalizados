@@ -9,3 +9,7 @@ verify_jwt = false
 [functions.lapis-mcp]
 # Read-only MCP for agents; protected by its own bearer token (LAPIS_MCP_TOKEN).
 verify_jwt = false
+
+[functions.imagem-ia]
+# Recria imagens com a OpenAI (aba Montar Adesivos): codigo de acesso e lista de Origin.
+verify_jwt = false

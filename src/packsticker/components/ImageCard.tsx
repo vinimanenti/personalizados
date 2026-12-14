@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { UploadedImage } from '../types';
+import { recreateWithAI, getAccessCode, saveAccessCode, DEFAULT_PROMPT } from '../utils/aiRecreate';
 
 interface Props {
   image: UploadedImage;
@@ -9,9 +11,29 @@ interface Props {
   onRemove: (id: string) => void;
   onRemoveBg: (id: string) => void;
   onRemoveColorBg: (id: string) => void;
+  onApplyAi: (id: string, dataUrl: string) => void;
+  onRevertAi: (id: string) => void;
 }
 
-export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUpdate, onRemove, onRemoveBg, onRemoveColorBg }: Props) {
+export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUpdate, onRemove, onRemoveBg, onRemoveColorBg, onApplyAi, onRevertAi }: Props) {
+  // Recriar com IA (OpenAI pela função imagem-ia do Supabase)
+  const [aiOpen, setAiOpen] = useState(false);
+  const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
+  const [quality, setQuality] = useState<'low' | 'medium' | 'high'>('medium');
+  const [transparent, setTransparent] = useState(true);
+  const [code, setCode] = useState(getAccessCode);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<{ image: string; transparent: boolean } | null>(null);
+  const runAi = async () => {
+    setBusy(true); setError(''); setResult(null);
+    try {
+      saveAccessCode(code);
+      setResult(await recreateWithAI(image.originalDataUrl || image.processedDataUrl, { prompt, quality, transparent, code }));
+    } catch (e) { setError((e as Error).message || 'Falha ao recriar a imagem.'); }
+    finally { setBusy(false); }
+  };
+
   const aspect = image.naturalHeight / image.naturalWidth;
   const heightCm = (image.targetWidthCm * aspect).toFixed(2);
 
@@ -155,10 +177,59 @@ export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUp
               </button>
             </>
           )}
+          <button className="btn-sm btn-secondary" onClick={() => setAiOpen((v) => !v)} disabled={image.isProcessing} title="Redesenha a arte com a IA da OpenAI (ChatGPT)">
+            ✨ Recriar com IA
+          </button>
+          {image.previousDataUrl && (
+            <button className="btn-sm btn-secondary" onClick={() => onRevertAi(image.id)} title="Volta para a imagem de antes da IA">↺ Voltar à anterior</button>
+          )}
           <button className="btn-sm btn-danger" onClick={() => onRemove(image.id)}>
             ✕ Excluir
           </button>
         </div>
+
+        {aiOpen && (
+          <div className="ai-panel">
+            <label className="ai-label">O que a IA deve fazer</label>
+            <textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} disabled={busy} />
+            <div className="ai-row">
+              <label className="ai-label">Qualidade</label>
+              {(['low', 'medium', 'high'] as const).map((q) => (
+                <button key={q} className={`quality-btn${quality === q ? ' active' : ''}`} onClick={() => setQuality(q)} disabled={busy}>
+                  {q === 'low' ? 'Baixa' : q === 'medium' ? 'Média' : 'Alta'}
+                </button>
+              ))}
+            </div>
+            <label className="ai-check">
+              <input type="checkbox" checked={transparent} onChange={(e) => setTransparent(e.target.checked)} disabled={busy} /> Fundo transparente
+            </label>
+            <div className="ai-row">
+              <label className="ai-label">Código de acesso</label>
+              <input type="password" value={code} onChange={(e) => setCode(e.target.value)} disabled={busy} placeholder="mesmo da extração" />
+            </div>
+            <button className="btn-sm btn-primary-ai" onClick={runAi} disabled={busy || !prompt.trim()}>
+              {busy ? <><span className="spinner" /> Gerando… (até 1–2 min)</> : 'Gerar com IA'}
+            </button>
+            <p className="ai-hint">Cada geração é cobrada na sua conta da OpenAI (Baixa ≈ centavos; Alta custa mais).</p>
+            {error && <p className="ai-error">{error}</p>}
+            {result && (
+              <div className="ai-result">
+                <div className="ai-compare">
+                  <figure><img src={image.processedDataUrl} alt="Atual" /><figcaption>Atual</figcaption></figure>
+                  <figure><img src={result.image} alt="Nova" /><figcaption>Nova (IA)</figcaption></figure>
+                </div>
+                {transparent && !result.transparent && (
+                  <p className="ai-error">O modelo configurado não faz fundo transparente — depois de usar, clique em "Remover fundo".</p>
+                )}
+                <div className="ai-row">
+                  <button className="btn-sm btn-primary-ai" onClick={() => { onApplyAi(image.id, result.image); setResult(null); setAiOpen(false); }}>Usar a nova</button>
+                  <button className="btn-sm btn-secondary" onClick={runAi} disabled={busy}>Gerar outra</button>
+                  <button className="btn-sm btn-secondary" onClick={() => setResult(null)}>Descartar</button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -282,6 +282,35 @@ export default function PackSticker() {
     }
   }, [images]);
 
+  // Troca a imagem pela versão recriada com IA (guarda a anterior para "Voltar à anterior").
+  const handleApplyAi = useCallback(async (id: string, dataUrl: string) => {
+    setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: true } : i)));
+    try {
+      const transparent = await hasTransparency(dataUrl);
+      const processed = transparent ? await trimTransparentEdges(dataUrl) : dataUrl;
+      const dims = await getImageDimensions(processed);
+      setImages((prev) => prev.map((i) => (i.id === id ? {
+        ...i, previousDataUrl: i.processedDataUrl, originalDataUrl: dataUrl, processedDataUrl: processed,
+        naturalWidth: dims.width, naturalHeight: dims.height, hasTransparency: transparent, isProcessing: false,
+      } : i)));
+    } catch {
+      alert('Não consegui usar a imagem da IA.');
+      setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: false } : i)));
+    }
+  }, []);
+
+  const handleRevertAi = useCallback(async (id: string) => {
+    const img = images.find((i) => i.id === id);
+    if (!img?.previousDataUrl) return;
+    const prev = img.previousDataUrl;
+    const dims = await getImageDimensions(prev);
+    const transparent = await hasTransparency(prev);
+    setImages((all) => all.map((i) => (i.id === id ? {
+      ...i, processedDataUrl: prev, originalDataUrl: prev, previousDataUrl: undefined,
+      naturalWidth: dims.width, naturalHeight: dims.height, hasTransparency: transparent,
+    } : i)));
+  }, [images]);
+
   const totalPacked = packedItems.length;
 
   return (
@@ -338,6 +367,8 @@ export default function PackSticker() {
                       onRemove={handleRemove}
                       onRemoveBg={handleRemoveBg}
                       onRemoveColorBg={handleRemoveColorBg}
+                      onApplyAi={handleApplyAi}
+                      onRevertAi={handleRevertAi}
                     />
                   ))}
                 </div>
