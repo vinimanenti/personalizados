@@ -10,14 +10,13 @@ interface Props {
   recommendedCount: number;
   onUpdate: (id: string, changes: Partial<UploadedImage>) => void;
   onRemove: (id: string) => void;
-  onRemoveBg: (id: string) => void;
   onCleanApply: (id: string, dataUrl: string) => void;
   onSaveArt: (id: string) => void;
   onApplyAi: (id: string, dataUrl: string) => void;
   onRevertAi: (id: string) => void;
 }
 
-export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUpdate, onRemove, onRemoveBg, onCleanApply, onSaveArt, onApplyAi, onRevertAi }: Props) {
+export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUpdate, onRemove, onCleanApply, onSaveArt, onApplyAi, onRevertAi }: Props) {
   // Recriar com IA (OpenAI pela função imagem-ia do Supabase)
   const [aiOpen, setAiOpen] = useState(false);
   const [prompt, setPrompt] = useState(DEFAULT_PROMPT);
@@ -149,35 +148,9 @@ export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUp
         )}
 
         <div className="image-card-actions">
-          {!image.hasTransparency && (
-            <>
-              <div className="removebg-group">
-                <button
-                  className="btn-sm btn-secondary"
-                  onClick={() => onRemoveBg(image.id)}
-                  disabled={image.isProcessing}
-                  title="Remove o fundo com IA — bom para fotos e artes complexas"
-                >
-                  {image.isProcessing ? 'Processando…' : 'Remover fundo (IA)'}
-                </button>
-                <div className="quality-toggle" title="Alta qualidade fica melhor, mas demora mais para carregar na 1ª vez">
-                  <button
-                    className={`quality-btn${image.bgQuality === 'high' ? ' active' : ''}`}
-                    onClick={() => onUpdate(image.id, { bgQuality: 'high' })}
-                    disabled={image.isProcessing}
-                  >Alta</button>
-                  <button
-                    className={`quality-btn${image.bgQuality === 'fast' ? ' active' : ''}`}
-                    onClick={() => onUpdate(image.id, { bgQuality: 'fast' })}
-                    disabled={image.isProcessing}
-                  >Rápida</button>
-                </div>
-              </div>
-            </>
-          )}
           <button className="btn-sm btn-secondary" onClick={() => setCleanOpen('card')} disabled={image.isProcessing}
-            title="No navegador, sem API: tira o fundo de cor sólida que encosta na borda e apara as bordas transparentes. Letras, cores e detalhes de dentro ficam.">
-            🧹 Limpar sem IA
+            title="Tira o fundo e apara as bordas, com prévia grande antes de aplicar. Pela cor do fundo ou com a IA do navegador (grátis, sem OpenAI).">
+            {image.isProcessing ? 'Processando…' : '🧹 Limpar fundo'}
           </button>
           <button className="btn-sm btn-secondary" onClick={() => onSaveArt(image.id)} disabled={image.isProcessing} title="Guarda este PNG na biblioteca para reusar depois">
             💾 Salvar na biblioteca
@@ -235,7 +208,7 @@ export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUp
                 <div className="ai-modal-side">
                   <figure><img src={image.processedDataUrl} alt="Atual" /><figcaption>Atual</figcaption></figure>
                   {transparent && !result.transparent && !result.cleaned && (
-                    <p className="ai-error">Veio com fundo — use "Limpar sem IA".</p>
+                    <p className="ai-error">Veio com fundo — use "Limpar fundo".</p>
                   )}
                   {error && <p className="ai-error">{error}</p>}
                   <button className="btn-sm btn-primary-ai" onClick={() => { onApplyAi(image.id, result.image); setResult(null); setAiOpen(false); }} disabled={busy}>
@@ -243,7 +216,7 @@ export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUp
                   </button>
                   <p className="ai-hint">Aprovado, o PNG vai para a biblioteca. Montar as cópias na cartela não chama a IA de novo.</p>
                   {!result.cleaned
-                    ? <button className="btn-sm btn-secondary" onClick={() => setCleanOpen('result')} disabled={busy}>🧹 Limpar sem IA</button>
+                    ? <button className="btn-sm btn-secondary" onClick={() => setCleanOpen('result')} disabled={busy}>🧹 Limpar fundo</button>
                     : <button className="btn-sm btn-secondary" onClick={() => setResult({ ...result, image: result.raw, cleaned: false })}>Desfazer limpeza</button>}
                   {result.quality !== 'high' && (
                     <button className="btn-sm btn-secondary" onClick={() => runAi('high')} disabled={busy} title="Faz mais 1 chamada, em qualidade Alta (custa mais)">
@@ -261,7 +234,7 @@ export function ImageCard({ image, fillMode, packedCount, recommendedCount, onUp
             onApply={(d) => { onCleanApply(image.id, d); setCleanOpen(null); }} />
         )}
         {cleanOpen === 'result' && result && (
-          <CleanPreview src={result.raw} title="Limpar sem IA — resultado da IA" onClose={() => setCleanOpen(null)}
+          <CleanPreview src={result.raw} title="Limpar fundo — resultado da IA" onClose={() => setCleanOpen(null)}
             onApply={(d) => { setResult({ ...result, image: d, cleaned: true }); setCleanOpen(null); }} />
         )}
       </div>

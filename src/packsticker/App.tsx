@@ -5,8 +5,7 @@ import { CanvasSettings } from './components/CanvasSettings';
 import { CanvasPreview } from './components/CanvasPreview';
 import { ExportPanel } from './components/ExportPanel';
 import type { UploadedImage, CanvasConfig, PackedItem } from './types';
-import { trimTransparentEdges, hasTransparency, getImageDimensions, removeColorBackground } from './utils/trimTransparency';
-import { removeBackground } from './utils/backgroundRemoval';
+import { trimTransparentEdges, hasTransparency, getImageDimensions } from './utils/trimTransparency';
 import { packRects } from './utils/maxrects';
 import { listArts, saveArt, deleteArt, type SavedArt } from './utils/artLibrary';
 import './packsticker.css';
@@ -241,57 +240,6 @@ export default function PackSticker() {
     setImages((prev) => prev.filter((img) => img.id !== id));
   }, []);
 
-  const handleRemoveBg = useCallback(async (id: string) => {
-    const img = images.find((i) => i.id === id);
-    if (!img) return;
-    setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: true } : i)));
-    try {
-      const src = img.originalDataUrl || img.processedDataUrl;
-      let result: string;
-      try { result = await removeBackground(src, img.bgQuality); }
-      catch (e) {
-        // Se a qualidade Alta falhar (download do modelo de 80 MB ou memória), tenta a Rápida antes de desistir.
-        if (img.bgQuality !== 'high') throw e;
-        console.error('[Montar Adesivos] remover fundo (Alta) falhou, tentando Rápida:', e);
-        result = await removeBackground(src, 'fast');
-      }
-      const trimmed = await trimTransparentEdges(result);
-      const dims = await getImageDimensions(trimmed);
-      setImages((prev) =>
-        prev.map((i) =>
-          i.id === id
-            ? { ...i, processedDataUrl: trimmed, naturalWidth: dims.width, naturalHeight: dims.height, hasTransparency: true, isProcessing: false }
-            : i
-        )
-      );
-    } catch (e) {
-      console.error('[Montar Adesivos] remover fundo com IA falhou:', e);
-      alert(`Falha ao remover o fundo com IA.\n\nDetalhe: ${(e as Error)?.message || e}\n\nSe aparecer "Failed to fetch", o download do modelo (40–80 MB) foi interrompido: confira a internet e tente de novo.`);
-      setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: false } : i)));
-    }
-  }, [images]);
-
-  const handleRemoveColorBg = useCallback(async (id: string) => {
-    const img = images.find((i) => i.id === id);
-    if (!img) return;
-    setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: true } : i)));
-    try {
-      const result = await removeColorBackground(img.originalDataUrl || img.processedDataUrl);
-      const trimmed = await trimTransparentEdges(result);
-      const dims = await getImageDimensions(trimmed);
-      setImages((prev) =>
-        prev.map((i) =>
-          i.id === id
-            ? { ...i, processedDataUrl: trimmed, naturalWidth: dims.width, naturalHeight: dims.height, hasTransparency: true, isProcessing: false }
-            : i
-        )
-      );
-    } catch {
-      alert('Falha ao remover o fundo. Tente de novo.');
-      setImages((prev) => prev.map((i) => (i.id === id ? { ...i, isProcessing: false } : i)));
-    }
-  }, [images]);
-
   // Biblioteca de artes aprovadas (IndexedDB deste navegador): reusar não chama a IA.
   const [arts, setArts] = useState<SavedArt[]>([]);
   const [libMsg, setLibMsg] = useState('');
@@ -438,7 +386,6 @@ export default function PackSticker() {
                       recommendedCount={recommendedCopies.get(img.id) || 0}
                       onUpdate={handleUpdate}
                       onRemove={handleRemove}
-                      onRemoveBg={handleRemoveBg}
                       onCleanApply={handleCleanApply}
                       onSaveArt={handleSaveArt}
                       onApplyAi={handleApplyAi}

@@ -798,3 +798,9 @@
 .packsticker .art-library-actions { display: flex; gap: 3px; }
 .packsticker .art-library-actions .btn-sm { padding: 3px 6px; font-size: 10px; }
 .packsticker .art-library-actions .btn-primary-ai { flex: 1; }
+
+.packsticker .clean-modes { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.packsticker .clean-modes .fill-mode-card { text-align: left; }
+.packsticker .ai-modal-big { position: relative; }
+.packsticker .clean-status { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(20,20,30,0.85); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 6px; }
+.packsticker .ai-modal-side { overflow-y: auto; }

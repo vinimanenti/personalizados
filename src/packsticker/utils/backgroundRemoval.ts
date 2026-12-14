@@ -31,7 +31,8 @@ async function loadLib(model: Model): Promise<RemoveBgFn> {
  */
 export async function removeBackground(
   dataUrl: string,
-  quality: 'high' | 'fast' = 'high'
+  quality: 'high' | 'fast' = 'high',
+  repairHoles = true
 ): Promise<string> {
   const model: Model = quality === 'high' ? 'isnet' : 'isnet_fp16';
   const fn = await loadLib(model);
@@ -43,5 +44,6 @@ export async function removeBackground(
     reader.readAsDataURL(resultBlob);
   });
   // Repair interior holes (e.g. forehead, eye whites in cartoon art)
-  return fillAlphaHoles(rawDataUrl);
+  // "Limpar" pula este conserto: lá o miolo das letras deve sair.
+  return repairHoles ? fillAlphaHoles(rawDataUrl) : rawDataUrl;
 }

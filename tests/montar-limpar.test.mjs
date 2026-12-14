@@ -59,3 +59,17 @@ test('dentro das letras: tira o miolo pequeno e tira a franja da borda', () => {
   assert.ok(edge[3] > 80 && edge[3] < 200);
   assert.deepEqual(px(data, w, 8, 8), [...ink, 255]); // tinta sólida intacta
 });
+
+test('IA + cor: texto que a IA apagou volta, pelo branco que a IA manteve fica firme', async () => {
+  const { mergeMasks } = await import('../src/packsticker/utils/clean-core.mjs');
+  const w = 6, h = 1, bg = [255, 255, 255];
+  // pixels: fundo, texto vermelho, fundo, pelo branco, pelo branco, fundo
+  const orig = new Uint8ClampedArray([255,255,255,255, 220,30,40,255, 255,255,255,255, 250,248,246,255, 250,248,246,255, 255,255,255,255]);
+  const byColor = orig.slice(); [0, 2, 3, 4, 5].forEach(i => { byColor[i * 4 + 3] = 0; });      // cor tirou o pelo junto
+  const byAI = orig.slice(); [0, 1, 2, 5].forEach(i => { byAI[i * 4 + 3] = 0; }); byAI[3 * 4 + 3] = 120; byAI[4 * 4 + 3] = 200; // IA tirou o texto
+  const out = mergeMasks(orig, byColor, byAI, bg, 60, w, h, 0, true);
+  assert.equal(out[1 * 4 + 3], 255);              // texto voltou (cor)
+  assert.equal(out[3 * 4 + 3], 204);              // pelo meio transparente ficou mais firme
+  assert.equal(out[4 * 4 + 3], 255);
+  assert.equal(out[0 + 3], 0);
+});
