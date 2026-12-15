@@ -828,3 +828,8 @@
 .packsticker .queue-item.editing { border-color: var(--accent); background: rgba(124,110,240,0.08); }
 .packsticker .queue-editing { font-size: 11px; color: var(--accent); font-weight: 600; }
 .packsticker .edit-banner { background: rgba(124,110,240,0.12); border: 1px solid var(--accent); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+
+.packsticker .recolor-box { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--sidebar-border); }
+.packsticker .swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--sidebar-border); cursor: pointer; padding: 0; }
+.packsticker .swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.packsticker .swatch-picker { width: 26px; height: 22px; padding: 0; border: 1px solid var(--sidebar-border); border-radius: 4px; background: none; cursor: pointer; }

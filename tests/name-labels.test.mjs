@@ -164,3 +164,17 @@ test('optimizeLabels fills each half of the sheet when there is a center cut', (
   for (const p of sheet.placed) assert.ok(p.x + p.box.maxX - p.box.minX <= 143.5 + 1e-6 || p.x >= 146.5 - 1e-6);
 });
 
+
+test('cabeçalho: retângulo de Branco por baixo do código e do código de barras, só na camada Branco', async () => {
+  const { sheetContent, pdfLayers, headerWhite } = await import('../src/lib/name-labels.mjs');
+  const sheet = { w: 290, h: 50, placed: [], code: { x: 0, y: 0, box: { d: 'M0 0L1 0L1 1Z', bars: [], white: [{ x: 90, y: 0.5, w: 50, h: 6 }, { x: 140, y: 0.5, w: 70, h: 7 }] } } };
+  const layers = pdfLayers({ letter: 'black', whiteLayer: true, varnishLayer: true, whiteSpot: 'W', varnishSpot: 'V' });
+  const c = sheetContent(sheet, layers, 100, 'GS0');
+  const white = c.slice(c.indexOf('/CSWhite'), c.indexOf('/CSVarnish'));
+  const varnish = c.slice(c.indexOf('/CSVarnish'));
+  assert.equal((white.match(/ re\nf/g) || []).length, 2);
+  assert.equal((varnish.match(/ re\nf/g) || []).length, 0);
+  assert.equal(headerWhite({ code: null }, 0, 100), '');
+  // posição em pt: x = 90 mm, base = 100 - (0.5 + 6) mm
+  assert.match(headerWhite(sheet, 0, 100), /^255\.118 81\.575 141\.732 17\.008 re/);
+});

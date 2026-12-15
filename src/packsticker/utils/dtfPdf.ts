@@ -2,7 +2,7 @@
 // (barras CMYK, LOJA, código do pedido e código de barras), a arte colorida e as máscaras do
 // Branco e do Verniz (cores spot TOYO) no contorno de cada adesivo, com sobreposição.
 // Vários pedidos saem um embaixo do outro (stackSheets), como o "Gerar PDF único" das outras abas.
-import { DEFAULT_OPTS, buildHeader, pdfLayers, sheetContent, stackSheets, HEADER } from '../../lib/name-labels.mjs';
+import { DEFAULT_OPTS, buildHeader, pdfLayers, sheetContent, stackSheets, HEADER, headerWhite } from '../../lib/name-labels.mjs';
 import { alphaToStencil } from '../../lib/art-upload.mjs';
 import type { QueueJob } from './queueStore';
 
@@ -98,7 +98,8 @@ export async function buildDtfPdf(jobs: QueueJob[], opts: { white?: boolean; var
       const refs = job.items.map((it) => ({ it, r: byUrl.get(job.images[it.key]) })).filter((x) => x.r);
       content += refs.map(({ it, r }) => `q\n${cm(it)}\n/${r!.color} Do\nQ\n`).join('');
       for (const l of layers as any[]) {
-        content += `q\n/GSOver gs\n/${l.cs} cs 1 scn\n` + refs.map(({ it, r }) => `q\n${cm(it)}\n/${r!.mask} Do\nQ\n`).join('') + 'Q\n';
+        // No Branco entra também o retângulo por baixo do código do pedido e do código de barras (bobina transparente).
+        content += `q\n/GSOver gs\n/${l.cs} cs 1 scn\n` + refs.map(({ it, r }) => `q\n${cm(it)}\n/${r!.mask} Do\nQ\n`).join('') + (l.key === 'white' ? headerWhite(sheet, oy, pageH) : '') + 'Q\n';
       }
     }
     pg.node.addContentStream(ctx.register(ctx.flateStream(content)));

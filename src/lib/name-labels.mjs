@@ -281,13 +281,16 @@ export const HEADER = {
 };
 
 // Texto da fonte do cabeçalho com a tinta começando em `left`, encolhendo até caber em `maxW`.
+// Devolve o path e a caixa da tinta (para o retângulo de Branco por baixo).
 function headerText(font, text, sizePt, left, base, maxW) {
   let size = sizePt, t = textShape(font, text, size, base);
   while (t && t.maxX - t.minX > maxW && size > 5) { size -= 0.25; t = textShape(font, text, size, base); }
-  if (!t) return "";
+  if (!t) return { d: "", box: null };
   const dx = left - t.minX;
-  return mapPath(t.d, (x, y) => [x + dx, y]);
+  return { d: mapPath(t.d, (x, y) => [x + dx, y]), box: { x: left, y: t.minY, w: t.maxX - t.minX, h: t.maxY - t.minY } };
 }
+// Folga do retângulo de Branco em volta do código do pedido e do código de barras (mm).
+export const HEADER_WHITE_PAD = 1;
 
 const rectPath = (x, y, w, h) => `M${fmt(x)} ${fmt(y)}L${fmt(x + w)} ${fmt(y)}L${fmt(x + w)} ${fmt(y + h)}L${fmt(x)} ${fmt(y + h)}Z`;
 
@@ -300,16 +303,26 @@ export function buildHeader(fonts, opts) {
   if (!fonts.header) return buildCode(fonts, o);
   const W = o.sheetW - 2 * o.margin, H = HEADER, s = Math.min(1, W / H.w);
   let d = "";
-  if (store) d += headerText(fonts.header, store.toUpperCase(), H.sizePt * s, H.store.x * s, H.store.base * s, (H.store.maxRight - H.store.x) * s);
-  if (code) d += headerText(fonts.header, code, H.sizePt * s, H.code.x * s, H.code.base * s, (H.code.maxRight - H.code.x) * s);
+  // Bobina transparente: retângulo de Branco por baixo do código do pedido e do código de barras,
+  // para o preto aparecer (sai só na camada Branco; ver sheetContent).
+  const white = [], pad = HEADER_WHITE_PAD * s;
+  const padBox = b => ({ x: b.x - pad, y: b.y - pad, w: b.w + 2 * pad, h: b.h + 2 * pad });
+  if (store) d += headerText(fonts.header, store.toUpperCase(), H.sizePt * s, H.store.x * s, H.store.base * s, (H.store.maxRight - H.store.x) * s).d;
+  if (code) {
+    const t = headerText(fonts.header, code, H.sizePt * s, H.code.x * s, H.code.base * s, (H.code.maxRight - H.code.x) * s);
+    d += t.d;
+    if (t.box) white.push(padBox(t.box));
+  }
   const bc = code128Bars(barcodeText(code));
   if (bc) {
     const m = Math.min(H.barcode.module * s, (H.barcode.maxW * s) / (bc.width - 2 * QUIET));
     const x0 = H.barcode.cx * s - (bc.width * m) / 2;
     for (const b of bc.bars) d += rectPath(x0 + b.x * m, H.barcode.y * s, b.w * m, H.barcode.h * s);
+    // inclui a zona de silêncio (QUIET módulos de cada lado), para o leitor ler em cima do branco
+    white.push(padBox({ x: x0, y: H.barcode.y * s, w: bc.width * m, h: H.barcode.h * s }));
   }
   const bars = [0, W - H.bar.inks.length * H.bar.w * s].flatMap(x0 => H.bar.inks.map((cmyk, i) => ({ x: x0 + i * H.bar.w * s, y: 0, w: H.bar.w * s, h: H.h * s, cmyk })));
-  return { d, bars, header: true, minX: 0, maxX: W, minY: 0, maxY: H.h * s };
+  return { d, bars, white, header: true, minX: 0, maxX: W, minY: 0, maxY: H.h * s };
 }
 
 // Encaixe em prateleiras: da esquerda para a direita, linhas alinhadas pela linha de base
@@ -561,7 +574,7 @@ export function sheetContent(sheet, layers, pageH, gs, oy = 0, art = null, artRe
   const masks = emojis.map(({ e, shapes }) => shapes.map(s => emojiPath(e, s)).join("")).join("");
   const color = emojis.length ? `q\n${emojis.map(({ e, shapes }) => shapes.map(s => `${hexToRgb(s.fill).map(fmt).join(" ")} rg\n${emojiPath(e, s)}`).join("")).join("")}Q\n` : "";
   const fill = l => l.cs ? `/${l.cs} cs 1 scn` : `${(l.cmyk || [1, 1, 1, 1]).map(fmt).join(" ")} k`;
-  const layer = l => ["q", gs && l.spot && `/${gs} gs`, fill(l)].filter(Boolean).join("\n") + "\n" + paths + (l.spot ? masks + artMask : "") + "Q\n";
+  const layer = l => ["q", gs && l.spot && `/${gs} gs`, fill(l)].filter(Boolean).join("\n") + "\n" + paths + (l.spot ? masks + artMask : "") + (l.key === "white" ? headerWhite(sheet, oy, pageH) : "") + "Q\n";
   const spots = layers.filter(l => l.spot);
   // Camada CMYK: cada etiqueta na cor dela (`box.ink`) ou na do pedido; letra branca não tem CMYK.
   const def = layers.find(l => !l.spot)?.cmyk || null;
@@ -578,6 +591,14 @@ export function sheetContent(sheet, layers, pageH, gs, oy = 0, art = null, artRe
   const barInk = (sheet.code?.box.bars || []).map(b => `${b.cmyk.map(fmt).join(" ")} k\n${fmt((sheet.code.x + b.x) * MMp)} ${fmt(pageH - (sheet.code.y + oy + b.y + b.h) * MMp)} ${fmt(b.w * MMp)} ${fmt(b.h * MMp)} re\nf\n`).join("");
   const codeInk = codePath || barInk ? `q\n${barInk}0 0 0 1 k\n${codePath}Q\n` : "";
   return codeInk + cmyk + color + artColor + spots.map(layer).join("");
+}
+
+// Retângulos de Branco do cabeçalho (código do pedido e código de barras), em operadores de PDF.
+export function headerWhite(sheet, oy, pageH) {
+  const c = sheet.code;
+  if (!c?.box?.white?.length) return "";
+  const MMp = 72 / 25.4;
+  return c.box.white.map(r => `${fmt((c.x + r.x) * MMp)} ${fmt(pageH - (c.y + oy + r.y + r.h) * MMp)} ${fmt(r.w * MMp)} ${fmt(r.h * MMp)} re\nf\n`).join("");
 }
 
 // Junta as folhas de vários pedidos uma embaixo da outra, com `gap` mm entre elas.
