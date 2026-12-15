@@ -2,16 +2,20 @@
 export interface SavedArt { id: string; name: string; dataUrl: string; width: number; height: number; createdAt: number; source: 'ia' | 'manual' }
 
 const DB = 'montar-adesivos', STORE = 'artes';
-function open(): Promise<IDBDatabase> {
+// v2: + 'fila' (pedidos montados esperando o PDF único, ver queueStore.ts)
+export function openDb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
-    const r = indexedDB.open(DB, 1);
-    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE, { keyPath: 'id' }); };
+    const r = indexedDB.open(DB, 2);
+    r.onupgradeneeded = () => {
+      if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE, { keyPath: 'id' });
+      if (!r.result.objectStoreNames.contains('fila')) r.result.createObjectStore('fila', { keyPath: 'id' });
+    };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 }
 async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await open();
+  const db = await openDb();
   return new Promise((res, rej) => {
     const req = fn(db.transaction(STORE, mode).objectStore(STORE));
     req.onsuccess = () => res(req.result);

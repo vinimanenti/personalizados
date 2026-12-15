@@ -56,7 +56,7 @@ export function CanvasSettings({ config, onChange }: Props) {
     }
   };
 
-  const paperLabels: Record<string, string> = { A4: 'A4', A5: 'A5', A6: 'A6', custom: 'Personalizado' };
+  const paperLabels: Record<string, string> = { '12cm': '12 cm de altura', A4: 'A4 (21 cm)', custom: 'Personalizado' };
 
   return (
     <div className="canvas-settings">
@@ -85,7 +85,7 @@ export function CanvasSettings({ config, onChange }: Props) {
         <div className="field-group" style={{ gridColumn: '1 / -1' }}>
           <label>Tamanho</label>
           <div className="paper-buttons">
-            {(['A4', 'A5', 'A6', 'custom'] as PaperSize[]).map((s) => (
+            {(['12cm', 'A4', 'custom'] as PaperSize[]).map((s) => (
               <button
                 key={s}
                 className={`paper-btn${config.paperSize === s ? ' active' : ''}`}
@@ -104,7 +104,7 @@ export function CanvasSettings({ config, onChange }: Props) {
             value={config.widthMm}
             min="50"
             max="5000"
-            onChange={(e) => set({ paperSize: 'custom', widthMm: parseFloat(e.target.value) || 210 })}
+            onChange={(e) => set({ paperSize: 'custom', widthMm: parseFloat(e.target.value) || 290 })}
           />
         </div>
 
@@ -115,7 +115,7 @@ export function CanvasSettings({ config, onChange }: Props) {
             value={config.heightMm}
             min="50"
             max="5000"
-            onChange={(e) => set({ paperSize: 'custom', heightMm: parseFloat(e.target.value) || 297 })}
+            onChange={(e) => set({ paperSize: 'custom', heightMm: parseFloat(e.target.value) || 120 })}
           />
         </div>
 

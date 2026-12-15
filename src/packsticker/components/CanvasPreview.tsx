@@ -7,6 +7,7 @@ interface Props {
   config: CanvasConfig;
   totalPacked: number;
   coverage: number;
+  headerMm?: number; // altura do cabeçalho DTF no topo (0 = sem cabeçalho)
 }
 
 const imageCache = new Map<string, HTMLImageElement>();
@@ -32,7 +33,7 @@ function drawCheckerboard(ctx: CanvasRenderingContext2D, w: number, h: number) {
   }
 }
 
-export function CanvasPreview({ items, images, config, totalPacked, coverage }: Props) {
+export function CanvasPreview({ items, images, config, totalPacked, coverage, headerMm = 0 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const drawId = useRef(0);
@@ -80,6 +81,20 @@ export function CanvasPreview({ items, images, config, totalPacked, coverage }: 
 
     if (myId !== drawId.current) return;
 
+    // Cabeçalho DTF (só a indicação na prévia; no PDF sai a arte do cabeçalho de verdade).
+    if (headerMm > 0) {
+      const k = (config.dpi / 25.4) * scale, x0 = config.paddingMm * k, y0 = config.paddingMm * k;
+      const w = (config.widthMm - 2 * config.paddingMm) * k, h = headerMm * k, bw = Math.max(1, 1.7 * k);
+      const inks = ['#ec008c', '#fff200', '#00aeef', '#231f20'];
+      inks.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x0 + i * bw, y0, bw, h); ctx.fillRect(x0 + w - (4 - i) * bw, y0, bw, h); });
+      ctx.fillStyle = '#231f20';
+      ctx.font = `bold ${Math.max(7, h * 0.62)}px Montserrat, Arial, sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.fillText((config.store || '').toUpperCase(), x0 + w * 0.077, y0 + h / 2);
+      ctx.fillText(config.orderCode || '', x0 + w * 0.331, y0 + h / 2);
+      for (let i = 0; i < 46; i++) if ((i * 7) % 3 !== 0) ctx.fillRect(x0 + w * 0.52 + i * (w * 0.2 / 46), y0 + h * 0.14, Math.max(0.6, (w * 0.2 / 46) * ((i % 4) ? 0.5 : 0.9)), h * 0.73);
+    }
+
     for (const item of items) {
       const imgData = imageMap.get(item.imageId);
       if (!imgData) continue;
@@ -95,7 +110,7 @@ export function CanvasPreview({ items, images, config, totalPacked, coverage }: 
       }
       ctx.restore();
     }
-  }, [items, images, fullW, fullH, showTransparent]);
+  }, [items, images, fullW, fullH, showTransparent, headerMm, config.store, config.orderCode, config.paddingMm, config.widthMm, config.dpi]);
 
   useEffect(() => {
     if (items.length === 0) return;

@@ -804,3 +804,23 @@
 .packsticker .ai-modal-big { position: relative; }
 .packsticker .clean-status { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(20,20,30,0.85); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 6px; }
 .packsticker .ai-modal-side { overflow-y: auto; }
+
+/* Pedido + fila (padrão das abas DTF) */
+.packsticker .order-section .settings-grid input { width: 100%; }
+.packsticker .order-hint { font-size: 10px; color: var(--text-sidebar-muted); margin-top: 6px; }
+.packsticker .layer-toggles { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; color: var(--text-sidebar); }
+.packsticker .layer-toggles label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+.packsticker .main-area { display: flex; flex-direction: column; }
+.packsticker .main-area .preview-wrapper { flex: 1; min-height: 0; }
+.packsticker .queue-panel { border-top: 1px solid var(--border); background: var(--card-bg); padding: 10px 16px; max-height: 38%; display: flex; flex-direction: column; gap: 8px; }
+.packsticker .queue-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--text); }
+.packsticker .queue-sub { font-size: 12px; color: var(--text-muted); }
+.packsticker .queue-msg { font-size: 12px; color: var(--success); }
+.packsticker .queue-empty { font-size: 12px; color: var(--text-muted); }
+.packsticker .queue-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.packsticker .queue-item { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+.packsticker .queue-item img { height: 40px; max-width: 120px; object-fit: contain; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
+.packsticker .queue-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.packsticker .queue-code { font-family: monospace; font-weight: 700; font-size: 13px; color: var(--text); }
+.packsticker .queue-meta { font-size: 11px; color: var(--text-muted); }
+.packsticker .queue-panel .btn-secondary { color: var(--text); border-color: var(--border); }

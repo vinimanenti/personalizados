@@ -14,7 +14,8 @@ export interface UploadedImage {
   previousDataUrl?: string; // versão antes de "Recriar com IA", para poder voltar
 }
 
-export type PaperSize = 'A4' | 'A5' | 'A6' | 'custom';
+// Largura padrão do rolo DTF: 29 cm. Alturas prontas: 12 cm e A4 (21 cm).
+export type PaperSize = '12cm' | 'A4' | 'custom';
 
 export interface CanvasConfig {
   paperSize: PaperSize;
@@ -25,6 +26,10 @@ export interface CanvasConfig {
   spacingMm: number;
   rotateAllowed: boolean;
   fillMode: 'fill' | 'balanced' | 'manual';
+  orderCode: string;   // código do pedido: vai no cabeçalho DTF (texto + código de barras)
+  store: string;       // loja, no cabeçalho
+  whiteLayer: boolean; // máscara Branco (TOYO 0024pc*) no contorno de cada adesivo
+  varnishLayer: boolean; // máscara Verniz (TOYO 0044pc*)
 }
 
 export interface PackedItem {
@@ -38,7 +43,6 @@ export interface PackedItem {
 }
 
 export const PAPER_SIZES: Record<Exclude<PaperSize, 'custom'>, { w: number; h: number }> = {
-  A4: { w: 210, h: 297 },
-  A5: { w: 148, h: 210 },
-  A6: { w: 105, h: 148 },
+  '12cm': { w: 290, h: 120 },
+  A4: { w: 290, h: 210 },
 };

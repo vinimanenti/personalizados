@@ -7,19 +7,30 @@ import { ExportPanel } from './components/ExportPanel';
 import type { UploadedImage, CanvasConfig, PackedItem } from './types';
 import { trimTransparentEdges, hasTransparency, getImageDimensions } from './utils/trimTransparency';
 import { packRects } from './utils/maxrects';
+import { headerSpaceMm, buildDtfPdf } from './utils/dtfPdf';
+import { listJobs, putJob, deleteJob, clearJobs, type QueueJob } from './utils/queueStore';
+import { renderToCanvas } from './utils/canvasExport';
 import { listArts, saveArt, deleteArt, type SavedArt } from './utils/artLibrary';
 import './packsticker.css';
 
 const DEFAULT_CONFIG: CanvasConfig = {
-  paperSize: 'A4',
-  widthMm: 210,
-  heightMm: 297,
+  paperSize: '12cm', // rolo DTF de 29 cm; 12 cm de altura
+  widthMm: 290,
+  heightMm: 120,
   dpi: 300,
   paddingMm: 5,
   spacingMm: 2,
   rotateAllowed: true,
   fillMode: 'balanced',
+  orderCode: '',
+  store: '',
+  whiteLayer: true,
+  varnishLayer: true,
 };
+const STORES = ['TR Etiquetas', 'Casa do Condi', 'VM Adesivos', 'IG Stickers'];
+const HEADER_GAP_MM = 2; // espaço entre o cabeçalho DTF e os adesivos
+
+const hasHeader = (c: CanvasConfig) => !!(c.orderCode.trim() || c.store.trim());
 
 function mmToPx(mm: number, dpi: number) {
   return (mm / 25.4) * dpi;
@@ -92,9 +103,11 @@ export default function PackSticker() {
     }
 
     const binW = mmToPx(config.widthMm - config.paddingMm * 2, config.dpi);
-    const binH = mmToPx(config.heightMm - config.paddingMm * 2, config.dpi);
+    // Com pedido ou loja, o cabeçalho DTF ocupa o topo da folha e a montagem começa abaixo dele.
+    const headerMm = hasHeader(config) ? headerSpaceMm(config.widthMm, config.paddingMm, HEADER_GAP_MM) : 0;
+    const binH = mmToPx(config.heightMm - config.paddingMm * 2 - headerMm, config.dpi);
     const padX = mmToPx(config.paddingMm, config.dpi);
-    const padY = mmToPx(config.paddingMm, config.dpi);
+    const padY = mmToPx(config.paddingMm + headerMm, config.dpi);
     const spacing = mmToPx(config.spacingMm, config.dpi);
     const binArea = binW * binH;
     const N = readyImages.length;
@@ -312,6 +325,75 @@ export default function PackSticker() {
     } : i)));
   }, []);
 
+  // ─── Fila (igual às abas Etiquetas Nome / Lápis DTF UV): cada pedido montado espera o PDF único ───
+  const [queue, setQueue] = useState<QueueJob[]>([]);
+  const [queueBusy, setQueueBusy] = useState(false);
+  const [queueMsg, setQueueMsg] = useState('');
+  const reloadQueue = useCallback(() => { listJobs().then(setQueue).catch(() => setQueue([])); }, []);
+  useEffect(() => { reloadQueue(); }, [reloadQueue]);
+  const pxToMm = (px: number) => (px / config.dpi) * 25.4;
+  const currentJob = useCallback(async (): Promise<QueueJob> => {
+    const imageMap = new Map(images.map((i) => [i.id, i]));
+    const used = [...new Set(packedItems.map((p) => p.imageId))].filter((id) => imageMap.has(id));
+    const imagesRec: Record<string, string> = {};
+    used.forEach((id) => { imagesRec[id] = imageMap.get(id)!.processedDataUrl; });
+    const thumbCanvas = await renderToCanvas(packedItems, images, config).catch(() => null);
+    let thumb = '';
+    if (thumbCanvas) {
+      const t = document.createElement('canvas'), k = Math.min(1, 360 / thumbCanvas.width);
+      t.width = Math.round(thumbCanvas.width * k); t.height = Math.round(thumbCanvas.height * k);
+      const tc = t.getContext('2d')!; tc.fillStyle = '#fff'; tc.fillRect(0, 0, t.width, t.height); tc.drawImage(thumbCanvas, 0, 0, t.width, t.height);
+      thumb = t.toDataURL('image/jpeg', 0.7);
+    }
+    return {
+      id: nanoid(), createdAt: Date.now(),
+      orderCode: config.orderCode.trim(), store: config.store.trim(),
+      widthMm: config.widthMm, heightMm: config.heightMm, paddingMm: config.paddingMm,
+      items: packedItems.filter((p) => imageMap.has(p.imageId)).map((p) => ({ key: p.imageId, x: pxToMm(p.x), y: pxToMm(p.y), w: pxToMm(p.width), h: pxToMm(p.height), rot: p.rotated })),
+      images: imagesRec, count: packedItems.length, thumb,
+    };
+  }, [images, packedItems, config]); // eslint-disable-line react-hooks/exhaustive-deps
+  const addToQueue = useCallback(async () => {
+    if (!packedItems.length) return;
+    if (!config.orderCode.trim() && !window.confirm('Sem código do pedido: a folha vai sem cabeçalho de separação. Adicionar assim mesmo?')) return;
+    try {
+      await putJob(await currentJob());
+      reloadQueue();
+      setQueueMsg(`Pedido ${config.orderCode || 'sem código'} adicionado à fila.`);
+      setConfig((c) => ({ ...c, orderCode: '' })); // pronto para o próximo pedido (as artes continuam)
+      setTimeout(() => setQueueMsg(''), 3000);
+    } catch { alert('Não consegui guardar na fila deste navegador.'); }
+  }, [packedItems, config, currentJob, reloadQueue]);
+  const moveJob = useCallback(async (i: number, d: number) => {
+    const q = [...queue]; const j = i + d;
+    if (j < 0 || j >= q.length) return;
+    const a = q[i].createdAt; q[i].createdAt = q[j].createdAt; q[j].createdAt = a;
+    await putJob(q[i]); await putJob(q[j]); reloadQueue();
+  }, [queue, reloadQueue]);
+  const removeJob = useCallback(async (id: string) => { await deleteJob(id); reloadQueue(); }, [reloadQueue]);
+  const clearQueue = useCallback(async () => {
+    if (!window.confirm('Limpar a fila de impressão?')) return;
+    await clearJobs(); reloadQueue();
+  }, [reloadQueue]);
+  const download = (bytes: Uint8Array, name: string) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  const dtfOpts = { white: config.whiteLayer, varnish: config.varnishLayer };
+  const generateQueuePdf = useCallback(async () => {
+    setQueueBusy(true);
+    try { download(await buildDtfPdf(queue, dtfOpts), `fila-montar-adesivos-${stamp()}.pdf`); }
+    catch (e) { alert(`Erro ao gerar PDF: ${(e as Error).message}`); }
+    finally { setQueueBusy(false); }
+  }, [queue, config.whiteLayer, config.varnishLayer]); // eslint-disable-line react-hooks/exhaustive-deps
+  const exportCurrentDtf = useCallback(async () => {
+    const job = await currentJob();
+    download(await buildDtfPdf([job], dtfOpts), `adesivos-${job.orderCode || stamp()}.pdf`);
+  }, [currentJob, config.whiteLayer, config.varnishLayer]); // eslint-disable-line react-hooks/exhaustive-deps
+  const queueHeightCm = queue.reduce((h, j, i) => h + j.heightMm + (i ? 6 : 0), 0) / 10;
+
   const totalPacked = packedItems.length;
 
   return (
@@ -343,13 +425,33 @@ export default function PackSticker() {
               </span>
             </div>
           )}
-          <ExportPanel items={packedItems} images={images} config={config} disabled={packedItems.length === 0} />
+          <ExportPanel items={packedItems} images={images} config={config} disabled={packedItems.length === 0} onPdf={exportCurrentDtf} />
         </div>
       </header>
 
       <div className="app-body">
         <aside className={`sidebar${sidebarOpen ? ' open' : ' closed'}`}>
           <div className="sidebar-inner">
+            <div className="sidebar-section order-section">
+              <h3 className="section-title">Pedido</h3>
+              <div className="settings-grid">
+                <div className="field-group">
+                  <label>Código do pedido</label>
+                  <input value={config.orderCode} onChange={(e) => setConfig({ ...config, orderCode: e.target.value })} placeholder="ex.: 2612079X8HN991" />
+                </div>
+                <div className="field-group">
+                  <label>Loja</label>
+                  <input list="ps-lojas" value={config.store} onChange={(e) => setConfig({ ...config, store: e.target.value })} placeholder="Loja" />
+                  <datalist id="ps-lojas">{STORES.map((s) => <option key={s} value={s} />)}</datalist>
+                </div>
+              </div>
+              <p className="order-hint">Vão no cabeçalho DTF da folha (barras de cor, loja, pedido e código de barras).</p>
+              <div className="layer-toggles">
+                <label><input type="checkbox" checked={config.whiteLayer} onChange={(e) => setConfig({ ...config, whiteLayer: e.target.checked })} /> Máscara Branco</label>
+                <label><input type="checkbox" checked={config.varnishLayer} onChange={(e) => setConfig({ ...config, varnishLayer: e.target.checked })} /> Máscara Verniz</label>
+              </div>
+            </div>
+            <div className="divider" />
             <CanvasSettings config={config} onChange={setConfig} />
             <div className="divider" />
             <div className="sidebar-section">
@@ -405,7 +507,35 @@ export default function PackSticker() {
             config={config}
             totalPacked={totalPacked}
             coverage={coverage}
+            headerMm={hasHeader(config) ? headerSpaceMm(config.widthMm, config.paddingMm, HEADER_GAP_MM) - HEADER_GAP_MM : 0}
           />
+          <section className="queue-panel">
+            <div className="queue-head">
+              <strong>Fila de impressão ({queue.length})</strong>
+              {queue.length > 0 && <span className="queue-sub">PDF único com {(config.widthMm / 10).toFixed(1)} × {queueHeightCm.toFixed(1)} cm</span>}
+              {queueMsg && <span className="queue-msg">{queueMsg}</span>}
+              <span style={{ flex: 1 }} />
+              <button className="btn-sm btn-primary-ai" onClick={addToQueue} disabled={!packedItems.length}>+ Adicionar à fila</button>
+              {queue.length > 0 && <button className="btn-sm btn-secondary" onClick={clearQueue}>Limpar fila</button>}
+              <button className="btn-sm btn-primary-ai" onClick={generateQueuePdf} disabled={!queue.length || queueBusy}>{queueBusy ? 'Gerando…' : 'Gerar PDF único'}</button>
+            </div>
+            {!queue.length
+              ? <p className="queue-empty">Monte um pedido e clique em "+ Adicionar à fila". No fim, "Gerar PDF único" junta todos, um embaixo do outro, com cabeçalho e máscaras Branco e Verniz.</p>
+              : <div className="queue-list">
+                  {queue.map((j, i) => (
+                    <div key={j.id} className="queue-item">
+                      {j.thumb && <img src={j.thumb} alt="" />}
+                      <div className="queue-info">
+                        <span className="queue-code">{j.orderCode || 'sem código'}</span>
+                        <span className="queue-meta">{j.store || '—'} · {(j.widthMm / 10).toFixed(1)} × {(j.heightMm / 10).toFixed(1)} cm · {j.count} adesivos</span>
+                      </div>
+                      <button className="btn-sm btn-secondary" disabled={i === 0} onClick={() => moveJob(i, -1)} title="Subir">↑</button>
+                      <button className="btn-sm btn-secondary" disabled={i === queue.length - 1} onClick={() => moveJob(i, 1)} title="Descer">↓</button>
+                      <button className="btn-sm btn-danger" onClick={() => removeJob(j.id)} title="Tirar da fila">✕</button>
+                    </div>
+                  ))}
+                </div>}
+          </section>
         </main>
       </div>
     </div>

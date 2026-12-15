@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import type { PackedItem, UploadedImage, CanvasConfig } from '../types';
-import { exportPNG, exportPDF } from '../utils/canvasExport';
+import { exportPNG } from '../utils/canvasExport';
 
 interface Props {
   items: PackedItem[];
   images: UploadedImage[];
   config: CanvasConfig;
   disabled: boolean;
+  onPdf: () => Promise<void>; // PDF DTF (cabeçalho + máscaras Branco e Verniz)
 }
 
-export function ExportPanel({ items, images, config, disabled }: Props) {
+export function ExportPanel({ items, images, config, disabled, onPdf }: Props) {
   const [exporting, setExporting] = useState<'png' | 'pdf' | null>(null);
 
   const run = async (type: 'png' | 'pdf') => {
@@ -17,7 +18,7 @@ export function ExportPanel({ items, images, config, disabled }: Props) {
     setExporting(type);
     try {
       if (type === 'png') await exportPNG(items, images, config);
-      else await exportPDF(items, images, config);
+      else await onPdf();
     } catch (e) {
       console.error(e);
       alert('Falha ao exportar. Tente de novo.');
@@ -64,11 +65,11 @@ export function ExportPanel({ items, images, config, disabled }: Props) {
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
               </svg>
-              Exportar PDF
+              PDF DTF
             </>
           )}
         </button>
-        <span className="export-note">Fundo branco</span>
+        <span className="export-note">Cabeçalho + Branco + Verniz</span>
       </div>
     </div>
   );
