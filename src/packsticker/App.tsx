@@ -360,7 +360,9 @@ export default function PackSticker() {
       await putJob(await currentJob());
       reloadQueue();
       setQueueMsg(`Pedido ${config.orderCode || 'sem código'} adicionado à fila.`);
-      setConfig((c) => ({ ...c, orderCode: '' })); // pronto para o próximo pedido (as artes continuam)
+      // Zera para o próximo pedido: tira as imagens e limpa pedido e loja (a folha e as camadas continuam).
+      setImages([]);
+      setConfig((c) => ({ ...c, orderCode: '', store: '' }));
       setTimeout(() => setQueueMsg(''), 3000);
     } catch { alert('Não consegui guardar na fila deste navegador.'); }
   }, [packedItems, config, currentJob, reloadQueue]);
