@@ -10,6 +10,11 @@ export interface QueueJob {
   items: QueueItem[];
   images: Record<string, string>; // key → PNG/JPG (data URL)
   count: number; thumb: string;
+  // Para voltar e corrigir o pedido: as artes com as medidas/quantidades e a configuração da montagem.
+  source?: {
+    config: Record<string, unknown>;
+    images: { id: string; name: string; dataUrl: string; targetWidthCm: number; copies: number; balancedCopies: number }[];
+  };
 }
 
 async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {

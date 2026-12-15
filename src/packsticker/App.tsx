@@ -351,28 +351,78 @@ export default function PackSticker() {
       widthMm: config.widthMm, heightMm: config.heightMm, paddingMm: config.paddingMm,
       items: packedItems.filter((p) => imageMap.has(p.imageId)).map((p) => ({ key: p.imageId, x: pxToMm(p.x), y: pxToMm(p.y), w: pxToMm(p.width), h: pxToMm(p.height), rot: p.rotated })),
       images: imagesRec, count: packedItems.length, thumb,
+      source: {
+        config: { ...config },
+        images: images.filter((i) => !i.isProcessing && i.processedDataUrl).map((i) => ({
+          id: i.id, name: i.file.name, dataUrl: i.processedDataUrl,
+          targetWidthCm: i.targetWidthCm, copies: i.copies, balancedCopies: i.balancedCopies,
+        })),
+      },
     };
   }, [images, packedItems, config]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Pedido da fila aberto para correção: "Salvar alterações" troca ele no mesmo lugar da fila.
+  const [editing, setEditing] = useState<{ id: string; createdAt: number; orderCode: string } | null>(null);
+  const resetMontagem = useCallback(() => {
+    setImages([]);
+    setConfig((c) => ({ ...c, orderCode: '', store: '' }));
+  }, []);
+  const editJob = useCallback(async (job: QueueJob) => {
+    if (images.length && !window.confirm('Abrir este pedido da fila para corrigir? A montagem atual (que ainda não foi para a fila) será descartada.')) return;
+    let list: UploadedImage[];
+    if (job.source) {
+      list = await Promise.all(job.source.images.map(async (s) => {
+        const dims = await getImageDimensions(s.dataUrl);
+        return {
+          id: s.id, file: new File([], s.name, { type: 'image/png' }), originalDataUrl: s.dataUrl, processedDataUrl: s.dataUrl,
+          naturalWidth: dims.width, naturalHeight: dims.height, targetWidthCm: s.targetWidthCm, isProcessing: false,
+          copies: s.copies, balancedCopies: s.balancedCopies, bgQuality: 'high' as const, hasTransparency: await hasTransparency(s.dataUrl).catch(() => true),
+        };
+      }));
+      setConfig((c) => ({ ...c, ...(job.source!.config as Partial<CanvasConfig>), orderCode: job.orderCode, store: job.store }));
+    } else {
+      // Pedido antigo (sem as medidas guardadas): recria pelas cópias da folha, no modo Manual.
+      list = await Promise.all(Object.entries(job.images).map(async ([key, url]) => {
+        const its = job.items.filter((i) => i.key === key);
+        const dims = await getImageDimensions(url);
+        const wMm = its.length ? (its[0].rot ? its[0].h : its[0].w) : 50;
+        return {
+          id: key, file: new File([], `${key}.png`, { type: 'image/png' }), originalDataUrl: url, processedDataUrl: url,
+          naturalWidth: dims.width, naturalHeight: dims.height, targetWidthCm: Math.round(wMm) / 10, isProcessing: false,
+          copies: Math.max(1, its.length), balancedCopies: 0, bgQuality: 'high' as const, hasTransparency: true,
+        };
+      }));
+      setConfig((c) => ({ ...c, fillMode: 'manual', paperSize: 'custom', widthMm: job.widthMm, heightMm: job.heightMm, paddingMm: job.paddingMm, orderCode: job.orderCode, store: job.store }));
+    }
+    setImages(list);
+    setEditing({ id: job.id, createdAt: job.createdAt, orderCode: job.orderCode });
+  }, [images.length]);
+  const cancelEdit = useCallback(() => { setEditing(null); resetMontagem(); }, [resetMontagem]);
+
   const addToQueue = useCallback(async () => {
     if (!packedItems.length) return;
     if (!config.orderCode.trim() && !window.confirm('Sem código do pedido: a folha vai sem cabeçalho de separação. Adicionar assim mesmo?')) return;
     try {
-      await putJob(await currentJob());
+      const job = await currentJob();
+      if (editing) { job.id = editing.id; job.createdAt = editing.createdAt; } // mesmo lugar na fila
+      await putJob(job);
       reloadQueue();
-      setQueueMsg(`Pedido ${config.orderCode || 'sem código'} adicionado à fila.`);
+      setQueueMsg(`Pedido ${config.orderCode || 'sem código'} ${editing ? 'atualizado na fila' : 'adicionado à fila'}.`);
+      setEditing(null);
       // Zera para o próximo pedido: tira as imagens e limpa pedido e loja (a folha e as camadas continuam).
-      setImages([]);
-      setConfig((c) => ({ ...c, orderCode: '', store: '' }));
+      resetMontagem();
       setTimeout(() => setQueueMsg(''), 3000);
     } catch { alert('Não consegui guardar na fila deste navegador.'); }
-  }, [packedItems, config, currentJob, reloadQueue]);
+  }, [packedItems, config, currentJob, reloadQueue, editing]);
   const moveJob = useCallback(async (i: number, d: number) => {
     const q = [...queue]; const j = i + d;
     if (j < 0 || j >= q.length) return;
     const a = q[i].createdAt; q[i].createdAt = q[j].createdAt; q[j].createdAt = a;
     await putJob(q[i]); await putJob(q[j]); reloadQueue();
   }, [queue, reloadQueue]);
-  const removeJob = useCallback(async (id: string) => { await deleteJob(id); reloadQueue(); }, [reloadQueue]);
+  const removeJob = useCallback(async (id: string) => {
+    await deleteJob(id); reloadQueue();
+    if (editing?.id === id) setEditing(null);
+  }, [reloadQueue, editing]);
   const clearQueue = useCallback(async () => {
     if (!window.confirm('Limpar a fila de impressão?')) return;
     await clearJobs(); reloadQueue();
@@ -516,8 +566,10 @@ export default function PackSticker() {
               <strong>Fila de impressão ({queue.length})</strong>
               {queue.length > 0 && <span className="queue-sub">PDF único com {(config.widthMm / 10).toFixed(1)} × {queueHeightCm.toFixed(1)} cm</span>}
               {queueMsg && <span className="queue-msg">{queueMsg}</span>}
+              {editing && <span className="edit-banner">Corrigindo o pedido {editing.orderCode || 'sem código'} — mude o que precisar e clique em "Salvar alterações"</span>}
               <span style={{ flex: 1 }} />
-              <button className="btn-sm btn-primary-ai" onClick={addToQueue} disabled={!packedItems.length}>+ Adicionar à fila</button>
+              {editing && <button className="btn-sm btn-secondary" onClick={cancelEdit}>Cancelar correção</button>}
+              <button className="btn-sm btn-primary-ai" onClick={addToQueue} disabled={!packedItems.length}>{editing ? '✓ Salvar alterações' : '+ Adicionar à fila'}</button>
               {queue.length > 0 && <button className="btn-sm btn-secondary" onClick={clearQueue}>Limpar fila</button>}
               <button className="btn-sm btn-primary-ai" onClick={generateQueuePdf} disabled={!queue.length || queueBusy}>{queueBusy ? 'Gerando…' : 'Gerar PDF único'}</button>
             </div>
@@ -525,7 +577,7 @@ export default function PackSticker() {
               ? <p className="queue-empty">Monte um pedido e clique em "+ Adicionar à fila". No fim, "Gerar PDF único" junta todos, um embaixo do outro, com cabeçalho e máscaras Branco e Verniz.</p>
               : <div className="queue-list">
                   {queue.map((j, i) => (
-                    <div key={j.id} className="queue-item">
+                    <div key={j.id} className={`queue-item${editing?.id === j.id ? ' editing' : ''}`}>
                       {j.thumb && <img src={j.thumb} alt="" />}
                       <div className="queue-info">
                         <span className="queue-code">{j.orderCode || 'sem código'}</span>
@@ -533,6 +585,9 @@ export default function PackSticker() {
                       </div>
                       <button className="btn-sm btn-secondary" disabled={i === 0} onClick={() => moveJob(i, -1)} title="Subir">↑</button>
                       <button className="btn-sm btn-secondary" disabled={i === queue.length - 1} onClick={() => moveJob(i, 1)} title="Descer">↓</button>
+                      {editing?.id === j.id
+                        ? <span className="queue-editing">corrigindo…</span>
+                        : <button className="btn-sm btn-secondary" onClick={() => editJob(j)} title="Abrir este pedido para corrigir">✎ Editar</button>}
                       <button className="btn-sm btn-danger" onClick={() => removeJob(j.id)} title="Tirar da fila">✕</button>
                     </div>
                   ))}

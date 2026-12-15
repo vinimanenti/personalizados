@@ -824,3 +824,7 @@
 .packsticker .queue-code { font-family: monospace; font-weight: 700; font-size: 13px; color: var(--text); }
 .packsticker .queue-meta { font-size: 11px; color: var(--text-muted); }
 .packsticker .queue-panel .btn-secondary { color: var(--text); border-color: var(--border); }
+
+.packsticker .queue-item.editing { border-color: var(--accent); background: rgba(124,110,240,0.08); }
+.packsticker .queue-editing { font-size: 11px; color: var(--accent); font-weight: 600; }
+.packsticker .edit-banner { background: rgba(124,110,240,0.12); border: 1px solid var(--accent); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
