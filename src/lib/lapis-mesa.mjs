@@ -48,11 +48,24 @@ export function mesaHeader(slot) {
 }
 
 // Cabeçalho da aba Lápis (arte artW × artH + espaço + QR) encaixado na área do cabeçalho:
-// a arte reduz para a altura da área, o QR fica com a altura da área, o conjunto é centralizado.
+// a arte reduz para a altura da área e o QR fica com a altura da área.
+// Código de barras legível: a sobra de largura da área (`extra`) vai toda para o espaço do código de
+// barras — o que fica à direita de `split` (mm da arte: código do pedido, "Leia o QR Code") anda
+// para a direita, e o código de barras sai maior (barras mais largas e altura da área toda).
+export const MESA_BARCODE = { split: 168, left: 107.19, maxModule: 0.45, margin: 0.25 };
 export function mesaHeaderPlace(slot, artW, artH, gap = 3) {
   const H = mesaHeader(slot), s = H.h / artH, qr = H.h, g = gap * s;
-  const total = artW * s + g + qr, x = H.x + (H.w - total) / 2;
-  return { x, y: H.y, s, qr: { x: x + artW * s + g, y: H.y, size: qr } };
+  const extra = Math.max(0, H.w - (artW * s + g + qr)), x = H.x;
+  return { x, y: H.y, s, extra, split: MESA_BARCODE.split, qr: { x: x + artW * s + extra + g, y: H.y, size: qr } };
+}
+
+// Onde vai o código de barras grande do cabeçalho da mesa (mm na folha), para `width` módulos (com a
+// zona de silêncio): o maior módulo que cabe no espaço, até maxModule, centralizado no espaço.
+export function mesaBarcodeBox(pl, width, artH) {
+  const B = MESA_BARCODE, k = pl.s;
+  const left = pl.x + B.left * k, right = pl.x + B.split * k + pl.extra - 1;
+  const m = Math.min(B.maxModule, (right - left) / width);
+  return { x: (left + right) / 2 - (width * m) / 2, y: pl.y + B.margin, m, h: artH * k - 2 * B.margin, slot: { left, right } };
 }
 
 // Encaixa o nome (1 ou mais linhas) para ocupar a área W × H o máximo possível, pelo contorno real

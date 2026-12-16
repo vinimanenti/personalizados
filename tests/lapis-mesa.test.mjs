@@ -124,3 +124,14 @@ test('packKits: kits ficam juntos no mesmo layout, sem buracos desnecessários',
   const big = packKits(Array.from({ length: 12 }, (_, i) => `Z_${i}`), key, 10);
   assert.deepEqual(big.map(l => l.length), [10, 2]);
 });
+
+test('mesa: código de barras grande e legível dentro da faixa do cabeçalho', async () => {
+  const { mesaHeaderPlace, mesaBarcodeBox, mesaHeader } = await import('../src/lib/lapis-mesa.mjs');
+  for (const width of [167, 200, 240]) { // módulos (com a zona de silêncio)
+    const pl = mesaHeaderPlace(0, 256.963, 13.335), b = mesaBarcodeBox(pl, width, 13.335), H = mesaHeader(0);
+    assert.ok(b.m >= 0.3, `módulo ${b.m} mm para ${width} módulos`);
+    assert.ok(b.x >= b.slot.left - 1e-9 && b.x + width * b.m <= b.slot.right + 1e-9);
+    assert.ok(b.h > 8.5 && b.y >= H.y && b.y + b.h <= H.y + H.h);
+    assert.ok(pl.qr.x + pl.qr.size <= H.x + H.w + 1e-9);
+  }
+});

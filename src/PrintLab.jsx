@@ -4,7 +4,7 @@ import { parseNamesCsv, toLabelFields } from "../shared/lapis.mjs";
 import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-queue.mjs";
 import { barcodeText, code128Bars, QUIET } from "../shared/barcode.mjs";
 import { QR_ESCOLAR, qrRetangulos } from "../shared/qr-escolar.mjs";
-import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace, fitLines, packKits, MESA_LAYOUTS_PER_PDF, mesaLayoutY, mesaPageHeight } from "./lib/lapis-mesa.mjs";
+import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace, mesaBarcodeBox, fitLines, packKits, MESA_LAYOUTS_PER_PDF, mesaLayoutY, mesaPageHeight } from "./lib/lapis-mesa.mjs";
 
 /* ─── Constants ─── */
 const COLS = 6, ROWS = 25, LPP = COLS * ROWS, PPP = 12;
@@ -445,7 +445,8 @@ export default function PrintLab({ variant = "classic" }) {
   // `hdr` = { parts: páginas da arte já recortadas, fonts: { regular, black, arial }, ink }.
   // `pl` = onde entra (HDR_PLACE ou mesaHeaderPlace), `pageH` = altura da página em pt.
   const drawHeader = (pg, pd, mat, hdr, pl = HDR_PLACE, pageH = PH_PT) => {
-    const k = pl.s, X = mm => (pl.x + mm * k) * MM, Y = mm => pageH - (pl.y + mm * k) * MM;
+    // Na mesa (pl.extra), o que fica à direita de pl.split anda pl.extra mm para dar espaço ao código de barras.
+    const k = pl.s, X = mm => (pl.x + mm * k + (pl.extra && mm >= pl.split ? pl.extra : 0)) * MM, Y = mm => pageH - (pl.y + mm * k) * MM;
     HDR.fixed.forEach(([x0, , , y1], i) => pg.drawPage(hdr.parts[i], { x: X(x0), y: Y(y1), xScale: k, yScale: k }));
     const { regular, black, arial } = hdr.fonts, color = hdr.ink;
     const fit = (font, text, size, maxW, min = 6) => { let s = size * k; while (s > min * k && font.widthOfTextAtSize(text, s) > maxW * k * MM) s -= 0.25 * k; return s; };
@@ -471,7 +472,11 @@ export default function PrintLab({ variant = "classic" }) {
       pg.drawText(t, { x: X(K.x + K.w / 2) - black.widthOfTextAtSize(t, sz) / 2, y: Y(K.top + K.h / 2) - cap / 2, size: sz, font: black, color: hdr.white });
     }
     const bc = code128Bars(barcodeText(pd.pedido));
-    if (bc) {
+    if (bc && pl.extra) {
+      // Mesa: código de barras grande (módulo até 0,45 mm, altura da faixa toda) para o leitor pegar fácil.
+      const box = mesaBarcodeBox(pl, bc.width, HDR.h);
+      for (const b of bc.bars) pg.drawRectangle({ x: (box.x + b.x * box.m) * MM, y: pageH - (box.y + box.h) * MM, width: b.w * box.m * MM, height: box.h * MM, color });
+    } else if (bc) {
       const { m, x0 } = barcodeLayout(bc), B = HDR.barcode;
       for (const b of bc.bars) pg.drawRectangle({ x: X(x0 + b.x * m), y: Y(B.top + B.h), width: b.w * m * k * MM, height: B.h * k * MM, color });
     }
@@ -576,16 +581,23 @@ export default function PrintLab({ variant = "classic" }) {
   };
 
   // Cabeçalho no preview: k = px por mm da arte; left/top em px.
-  const headerPreview = (k, left, top) => {
+  // pl (mesa): o que fica à direita de pl.split anda pl.extra (mm da folha) e o código de barras sai grande.
+  const headerPreview = (k, left, top, pl = null) => {
             const pt = 0.3528 * k, { id, rest } = splitPedido(pvP.pedido), date = shortDate(pvP.dataEnvio), bc = code128Bars(barcodeText(pvP.pedido));
+            const ex = pl?.extra ? pl.extra * (k / pl.s) : 0, sx = x => x * k + (ex && x >= pl.split ? ex : 0);
             // Texto posicionado pela linha de base: o div termina na linha de base (line-height 0 + flex-end).
             const txt = (t, x, base, style, anchor = "left") => (
-              <div style={{ position: "absolute", top: base * k, left: anchor === "center" ? (x - 30) * k : x * k, width: anchor === "center" ? 60 * k : undefined, textAlign: anchor, whiteSpace: "nowrap", lineHeight: 0, color: "#231f20", ...style }}>{t}</div>
+              <div style={{ position: "absolute", top: base * k, left: anchor === "center" ? sx(x - 30) : sx(x), width: anchor === "center" ? 60 * k : undefined, textAlign: anchor, whiteSpace: "nowrap", lineHeight: 0, color: "#231f20", ...style }}>{t}</div>
             );
-            const M = HDR.material, D = HDR.date, C = HDR.code;
+            const M = HDR.material, D = HDR.date, C = HDR.code, fundo = assetUrl("templates/cabecalho-lapis-fundo.png");
             return (
-              <div style={{ position: "absolute", left, top, width: HDR.w * k, height: HDR.h * k, zIndex: 2 }}>
-                <img src={assetUrl("templates/cabecalho-lapis-fundo.png")} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+              <div style={{ position: "absolute", left, top, width: HDR.w * k + ex, height: HDR.h * k, zIndex: 2 }}>
+                {!ex
+                  ? <img src={fundo} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+                  : <>
+                      <div style={{ position: "absolute", left: 0, top: 0, width: pl.split * k, height: "100%", overflow: "hidden" }}><img src={fundo} alt="" style={{ position: "absolute", left: 0, top: 0, width: HDR.w * k, height: "100%" }} /></div>
+                      <div style={{ position: "absolute", left: pl.split * k + ex, top: 0, width: (HDR.w - pl.split) * k, height: "100%", overflow: "hidden" }}><img src={fundo} alt="" style={{ position: "absolute", left: -pl.split * k, top: 0, width: HDR.w * k, height: "100%" }} /></div>
+                    </>}
                 {txt("Adesivo", M.cx, M.base1 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: M.size * pt }, "center")}
                 {txt(material, M.cx, M.base2 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: Math.min(M.size, M.size * 12 / Math.max(12, material.length)) * pt }, "center")}
                 {date && txt(date, D.x, D.base - 1.6, { fontFamily: "'PL Montserrat'", fontWeight: 900, fontSize: D.size * pt })}
@@ -593,7 +605,11 @@ export default function PrintLab({ variant = "classic" }) {
                 {rest && txt(rest, C.x, C.subBase - 0.8, { fontFamily: "Arial", fontSize: Math.min(C.subSize, C.subSize * 26 / Math.max(26, rest.length)) * pt })}
                 {(() => { const kt = kitDe(pvP, pages), K = HDR.kit; return kt && (
                   <div style={{ position: "absolute", left: K.x * k, top: K.top * k, width: K.w * k, height: K.h * k, background: "#e30613", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'PL Montserrat'", fontWeight: 900, fontSize: Math.min(K.size, K.size * 6 / Math.max(6, `${kt.n} de ${kt.total}`.length)) * pt, whiteSpace: "nowrap" }}>{kt.n} de {kt.total}</div>); })()}
-                {bc && (() => { const { m, x0 } = barcodeLayout(bc); return (
+                {bc && ex > 0 && (() => { const S0 = k / pl.s, b = mesaBarcodeBox(pl, bc.width, HDR.h); return (
+                  <svg width={bc.width * b.m * S0} height={b.h * S0} viewBox={`0 0 ${bc.width} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" style={{ position: "absolute", left: (b.x - pl.x) * S0, top: (b.y - pl.y) * S0 }}>
+                    {bc.bars.map((r, i) => <rect key={i} x={r.x} y={0} width={r.w} height={1} fill="#231f20" />)}
+                  </svg>); })()}
+                {bc && !ex && (() => { const { m, x0 } = barcodeLayout(bc); return (
                   <svg width={bc.width * m * k} height={HDR.barcode.h * k} viewBox={`0 0 ${bc.width} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" style={{ position: "absolute", left: x0 * k, top: HDR.barcode.top * k }}>
                     {bc.bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={1} fill="#231f20" />)}
                   </svg>); })()}
@@ -882,7 +898,7 @@ export default function PrintLab({ variant = "classic" }) {
           const O = MESA.outline, X = mm => (mm - O.x) * S, Y = mm => (mm - O.y) * S, hp = mesaHeaderPlace(0, HDR.w, HDR.h);
           return (<>
             <div style={{ position: "relative", width: O.w * S, height: O.h * S, background: "#ffffff", borderRadius: 4, boxShadow: "0 4px 32px rgba(0,0,0,0.3)", border: "1.5px solid #f39237", overflow: "hidden" }}>
-              {headerPreview(S * hp.s, X(hp.x), Y(hp.y))}
+              {headerPreview(S * hp.s, X(hp.x), Y(hp.y), hp)}
               <svg width={hp.qr.size * S} height={hp.qr.size * S} viewBox={`0 0 ${QR_ESCOLAR.length} ${QR_ESCOLAR.length}`} shapeRendering="crispEdges" aria-label="QR Code da loja" style={{ position: "absolute", left: X(hp.qr.x), top: Y(hp.qr.y), zIndex: 3 }}>
                 {QR_RETS.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill="#231f20" />)}
               </svg>
