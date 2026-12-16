@@ -130,3 +130,14 @@ test('names CSV accepts suffixes like _2-2 and notes after the order code', () =
   assert.throws(() => parseNamesCsv('ID,Nome\n já tem,Ana'));
 });
 
+
+test('CSV com "Mais produtos no pedido" = Sim marca o pedido', async () => {
+  const { parseNamesCsv } = await import('../shared/lapis.mjs');
+  const csv = 'ID,Nome_1,Nome_2,Mais produtos no pedido\n2612066BSU2K6K,Maria,,Sim\n261201P0R60V68,Ana,Bia,Não\n2612079X8HN991,Lu,,\n';
+  const [a, b, c] = parseNamesCsv(csv);
+  assert.equal(a.maisProdutos, true);
+  assert.equal(b.maisProdutos, undefined);
+  assert.equal(c.maisProdutos, undefined);
+  const [d] = parseNamesCsv('ID;Nome;Mais_produtos_no_pedido\n2612079X8HN991_1;Lu;SIM\n2612079X8HN991_2;Bia;\n');
+  assert.equal(d.maisProdutos, true); // partes _1/_2 juntas: basta uma marcada
+});

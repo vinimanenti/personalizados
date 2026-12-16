@@ -28,7 +28,10 @@ function compactPages(pages) {
       for (const [k, min, max] of [['margem', 0, 5], ['altura', 2, 15]]) if (Number.isFinite(field[k]) && field[k] >= min && field[k] <= max) extra[k] = field[k];
       return { nome: field.nome, qty: field.qty, fs: field.fs, font: field.font, emoji: field.emoji, emojiPos: field.emojiPos, ...extra };
     });
+    // Aviso "Mais produto no pedido" (amarelo no cabeçalho) e a observação.
     return { pedido: page.pedido, dataEnvio: page.dataEnvio, fields,
+      ...(page.maisProdutos === true ? { maisProdutos: true } : {}),
+      ...(short(page.obs, 500) && page.obs ? { obs: page.obs } : {}),
       ...(short(page.importRevision, 2000) ? { importRevision: page.importRevision } : {}) };
   });
 }

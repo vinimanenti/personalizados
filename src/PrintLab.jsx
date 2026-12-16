@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import LapisImport from "./components/LapisImport";
 import { parseNamesCsv, toLabelFields } from "../shared/lapis.mjs";
 import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-queue.mjs";
+import { itemPlan } from "../shared/lapis-cartelas.mjs";
 import { barcodeText, code128Bars, QUIET } from "../shared/barcode.mjs";
 import { QR_ESCOLAR, qrRetangulos } from "../shared/qr-escolar.mjs";
 import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace, mesaBarcodeBox, fitLines, packKits, MESA_LAYOUTS_PER_PDF, mesaLayoutY, mesaPageHeight } from "./lib/lapis-mesa.mjs";
@@ -20,12 +21,15 @@ const QO = [50, 75, 100, 150];
 // Medidas em mm, a partir do canto de cima à esquerda da arte.
 const HDR = {
   w: 256.963, h: 13.335,
-  fixed: [[0, 0, 11, 13.335], [58, 0, 60.3, 13.335], [60.5, 0, 88.6, 5.6], [224, 0, 256.963, 13.335]], // [x0, y0, x1, y1]
+  // [x0, y0, x1, y1]. A data saiu do cabeçalho: o rótulo "Data de Envio:" (60.5–88.6) não entra mais.
+  fixed: [[0, 0, 11, 13.335], [58, 0, 60.3, 13.335], [224, 0, 256.963, 13.335]],
+  dateLabel: [60.5, 0, 88.6, 5.6], // área do rótulo antigo, tapada na prévia (o fundo da prévia ainda tem ele)
   material: { cx: 32.43, base1: 5.35, base2: 10.19, size: 15.57, maxW: 40 },
   date: { x: 61.69, base: 11.27, size: 16, maxW: 42 },
   barcode: { cx: 136.49, top: 2.41, h: 7.92, maxW: 58.6, module: 0.35 },
   code: { x: 170.79, base: 8.45, size: 14.29, maxW: 53, subBase: 12.1, subSize: 8 },
-  kit: { x: 89.3, top: 2.41, w: 15, h: 7.92, size: 13 }, // selo vermelho "1 de 2" entre a data e o código de barras (fora da zona de silêncio dele)
+  kit: { x: 89.3, top: 2.41, w: 15, h: 7.92, size: 13 }, // selo vermelho "1 de 2" antes do código de barras (fora da zona de silêncio dele)
+  mais: { x: 61.5, top: 2.41, w: 26.5, h: 7.92, size1: 9, size2: 6.6 }, // aviso amarelo "Atenção! Mais produto no pedido." (no lugar da data)
 };
 // Pedido dividido (ID com _1, _2… ou _1-2): { n, total }. O total vem do próprio ID (_1-2), da
 // observação "Kit 1 de 2" ou de quantas partes do mesmo pedido estão na fila — o maior deles.
@@ -125,7 +129,7 @@ function autoQty(names) {
 function parseCSV(text) {
   return parseNamesCsv(text).filter(order => order.names.length > 0).map(order => {
     const fields = toLabelFields(order);
-    return { pedido: order.id, dataEnvio: "", labels: buildLabels(fields), fields, names: fields.map(f => f.nome), obs: order.note || "" };
+    return { pedido: order.id, dataEnvio: "", labels: buildLabels(fields), fields, names: fields.map(f => f.nome), obs: order.note || "", ...(order.maisProdutos ? { maisProdutos: true } : {}) };
   });
 }
 
@@ -246,6 +250,7 @@ export default function PrintLab({ variant = "classic" }) {
       if (!nomes.length) add("Sem nome", "Pedido sem nenhum nome para imprimir", vermelho);
       if (!base) add("Sem número do pedido", "Não sai código de barras nem número no cabeçalho", vermelho);
       if (limpaObs(p.obs)) add("Observação", limpaObs(p.obs));
+      if (p.maisProdutos) add("Mais produto no pedido", "Separe junto o outro produto deste pedido", "#f5c400");
       for (const { nome, h } of nomesPequenos(p)) add(`Letra pequena (${(Math.floor(h * 10) / 10).toFixed(1).replace(".", ",")} mm)`, nome);
       const qtd = nomes.reduce((t, f) => t + (Number(f.qty) || 0), 0);
       if (nomes.length && qtd > LPP) add("Etiquetas demais", `${qtd} etiquetas para ${LPP} espaços — ${qtd - LPP} não saem`, vermelho);
@@ -313,7 +318,9 @@ export default function PrintLab({ variant = "classic" }) {
     const existing = new Set(pages.map(page => page.importRevision).filter(Boolean));
     const imported = orders.filter(order => !existing.has(orderRevision(order))).map(order => {
       const fields = toLabelFields(order);
-      return { pedido: order.id, dataEnvio: order.shipDate || dataEnvio, labels: buildLabels(fields), fields, names: fields.map(f => f.nome), importRevision: orderRevision(order) };
+      // Aviso amarelo no cabeçalho: CSV com "Mais produtos no pedido" = Sim, ou outro item no pedido (Duoke).
+      const maisProdutos = !!order.maisProdutos || itemPlan(order.items).others.length > 0;
+      return { pedido: order.id, dataEnvio: order.shipDate || dataEnvio, labels: buildLabels(fields), fields, names: fields.map(f => f.nome), importRevision: orderRevision(order), ...(maisProdutos ? { maisProdutos } : {}) };
     });
     if (!imported.length) return;
     setPages(previous => {
@@ -456,8 +463,14 @@ export default function PrintLab({ variant = "classic" }) {
       const sz = fit(regular, t, M.size, M.maxW);
       pg.drawText(t, { x: X(M.cx) - regular.widthOfTextAtSize(t, sz) / 2, y: Y(base), size: sz, font: regular, color });
     });
-    const date = shortDate(pd.dataEnvio);
-    if (date) pg.drawText(date, { x: X(HDR.date.x), y: Y(HDR.date.base), size: fit(black, date, HDR.date.size, HDR.date.maxW), font: black, color });
+    // Aviso amarelo: o pedido tem mais produto (no lugar da data, que saiu do cabeçalho).
+    if (pd.maisProdutos) {
+      const J = HDR.mais, l1 = "ATENÇÃO!", l2 = "Mais produto no pedido.";
+      pg.drawRectangle({ x: X(J.x), y: Y(J.top + J.h), width: J.w * k * MM, height: J.h * k * MM, color: hdr.yellow });
+      const s1 = fit(black, l1, J.size1, J.w - 2, 4), s2 = fit(black, l2, J.size2, J.w - 1.6, 3.5);
+      pg.drawText(l1, { x: X(J.x + J.w / 2) - black.widthOfTextAtSize(l1, s1) / 2, y: Y(J.top + J.h * 0.46), size: s1, font: black, color });
+      pg.drawText(l2, { x: X(J.x + J.w / 2) - black.widthOfTextAtSize(l2, s2) / 2, y: Y(J.top + J.h * 0.82), size: s2, font: black, color });
+    }
     const { id, rest } = splitPedido(pd.pedido), C = HDR.code;
     if (id) pg.drawText(id, { x: X(C.x), y: Y(C.base), size: fit(arial, id, C.size, C.maxW), font: arial, color });
     if (rest) pg.drawText(rest, { x: X(C.x), y: Y(C.subBase), size: fit(arial, rest, C.subSize, C.maxW, 5), font: arial, color });
@@ -539,7 +552,7 @@ export default function PrintLab({ variant = "classic" }) {
         // Cabeçalho: recortes da arte (caixas em pt, origem embaixo à esquerda) e as fontes dele.
         const tplPage = (await PDFDocument.load(ha.template)).getPage(0);
         const parts = await Promise.all(HDR.fixed.map(([x0, y0, x1, y1]) => doc.embedPage(tplPage, { left: x0 * MM, right: x1 * MM, bottom: (HDR.h - y1) * MM, top: (HDR.h - y0) * MM })));
-        const hdr = { parts, ink: PL.cmyk(0, 0, 0, 1), red: PL.cmyk(0, 1, 1, 0), white: PL.cmyk(0, 0, 0, 0), fonts: {
+        const hdr = { parts, ink: PL.cmyk(0, 0, 0, 1), red: PL.cmyk(0, 1, 1, 0), yellow: PL.cmyk(0, 0.1, 1, 0), white: PL.cmyk(0, 0, 0, 0), fonts: {
           regular: await doc.embedFont(ha.regular, { subset: true }), black: await doc.embedFont(ha.black, { subset: true }), arial: await doc.embedFont(ha.arial, { subset: true }) } };
         if (mesa) {
           // Uma página só: a cada 10 pedidos outro layout, 4 cm abaixo do anterior.
@@ -600,7 +613,13 @@ export default function PrintLab({ variant = "classic" }) {
                     </>}
                 {txt("Adesivo", M.cx, M.base1 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: M.size * pt }, "center")}
                 {txt(material, M.cx, M.base2 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: Math.min(M.size, M.size * 12 / Math.max(12, material.length)) * pt }, "center")}
-                {date && txt(date, D.x, D.base - 1.6, { fontFamily: "'PL Montserrat'", fontWeight: 900, fontSize: D.size * pt })}
+                {/* a data saiu do cabeçalho: tapa o rótulo "Data de Envio:" que está no fundo da prévia */}
+                <div style={{ position: "absolute", left: HDR.dateLabel[0] * k, top: HDR.dateLabel[1] * k, width: (HDR.dateLabel[2] - HDR.dateLabel[0]) * k, height: (HDR.dateLabel[3] - HDR.dateLabel[1]) * k, background: "#fff" }} />
+                {pvP.maisProdutos && (() => { const J = HDR.mais; return (
+                  <div style={{ position: "absolute", left: J.x * k, top: J.top * k, width: J.w * k, height: J.h * k, background: "#ffe100", color: "#231f20", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1.05, overflow: "hidden", fontFamily: "'PL Montserrat'", fontWeight: 900 }}>
+                    <span style={{ fontSize: J.size1 * pt }}>ATENÇÃO!</span>
+                    <span style={{ fontSize: J.size2 * pt, whiteSpace: "nowrap" }}>Mais produto no pedido.</span>
+                  </div>); })()}
                 {id && txt(id, C.x, C.base - 1.5, { fontFamily: "Arial", fontSize: Math.min(C.size, C.size * 14 / Math.max(14, id.length)) * pt })}
                 {rest && txt(rest, C.x, C.subBase - 0.8, { fontFamily: "Arial", fontSize: Math.min(C.subSize, C.subSize * 26 / Math.max(26, rest.length)) * pt })}
                 {(() => { const kt = kitDe(pvP, pages), K = HDR.kit; return kt && (
@@ -668,6 +687,10 @@ export default function PrintLab({ variant = "classic" }) {
           </div>
         );
       })}
+      <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12, fontSize: 12, color: p.maisProdutos ? "#f5c400" : t2, fontWeight: 600, cursor: "pointer" }} onClick={ev => ev.stopPropagation()}>
+        <input type="checkbox" checked={!!p.maisProdutos} onChange={ev => { const on = ev.target.checked; setPages(ps => ps.map((x, j) => j === i ? { ...x, maisProdutos: on } : x)); setLinks([]); }} />
+        Mais produto no pedido (aviso amarelo no cabeçalho)
+      </label>
       {(() => { const tot = p.fields.filter(f => f.nome.trim()).reduce((t, f) => t + (Number(f.qty) || 0), 0); return (
         <div style={{ marginTop: 10, fontSize: 11, fontWeight: 600, color: tot === LPP ? "#10b981" : tot > LPP ? "#ef4444" : "#e8a33d" }}>
           Total: {tot} de {LPP} etiquetas{tot > LPP ? ` — ${tot - LPP} não cabem` : tot < LPP ? ` — ${LPP - tot} espaços em branco` : ""}

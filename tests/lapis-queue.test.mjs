@@ -66,3 +66,14 @@ test('fila guarda o ajuste próprio de margem e altura de cada nome', async () =
   assert.equal(page.fields[0].altura, 9);
   assert.equal(page.fields[1].margem, undefined); // fora da faixa: ignorado
 });
+
+test('fila guarda "mais produto no pedido" e a observação do pedido', async () => {
+  const { restoreQueue, saveQueue } = await import('../src/lib/lapis-queue.mjs');
+  const store = new Map(), storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  const field = { nome: 'Ana', qty: 150, fs: 24, font: 'cookie', emoji: '', emojiPos: 'before' };
+  assert.ok(saveQueue(storage, 'k', [{ pedido: 'A', dataEnvio: '', fields: [field], maisProdutos: true, obs: 'Kit 1 de 2' }, { pedido: 'B', dataEnvio: '', fields: [field], maisProdutos: 'sim' }]));
+  const [page, other] = restoreQueue(storage, 'k', f => f);
+  assert.equal(page.maisProdutos, true);
+  assert.equal(other.maisProdutos, undefined);
+  assert.equal(page.obs, 'Kit 1 de 2');
+});
