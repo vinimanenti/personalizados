@@ -1,0 +1,230 @@
+{
+  "id": "guerreiras-k-pop",
+  "nome": "Guerreiras K-Pop",
+  "variantes": [
+    {
+      "id": "guerreiras-k-pop-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Russo One",
+        "peso": 400,
+        "arquivo": "guerreiras-k-pop/meninas/fonte/russoone.ttf"
+      },
+      "personagem": "guerreiras-k-pop/meninas/personagem.png",
+      "fundos": {
+        "60x40": "guerreiras-k-pop/meninas/fundos/01/60x40.png",
+        "45x30": "guerreiras-k-pop/meninas/fundos/01/45x30.png",
+        "30x11": "guerreiras-k-pop/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "GUERREIRAS K-POP FUNDO (1).jpg",
+          "fundos": {
+            "60x40": "guerreiras-k-pop/meninas/fundos/01/60x40.png",
+            "45x30": "guerreiras-k-pop/meninas/fundos/01/45x30.png",
+            "30x11": "guerreiras-k-pop/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (44).png",
+          "fundos": {
+            "60x40": "guerreiras-k-pop/meninas/fundos/02/60x40.png",
+            "45x30": "guerreiras-k-pop/meninas/fundos/02/45x30.png",
+            "30x11": "guerreiras-k-pop/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (45).png",
+          "fundos": {
+            "60x40": "guerreiras-k-pop/meninas/fundos/03/60x40.png",
+            "45x30": "guerreiras-k-pop/meninas/fundos/03/45x30.png",
+            "30x11": "guerreiras-k-pop/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (47).png",
+          "fundos": {
+            "60x40": "guerreiras-k-pop/meninas/fundos/04/60x40.png",
+            "45x30": "guerreiras-k-pop/meninas/fundos/04/45x30.png",
+            "30x11": "guerreiras-k-pop/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (50).png",
+          "fundos": {
+            "60x40": "guerreiras-k-pop/meninas/fundos/05/60x40.png",
+            "45x30": "guerreiras-k-pop/meninas/fundos/05/45x30.png",
+            "30x11": "guerreiras-k-pop/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (37).png",
+          "fundos": {
+            "60x40": "guerreiras-k-pop/meninas/fundos/06/60x40.png",
+            "45x30": "guerreiras-k-pop/meninas/fundos/06/45x30.png",
+            "30x11": "guerreiras-k-pop/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "GUERREIRAS K-POP FUNDO (3).jpg",
+          "fundos": {
+            "60x40": "guerreiras-k-pop/meninas/fundos/07/60x40.png",
+            "45x30": "guerreiras-k-pop/meninas/fundos/07/45x30.png",
+            "30x11": "guerreiras-k-pop/meninas/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "GUERREIRAS K-POP FUNDO (4).jpg",
+          "fundos": {
+            "60x40": "guerreiras-k-pop/meninas/fundos/08/60x40.png",
+            "45x30": "guerreiras-k-pop/meninas/fundos/08/45x30.png",
+            "30x11": "guerreiras-k-pop/meninas/fundos/08/30x11.png"
+          }
+        },
+        {
+          "id": "09",
+          "original": "GUERREIRAS K-POP FUNDO (2).jpg",
+          "fundos": {
+            "60x40": "guerreiras-k-pop/meninas/fundos/09/60x40.png",
+            "45x30": "guerreiras-k-pop/meninas/fundos/09/45x30.png",
+            "30x11": "guerreiras-k-pop/meninas/fundos/09/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "GUERREIRAS K-POP (1).png",
+      "personagemPadrao": "guerreiras-k-pop-1",
+      "opcoesPersonagens": [
+        {
+          "id": "guerreiras-k-pop-1",
+          "nome": "Guerreiras K-Pop 01",
+          "original": "GUERREIRAS K-POP (1).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-1.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-1.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-2",
+          "nome": "Guerreiras K-Pop 02",
+          "original": "GUERREIRAS K-POP (2).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-2.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-2.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-3",
+          "nome": "Guerreiras K-Pop 03",
+          "original": "GUERREIRAS K-POP (3).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-3.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-3.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-4",
+          "nome": "Guerreiras K-Pop 04",
+          "original": "GUERREIRAS K-POP (4).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-4.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-4.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-5",
+          "nome": "Guerreiras K-Pop 05",
+          "original": "GUERREIRAS K-POP (5).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-5.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-5.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-6",
+          "nome": "Guerreiras K-Pop 06",
+          "original": "GUERREIRAS K-POP (6).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-6.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-6.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-7",
+          "nome": "Guerreiras K-Pop 07",
+          "original": "GUERREIRAS K-POP (7).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-7.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-7.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-8",
+          "nome": "Guerreiras K-Pop 08",
+          "original": "GUERREIRAS K-POP (8).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-8.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-8.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-9",
+          "nome": "Guerreiras K-Pop 09",
+          "original": "GUERREIRAS K-POP (9).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-9.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-9.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-10",
+          "nome": "Guerreiras K-Pop 10",
+          "original": "GUERREIRAS K-POP (10).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-10.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-10.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-11",
+          "nome": "Guerreiras K-Pop 11",
+          "original": "GUERREIRAS K-POP (11).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-11.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-11.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-12",
+          "nome": "Guerreiras K-Pop 12",
+          "original": "GUERREIRAS K-POP (12).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-12.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-12.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-13",
+          "nome": "Guerreiras K-Pop 13",
+          "original": "GUERREIRAS K-POP (13).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-13.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-13.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-14",
+          "nome": "Guerreiras K-Pop 14",
+          "original": "GUERREIRAS K-POP (14).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-14.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-14.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-15",
+          "nome": "Guerreiras K-Pop 15",
+          "original": "GUERREIRAS K-POP (15).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-15.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-15.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-16",
+          "nome": "Guerreiras K-Pop 16",
+          "original": "GUERREIRAS K-POP (16).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-16.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-16.webp"
+        },
+        {
+          "id": "guerreiras-k-pop-17",
+          "nome": "Guerreiras K-Pop 17",
+          "original": "GUERREIRAS K-POP (17).png",
+          "arquivo": "guerreiras-k-pop/meninas/personagens/guerreiras-k-pop-17.png",
+          "miniatura": "guerreiras-k-pop/meninas/personagens/miniaturas/guerreiras-k-pop-17.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-GUERREIRAS-K-POP",
+  "variantePadrao": "guerreiras-k-pop-meninas"
+}

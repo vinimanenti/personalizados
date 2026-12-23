@@ -1,0 +1,207 @@
+{
+  "id": "capivara",
+  "nome": "Capivara",
+  "variantes": [
+    {
+      "id": "capivara-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Chewy",
+        "peso": 400,
+        "arquivo": "capivara/meninas/fonte/chewy.ttf"
+      },
+      "personagem": "capivara/meninas/personagem.png",
+      "fundos": {
+        "60x40": "capivara/meninas/fundos/01/60x40.png",
+        "45x30": "capivara/meninas/fundos/01/45x30.png",
+        "30x11": "capivara/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (13).png",
+          "fundos": {
+            "60x40": "capivara/meninas/fundos/01/60x40.png",
+            "45x30": "capivara/meninas/fundos/01/45x30.png",
+            "30x11": "capivara/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (10).png",
+          "fundos": {
+            "60x40": "capivara/meninas/fundos/02/60x40.png",
+            "45x30": "capivara/meninas/fundos/02/45x30.png",
+            "30x11": "capivara/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (12).png",
+          "fundos": {
+            "60x40": "capivara/meninas/fundos/03/60x40.png",
+            "45x30": "capivara/meninas/fundos/03/45x30.png",
+            "30x11": "capivara/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (26).png",
+          "fundos": {
+            "60x40": "capivara/meninas/fundos/04/60x40.png",
+            "45x30": "capivara/meninas/fundos/04/45x30.png",
+            "30x11": "capivara/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (2).png",
+          "fundos": {
+            "60x40": "capivara/meninas/fundos/05/60x40.png",
+            "45x30": "capivara/meninas/fundos/05/45x30.png",
+            "30x11": "capivara/meninas/fundos/05/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "CAPIVARA (1).png",
+      "personagemPadrao": "capivara-1",
+      "opcoesPersonagens": [
+        {
+          "id": "capivara-1",
+          "nome": "Capivara 01",
+          "original": "CAPIVARA (1).png",
+          "arquivo": "capivara/meninas/personagens/capivara-1.png",
+          "miniatura": "capivara/meninas/personagens/miniaturas/capivara-1.webp"
+        },
+        {
+          "id": "capivara-2",
+          "nome": "Capivara 02",
+          "original": "CAPIVARA (2).png",
+          "arquivo": "capivara/meninas/personagens/capivara-2.png",
+          "miniatura": "capivara/meninas/personagens/miniaturas/capivara-2.webp"
+        },
+        {
+          "id": "capivara-3",
+          "nome": "Capivara 03",
+          "original": "CAPIVARA (3).png",
+          "arquivo": "capivara/meninas/personagens/capivara-3.png",
+          "miniatura": "capivara/meninas/personagens/miniaturas/capivara-3.webp"
+        },
+        {
+          "id": "capivara-4",
+          "nome": "Capivara 04",
+          "original": "CAPIVARA (4).png",
+          "arquivo": "capivara/meninas/personagens/capivara-4.png",
+          "miniatura": "capivara/meninas/personagens/miniaturas/capivara-4.webp"
+        },
+        {
+          "id": "capivara-5",
+          "nome": "Capivara 05",
+          "original": "CAPIVARA (5).png",
+          "arquivo": "capivara/meninas/personagens/capivara-5.png",
+          "miniatura": "capivara/meninas/personagens/miniaturas/capivara-5.webp"
+        },
+        {
+          "id": "capivara-6",
+          "nome": "Capivara 06",
+          "original": "CAPIVARA (6).png",
+          "arquivo": "capivara/meninas/personagens/capivara-6.png",
+          "miniatura": "capivara/meninas/personagens/miniaturas/capivara-6.webp"
+        }
+      ]
+    },
+    {
+      "id": "capivara-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Chewy",
+        "peso": 400,
+        "arquivo": "capivara/meninos/fonte/chewy.ttf"
+      },
+      "personagem": "capivara/meninos/personagem.png",
+      "fundos": {
+        "60x40": "capivara/meninos/fundos/01/60x40.png",
+        "45x30": "capivara/meninos/fundos/01/45x30.png",
+        "30x11": "capivara/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (41).png",
+          "fundos": {
+            "60x40": "capivara/meninos/fundos/01/60x40.png",
+            "45x30": "capivara/meninos/fundos/01/45x30.png",
+            "30x11": "capivara/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (18).png",
+          "fundos": {
+            "60x40": "capivara/meninos/fundos/02/60x40.png",
+            "45x30": "capivara/meninos/fundos/02/45x30.png",
+            "30x11": "capivara/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (40).png",
+          "fundos": {
+            "60x40": "capivara/meninos/fundos/03/60x40.png",
+            "45x30": "capivara/meninos/fundos/03/45x30.png",
+            "30x11": "capivara/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (42).png",
+          "fundos": {
+            "60x40": "capivara/meninos/fundos/04/60x40.png",
+            "45x30": "capivara/meninos/fundos/04/45x30.png",
+            "30x11": "capivara/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (4).png",
+          "fundos": {
+            "60x40": "capivara/meninos/fundos/05/60x40.png",
+            "45x30": "capivara/meninos/fundos/05/45x30.png",
+            "30x11": "capivara/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (13).png",
+          "fundos": {
+            "60x40": "capivara/meninos/fundos/06/60x40.png",
+            "45x30": "capivara/meninos/fundos/06/45x30.png",
+            "30x11": "capivara/meninos/fundos/06/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "CAPIVARA (6).png",
+      "personagemPadrao": "capivara-6",
+      "opcoesPersonagens": [
+        {
+          "id": "capivara-6",
+          "nome": "Capivara 06",
+          "original": "CAPIVARA (6).png",
+          "arquivo": "capivara/meninos/personagens/capivara-6.png",
+          "miniatura": "capivara/meninos/personagens/miniaturas/capivara-6.webp"
+        },
+        {
+          "id": "capivara-7",
+          "nome": "Capivara 07",
+          "original": "CAPIVARA (7).png",
+          "arquivo": "capivara/meninos/personagens/capivara-7.png",
+          "miniatura": "capivara/meninos/personagens/miniaturas/capivara-7.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-CAPIVARA",
+  "variantePadrao": "capivara-meninas"
+}

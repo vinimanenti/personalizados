@@ -1,0 +1,159 @@
+{
+  "id": "minnie",
+  "nome": "Minnie",
+  "variantes": [
+    {
+      "id": "minnie-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Fredoka",
+        "peso": 600,
+        "arquivo": "minnie/meninas/fonte/fredoka-600.ttf"
+      },
+      "personagem": "minnie/meninas/personagem.png",
+      "fundos": {
+        "60x40": "minnie/meninas/fundos/01/60x40.png",
+        "45x30": "minnie/meninas/fundos/01/45x30.png",
+        "30x11": "minnie/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (63).png",
+          "fundos": {
+            "60x40": "minnie/meninas/fundos/01/60x40.png",
+            "45x30": "minnie/meninas/fundos/01/45x30.png",
+            "30x11": "minnie/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (65).png",
+          "fundos": {
+            "60x40": "minnie/meninas/fundos/02/60x40.png",
+            "45x30": "minnie/meninas/fundos/02/45x30.png",
+            "30x11": "minnie/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (61).png",
+          "fundos": {
+            "60x40": "minnie/meninas/fundos/03/60x40.png",
+            "45x30": "minnie/meninas/fundos/03/45x30.png",
+            "30x11": "minnie/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (62).png",
+          "fundos": {
+            "60x40": "minnie/meninas/fundos/04/60x40.png",
+            "45x30": "minnie/meninas/fundos/04/45x30.png",
+            "30x11": "minnie/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (64).png",
+          "fundos": {
+            "60x40": "minnie/meninas/fundos/05/60x40.png",
+            "45x30": "minnie/meninas/fundos/05/45x30.png",
+            "30x11": "minnie/meninas/fundos/05/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "MINNIE (1).png",
+      "personagemPadrao": "minnie-1",
+      "opcoesPersonagens": [
+        {
+          "id": "minnie-1",
+          "nome": "Minnie 01",
+          "original": "MINNIE (1).png",
+          "arquivo": "minnie/meninas/personagens/minnie-1.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-1.webp"
+        },
+        {
+          "id": "minnie-2",
+          "nome": "Minnie 02",
+          "original": "MINNIE (2).png",
+          "arquivo": "minnie/meninas/personagens/minnie-2.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-2.webp"
+        },
+        {
+          "id": "minnie-3",
+          "nome": "Minnie 03",
+          "original": "MINNIE (3).png",
+          "arquivo": "minnie/meninas/personagens/minnie-3.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-3.webp"
+        },
+        {
+          "id": "minnie-4",
+          "nome": "Minnie 04",
+          "original": "MINNIE (4).png",
+          "arquivo": "minnie/meninas/personagens/minnie-4.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-4.webp"
+        },
+        {
+          "id": "minnie-5",
+          "nome": "Minnie 05",
+          "original": "MINNIE (5).png",
+          "arquivo": "minnie/meninas/personagens/minnie-5.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-5.webp"
+        },
+        {
+          "id": "minnie-6",
+          "nome": "Minnie 06",
+          "original": "MINNIE (6).png",
+          "arquivo": "minnie/meninas/personagens/minnie-6.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-6.webp"
+        },
+        {
+          "id": "minnie-7",
+          "nome": "Minnie 07",
+          "original": "MINNIE (7).png",
+          "arquivo": "minnie/meninas/personagens/minnie-7.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-7.webp"
+        },
+        {
+          "id": "minnie-8",
+          "nome": "Minnie 08",
+          "original": "MINNIE (8).png",
+          "arquivo": "minnie/meninas/personagens/minnie-8.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-8.webp"
+        },
+        {
+          "id": "minnie-9",
+          "nome": "Minnie 09",
+          "original": "MINNIE (9).png",
+          "arquivo": "minnie/meninas/personagens/minnie-9.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-9.webp"
+        },
+        {
+          "id": "minnie-10",
+          "nome": "Minnie 10",
+          "original": "MINNIE (10).png",
+          "arquivo": "minnie/meninas/personagens/minnie-10.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-10.webp"
+        },
+        {
+          "id": "minnie-11",
+          "nome": "Minnie 11",
+          "original": "MINNIE (11).png",
+          "arquivo": "minnie/meninas/personagens/minnie-11.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-11.webp"
+        },
+        {
+          "id": "minnie-margarida",
+          "nome": "Minnie e Margarida",
+          "original": "MINNIE-MARGARIDA.png",
+          "arquivo": "minnie/meninas/personagens/minnie-margarida.png",
+          "miniatura": "minnie/meninas/personagens/miniaturas/minnie-margarida.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-MINNIE",
+  "variantePadrao": "minnie-meninas"
+}

@@ -1,0 +1,137 @@
+{
+  "id": "pandinha",
+  "nome": "Pandinha",
+  "variantes": [
+    {
+      "id": "pandinha-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Mali",
+        "peso": 700,
+        "arquivo": "pandinha/meninas/fonte/mali-bold.ttf"
+      },
+      "personagem": "pandinha/meninas/personagem.png",
+      "fundos": {
+        "60x40": "pandinha/meninas/fundos/01/60x40.png",
+        "45x30": "pandinha/meninas/fundos/01/45x30.png",
+        "30x11": "pandinha/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (26).png",
+          "fundos": {
+            "60x40": "pandinha/meninas/fundos/01/60x40.png",
+            "45x30": "pandinha/meninas/fundos/01/45x30.png",
+            "30x11": "pandinha/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (47).png",
+          "fundos": {
+            "60x40": "pandinha/meninas/fundos/02/60x40.png",
+            "45x30": "pandinha/meninas/fundos/02/45x30.png",
+            "30x11": "pandinha/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (9).png",
+          "fundos": {
+            "60x40": "pandinha/meninas/fundos/03/60x40.png",
+            "45x30": "pandinha/meninas/fundos/03/45x30.png",
+            "30x11": "pandinha/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (10).png",
+          "fundos": {
+            "60x40": "pandinha/meninas/fundos/04/60x40.png",
+            "45x30": "pandinha/meninas/fundos/04/45x30.png",
+            "30x11": "pandinha/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (16).png",
+          "fundos": {
+            "60x40": "pandinha/meninas/fundos/05/60x40.png",
+            "45x30": "pandinha/meninas/fundos/05/45x30.png",
+            "30x11": "pandinha/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (20).png",
+          "fundos": {
+            "60x40": "pandinha/meninas/fundos/06/60x40.png",
+            "45x30": "pandinha/meninas/fundos/06/45x30.png",
+            "30x11": "pandinha/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS MENINAS (36).png",
+          "fundos": {
+            "60x40": "pandinha/meninas/fundos/07/60x40.png",
+            "45x30": "pandinha/meninas/fundos/07/45x30.png",
+            "30x11": "pandinha/meninas/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS MENINAS (1).png",
+          "fundos": {
+            "60x40": "pandinha/meninas/fundos/08/60x40.png",
+            "45x30": "pandinha/meninas/fundos/08/45x30.png",
+            "30x11": "pandinha/meninas/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "PANDA (1).png",
+      "personagemPadrao": "panda-1",
+      "opcoesPersonagens": [
+        {
+          "id": "panda-1",
+          "nome": "Panda 01",
+          "original": "PANDA (1).png",
+          "arquivo": "pandinha/meninas/personagens/panda-1.png",
+          "miniatura": "pandinha/meninas/personagens/miniaturas/panda-1.webp"
+        },
+        {
+          "id": "panda-2",
+          "nome": "Panda 02",
+          "original": "PANDA (2).png",
+          "arquivo": "pandinha/meninas/personagens/panda-2.png",
+          "miniatura": "pandinha/meninas/personagens/miniaturas/panda-2.webp"
+        },
+        {
+          "id": "panda-3",
+          "nome": "Panda 03",
+          "original": "PANDA (3).png",
+          "arquivo": "pandinha/meninas/personagens/panda-3.png",
+          "miniatura": "pandinha/meninas/personagens/miniaturas/panda-3.webp"
+        },
+        {
+          "id": "panda-4",
+          "nome": "Panda 04",
+          "original": "PANDA (4).png",
+          "arquivo": "pandinha/meninas/personagens/panda-4.png",
+          "miniatura": "pandinha/meninas/personagens/miniaturas/panda-4.webp"
+        },
+        {
+          "id": "panda-5",
+          "nome": "Panda 05",
+          "original": "PANDA (5).png",
+          "arquivo": "pandinha/meninas/personagens/panda-5.png",
+          "miniatura": "pandinha/meninas/personagens/miniaturas/panda-5.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-PANDINHA",
+  "variantePadrao": "pandinha-meninas"
+}

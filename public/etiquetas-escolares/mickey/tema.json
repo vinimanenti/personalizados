@@ -1,0 +1,190 @@
+{
+  "id": "mickey",
+  "nome": "Mickey",
+  "variantes": [
+    {
+      "id": "mickey-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Titan One",
+        "peso": 400,
+        "arquivo": "mickey/meninos/fonte/titanone.ttf"
+      },
+      "personagem": "mickey/meninos/personagem.png",
+      "fundos": {
+        "60x40": "mickey/meninos/fundos/01/60x40.png",
+        "45x30": "mickey/meninos/fundos/01/45x30.png",
+        "30x11": "mickey/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (45).png",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/01/60x40.png",
+            "45x30": "mickey/meninos/fundos/01/45x30.png",
+            "30x11": "mickey/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (17).png",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/02/60x40.png",
+            "45x30": "mickey/meninos/fundos/02/45x30.png",
+            "30x11": "mickey/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (18).png",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/03/60x40.png",
+            "45x30": "mickey/meninos/fundos/03/45x30.png",
+            "30x11": "mickey/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (40).png",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/04/60x40.png",
+            "45x30": "mickey/meninos/fundos/04/45x30.png",
+            "30x11": "mickey/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (42).png",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/05/60x40.png",
+            "45x30": "mickey/meninos/fundos/05/45x30.png",
+            "30x11": "mickey/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (43).png",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/06/60x40.png",
+            "45x30": "mickey/meninos/fundos/06/45x30.png",
+            "30x11": "mickey/meninos/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS-MENINOS (44).png",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/07/60x40.png",
+            "45x30": "mickey/meninos/fundos/07/45x30.png",
+            "30x11": "mickey/meninos/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS-MENINOS (14).png",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/08/60x40.png",
+            "45x30": "mickey/meninos/fundos/08/45x30.png",
+            "30x11": "mickey/meninos/fundos/08/30x11.png"
+          }
+        },
+        {
+          "id": "09",
+          "original": "FUNDO (2).png",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/09/60x40.png",
+            "45x30": "mickey/meninos/fundos/09/45x30.png",
+            "30x11": "mickey/meninos/fundos/09/30x11.png"
+          }
+        },
+        {
+          "id": "10",
+          "original": "FUNDO (6).jpg",
+          "fundos": {
+            "60x40": "mickey/meninos/fundos/10/60x40.png",
+            "45x30": "mickey/meninos/fundos/10/45x30.png",
+            "30x11": "mickey/meninos/fundos/10/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "MICKEY (3).png",
+      "personagemPadrao": "mickey-3",
+      "opcoesPersonagens": [
+        {
+          "id": "mickey-3",
+          "nome": "Mickey 03",
+          "original": "MICKEY (3).png",
+          "arquivo": "mickey/meninos/personagens/mickey-3.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/mickey-3.webp"
+        },
+        {
+          "id": "baby-1",
+          "nome": "Baby 01",
+          "original": "BABY (1).png",
+          "arquivo": "mickey/meninos/personagens/baby-1.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/baby-1.webp"
+        },
+        {
+          "id": "baby-2",
+          "nome": "Baby 02",
+          "original": "BABY (2).png",
+          "arquivo": "mickey/meninos/personagens/baby-2.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/baby-2.webp"
+        },
+        {
+          "id": "baby-3",
+          "nome": "Baby 03",
+          "original": "BABY (3).png",
+          "arquivo": "mickey/meninos/personagens/baby-3.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/baby-3.webp"
+        },
+        {
+          "id": "mickey-1",
+          "nome": "Mickey 01",
+          "original": "MICKEY (1).png",
+          "arquivo": "mickey/meninos/personagens/mickey-1.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/mickey-1.webp"
+        },
+        {
+          "id": "mickey-2",
+          "nome": "Mickey 02",
+          "original": "MICKEY (2).png",
+          "arquivo": "mickey/meninos/personagens/mickey-2.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/mickey-2.webp"
+        },
+        {
+          "id": "mickey-4",
+          "nome": "Mickey 04",
+          "original": "MICKEY (4).png",
+          "arquivo": "mickey/meninos/personagens/mickey-4.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/mickey-4.webp"
+        },
+        {
+          "id": "mickey-5",
+          "nome": "Mickey 05",
+          "original": "MICKEY (5).png",
+          "arquivo": "mickey/meninos/personagens/mickey-5.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/mickey-5.webp"
+        },
+        {
+          "id": "mickey-6",
+          "nome": "Mickey 06",
+          "original": "MICKEY (6).png",
+          "arquivo": "mickey/meninos/personagens/mickey-6.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/mickey-6.webp"
+        },
+        {
+          "id": "mickey-7",
+          "nome": "Mickey 07",
+          "original": "MICKEY (7).png",
+          "arquivo": "mickey/meninos/personagens/mickey-7.png",
+          "miniatura": "mickey/meninos/personagens/miniaturas/mickey-7.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-MICKEY",
+  "variantePadrao": "mickey-meninos"
+}

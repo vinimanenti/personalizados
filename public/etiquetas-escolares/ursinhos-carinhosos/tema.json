@@ -1,0 +1,168 @@
+{
+  "id": "ursinhos-carinhosos",
+  "nome": "Ursinhos Carinhosos",
+  "variantes": [
+    {
+      "id": "ursinhos-carinhosos-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "DynaPuff",
+        "peso": 600,
+        "arquivo": "ursinhos-carinhosos/meninas/fonte/dynapuff-600.ttf"
+      },
+      "personagem": "ursinhos-carinhosos/meninas/personagem.png",
+      "fundos": {
+        "60x40": "ursinhos-carinhosos/meninas/fundos/01/60x40.png",
+        "45x30": "ursinhos-carinhosos/meninas/fundos/01/45x30.png",
+        "30x11": "ursinhos-carinhosos/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (22).png",
+          "fundos": {
+            "60x40": "ursinhos-carinhosos/meninas/fundos/01/60x40.png",
+            "45x30": "ursinhos-carinhosos/meninas/fundos/01/45x30.png",
+            "30x11": "ursinhos-carinhosos/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (25).png",
+          "fundos": {
+            "60x40": "ursinhos-carinhosos/meninas/fundos/02/60x40.png",
+            "45x30": "ursinhos-carinhosos/meninas/fundos/02/45x30.png",
+            "30x11": "ursinhos-carinhosos/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (1).png",
+          "fundos": {
+            "60x40": "ursinhos-carinhosos/meninas/fundos/03/60x40.png",
+            "45x30": "ursinhos-carinhosos/meninas/fundos/03/45x30.png",
+            "30x11": "ursinhos-carinhosos/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (2).png",
+          "fundos": {
+            "60x40": "ursinhos-carinhosos/meninas/fundos/04/60x40.png",
+            "45x30": "ursinhos-carinhosos/meninas/fundos/04/45x30.png",
+            "30x11": "ursinhos-carinhosos/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDO (1).jpg",
+          "fundos": {
+            "60x40": "ursinhos-carinhosos/meninas/fundos/05/60x40.png",
+            "45x30": "ursinhos-carinhosos/meninas/fundos/05/45x30.png",
+            "30x11": "ursinhos-carinhosos/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDO (2).jpg",
+          "fundos": {
+            "60x40": "ursinhos-carinhosos/meninas/fundos/06/60x40.png",
+            "45x30": "ursinhos-carinhosos/meninas/fundos/06/45x30.png",
+            "30x11": "ursinhos-carinhosos/meninas/fundos/06/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "URS. CARINHOSOS (1).png",
+      "personagemPadrao": "urs-carinhosos-1",
+      "opcoesPersonagens": [
+        {
+          "id": "urs-carinhosos-1",
+          "nome": "Ursinhos Carinhosos 01",
+          "original": "URS. CARINHOSOS (1).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-1.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-1.webp"
+        },
+        {
+          "id": "urs-carinhosos-2",
+          "nome": "Ursinhos Carinhosos 02",
+          "original": "URS. CARINHOSOS (2).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-2.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-2.webp"
+        },
+        {
+          "id": "urs-carinhosos-3",
+          "nome": "Ursinhos Carinhosos 03",
+          "original": "URS. CARINHOSOS (3).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-3.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-3.webp"
+        },
+        {
+          "id": "urs-carinhosos-4",
+          "nome": "Ursinhos Carinhosos 04",
+          "original": "URS. CARINHOSOS (4).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-4.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-4.webp"
+        },
+        {
+          "id": "urs-carinhosos-5",
+          "nome": "Ursinhos Carinhosos 05",
+          "original": "URS. CARINHOSOS (5).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-5.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-5.webp"
+        },
+        {
+          "id": "urs-carinhosos-6",
+          "nome": "Ursinhos Carinhosos 06",
+          "original": "URS. CARINHOSOS (6).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-6.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-6.webp"
+        },
+        {
+          "id": "urs-carinhosos-7",
+          "nome": "Ursinhos Carinhosos 07",
+          "original": "URS. CARINHOSOS (7).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-7.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-7.webp"
+        },
+        {
+          "id": "urs-carinhosos-8",
+          "nome": "Ursinhos Carinhosos 08",
+          "original": "URS. CARINHOSOS (8).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-8.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-8.webp"
+        },
+        {
+          "id": "urs-carinhosos-9",
+          "nome": "Ursinhos Carinhosos 09",
+          "original": "URS. CARINHOSOS (9).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-9.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-9.webp"
+        },
+        {
+          "id": "urs-carinhosos-10",
+          "nome": "Ursinhos Carinhosos 10",
+          "original": "URS. CARINHOSOS (10).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-10.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-10.webp"
+        },
+        {
+          "id": "urs-carinhosos-11",
+          "nome": "Ursinhos Carinhosos 11",
+          "original": "URS. CARINHOSOS (11).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-11.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-11.webp"
+        },
+        {
+          "id": "urs-carinhosos-12",
+          "nome": "Ursinhos Carinhosos 12",
+          "original": "URS. CARINHOSOS (12).png",
+          "arquivo": "ursinhos-carinhosos/meninas/personagens/urs-carinhosos-12.png",
+          "miniatura": "ursinhos-carinhosos/meninas/personagens/miniaturas/urs-carinhosos-12.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-URSINHOS-CARINHOSOS",
+  "variantePadrao": "ursinhos-carinhosos-meninas"
+}

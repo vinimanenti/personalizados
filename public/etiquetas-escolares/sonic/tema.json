@@ -1,0 +1,115 @@
+{
+  "id": "sonic",
+  "nome": "Sonic",
+  "variantes": [
+    {
+      "id": "sonic-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Lilita One",
+        "peso": 400,
+        "arquivo": "sonic/meninos/fonte/lilitaone.ttf"
+      },
+      "personagem": "sonic/meninos/personagem.png",
+      "fundos": {
+        "60x40": "sonic/meninos/fundos/01/60x40.png",
+        "45x30": "sonic/meninos/fundos/01/45x30.png",
+        "30x11": "sonic/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (37).png",
+          "fundos": {
+            "60x40": "sonic/meninos/fundos/01/60x40.png",
+            "45x30": "sonic/meninos/fundos/01/45x30.png",
+            "30x11": "sonic/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (15).png",
+          "fundos": {
+            "60x40": "sonic/meninos/fundos/02/60x40.png",
+            "45x30": "sonic/meninos/fundos/02/45x30.png",
+            "30x11": "sonic/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (26).png",
+          "fundos": {
+            "60x40": "sonic/meninos/fundos/03/60x40.png",
+            "45x30": "sonic/meninos/fundos/03/45x30.png",
+            "30x11": "sonic/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (36).png",
+          "fundos": {
+            "60x40": "sonic/meninos/fundos/04/60x40.png",
+            "45x30": "sonic/meninos/fundos/04/45x30.png",
+            "30x11": "sonic/meninos/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "SONIC (3).png",
+      "personagemPadrao": "sonic-3",
+      "opcoesPersonagens": [
+        {
+          "id": "sonic-3",
+          "nome": "Sonic 03",
+          "original": "SONIC (3).png",
+          "arquivo": "sonic/meninos/personagens/sonic-3.png",
+          "miniatura": "sonic/meninos/personagens/miniaturas/sonic-3.webp"
+        },
+        {
+          "id": "sonic-1",
+          "nome": "Sonic 01",
+          "original": "SONIC (1).png",
+          "arquivo": "sonic/meninos/personagens/sonic-1.png",
+          "miniatura": "sonic/meninos/personagens/miniaturas/sonic-1.webp"
+        },
+        {
+          "id": "sonic-2",
+          "nome": "Sonic 02",
+          "original": "SONIC (2).png",
+          "arquivo": "sonic/meninos/personagens/sonic-2.png",
+          "miniatura": "sonic/meninos/personagens/miniaturas/sonic-2.webp"
+        },
+        {
+          "id": "sonic-4",
+          "nome": "Sonic 04",
+          "original": "SONIC (4).png",
+          "arquivo": "sonic/meninos/personagens/sonic-4.png",
+          "miniatura": "sonic/meninos/personagens/miniaturas/sonic-4.webp"
+        },
+        {
+          "id": "sonic-5",
+          "nome": "Sonic 05",
+          "original": "SONIC (5).png",
+          "arquivo": "sonic/meninos/personagens/sonic-5.png",
+          "miniatura": "sonic/meninos/personagens/miniaturas/sonic-5.webp"
+        },
+        {
+          "id": "sonic-6",
+          "nome": "Sonic 06",
+          "original": "SONIC (6).png",
+          "arquivo": "sonic/meninos/personagens/sonic-6.png",
+          "miniatura": "sonic/meninos/personagens/miniaturas/sonic-6.webp"
+        },
+        {
+          "id": "sonic-7",
+          "nome": "Sonic 07",
+          "original": "SONIC (7).png",
+          "arquivo": "sonic/meninos/personagens/sonic-7.png",
+          "miniatura": "sonic/meninos/personagens/miniaturas/sonic-7.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-SONIC",
+  "variantePadrao": "sonic-meninos"
+}

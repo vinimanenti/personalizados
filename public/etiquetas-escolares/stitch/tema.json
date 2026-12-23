@@ -1,0 +1,157 @@
+{
+  "id": "stitch",
+  "nome": "Stitch",
+  "variantes": [
+    {
+      "id": "stitch-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Fredoka",
+        "peso": 600,
+        "arquivo": "stitch/meninas/fonte/fredoka-600.ttf"
+      },
+      "personagem": "stitch/meninas/personagem.png",
+      "fundos": {
+        "60x40": "stitch/meninas/fundos/01/60x40.png",
+        "45x30": "stitch/meninas/fundos/01/45x30.png",
+        "30x11": "stitch/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (28).png",
+          "fundos": {
+            "60x40": "stitch/meninas/fundos/01/60x40.png",
+            "45x30": "stitch/meninas/fundos/01/45x30.png",
+            "30x11": "stitch/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (29).png",
+          "fundos": {
+            "60x40": "stitch/meninas/fundos/02/60x40.png",
+            "45x30": "stitch/meninas/fundos/02/45x30.png",
+            "30x11": "stitch/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (30).png",
+          "fundos": {
+            "60x40": "stitch/meninas/fundos/03/60x40.png",
+            "45x30": "stitch/meninas/fundos/03/45x30.png",
+            "30x11": "stitch/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (31).png",
+          "fundos": {
+            "60x40": "stitch/meninas/fundos/04/60x40.png",
+            "45x30": "stitch/meninas/fundos/04/45x30.png",
+            "30x11": "stitch/meninas/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "STITCH (20).png",
+      "personagemPadrao": "stitch-20",
+      "opcoesPersonagens": [
+        {
+          "id": "stitch-20",
+          "nome": "Stitch 20",
+          "original": "STITCH (20).png",
+          "arquivo": "stitch/meninas/personagens/stitch-20.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-20.webp"
+        },
+        {
+          "id": "stitch-1",
+          "nome": "Stitch 01",
+          "original": "STITCH (1).png",
+          "arquivo": "stitch/meninas/personagens/stitch-1.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-1.webp"
+        },
+        {
+          "id": "stitch-14",
+          "nome": "Stitch 14",
+          "original": "STITCH (14).png",
+          "arquivo": "stitch/meninas/personagens/stitch-14.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-14.webp"
+        },
+        {
+          "id": "stitch-15",
+          "nome": "Stitch 15",
+          "original": "STITCH (15).png",
+          "arquivo": "stitch/meninas/personagens/stitch-15.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-15.webp"
+        },
+        {
+          "id": "stitch-16",
+          "nome": "Stitch 16",
+          "original": "STITCH (16).png",
+          "arquivo": "stitch/meninas/personagens/stitch-16.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-16.webp"
+        },
+        {
+          "id": "stitch-17",
+          "nome": "Stitch 17",
+          "original": "STITCH (17).png",
+          "arquivo": "stitch/meninas/personagens/stitch-17.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-17.webp"
+        },
+        {
+          "id": "stitch-18",
+          "nome": "Stitch 18",
+          "original": "STITCH (18).png",
+          "arquivo": "stitch/meninas/personagens/stitch-18.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-18.webp"
+        },
+        {
+          "id": "stitch-19",
+          "nome": "Stitch 19",
+          "original": "STITCH (19).png",
+          "arquivo": "stitch/meninas/personagens/stitch-19.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-19.webp"
+        },
+        {
+          "id": "stitch-21",
+          "nome": "Stitch 21",
+          "original": "STITCH (21).png",
+          "arquivo": "stitch/meninas/personagens/stitch-21.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-21.webp"
+        },
+        {
+          "id": "stitch-22",
+          "nome": "Stitch 22",
+          "original": "STITCH (22).png",
+          "arquivo": "stitch/meninas/personagens/stitch-22.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-22.webp"
+        },
+        {
+          "id": "stitch-23",
+          "nome": "Stitch 23",
+          "original": "STITCH (23).png",
+          "arquivo": "stitch/meninas/personagens/stitch-23.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-23.webp"
+        },
+        {
+          "id": "stitch-24",
+          "nome": "Stitch 24",
+          "original": "STITCH (24).png",
+          "arquivo": "stitch/meninas/personagens/stitch-24.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-24.webp"
+        },
+        {
+          "id": "stitch-25",
+          "nome": "Stitch 25",
+          "original": "STITCH (25).png",
+          "arquivo": "stitch/meninas/personagens/stitch-25.png",
+          "miniatura": "stitch/meninas/personagens/miniaturas/stitch-25.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-STITCH",
+  "variantePadrao": "stitch-meninas"
+}

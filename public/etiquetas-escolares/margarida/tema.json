@@ -1,0 +1,83 @@
+{
+  "id": "margarida",
+  "nome": "Margarida",
+  "variantes": [
+    {
+      "id": "margarida-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Bubblegum Sans",
+        "peso": 400,
+        "arquivo": "margarida/meninas/fonte/bubblegumsans.ttf"
+      },
+      "personagem": "margarida/meninas/personagem.png",
+      "fundos": {
+        "60x40": "margarida/meninas/fundos/01/60x40.png",
+        "45x30": "margarida/meninas/fundos/01/45x30.png",
+        "30x11": "margarida/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (12).png",
+          "fundos": {
+            "60x40": "margarida/meninas/fundos/01/60x40.png",
+            "45x30": "margarida/meninas/fundos/01/45x30.png",
+            "30x11": "margarida/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (13).png",
+          "fundos": {
+            "60x40": "margarida/meninas/fundos/02/60x40.png",
+            "45x30": "margarida/meninas/fundos/02/45x30.png",
+            "30x11": "margarida/meninas/fundos/02/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "MARGARIDA (1).png",
+      "personagemPadrao": "margarida-1",
+      "opcoesPersonagens": [
+        {
+          "id": "margarida-1",
+          "nome": "Margarida 01",
+          "original": "MARGARIDA (1).png",
+          "arquivo": "margarida/meninas/personagens/margarida-1.png",
+          "miniatura": "margarida/meninas/personagens/miniaturas/margarida-1.webp"
+        },
+        {
+          "id": "margarida-2",
+          "nome": "Margarida 02",
+          "original": "MARGARIDA (2).png",
+          "arquivo": "margarida/meninas/personagens/margarida-2.png",
+          "miniatura": "margarida/meninas/personagens/miniaturas/margarida-2.webp"
+        },
+        {
+          "id": "margarida-3",
+          "nome": "Margarida 03",
+          "original": "MARGARIDA (3).png",
+          "arquivo": "margarida/meninas/personagens/margarida-3.png",
+          "miniatura": "margarida/meninas/personagens/miniaturas/margarida-3.webp"
+        },
+        {
+          "id": "margarida-pluto",
+          "nome": "Margarida e Pluto",
+          "original": "MARGARIDA-PLUTO.png",
+          "arquivo": "margarida/meninas/personagens/margarida-pluto.png",
+          "miniatura": "margarida/meninas/personagens/miniaturas/margarida-pluto.webp"
+        },
+        {
+          "id": "minnie-margarida",
+          "nome": "Minnie e Margarida",
+          "original": "MINNIE-MARGARIDA.png",
+          "arquivo": "margarida/meninas/personagens/minnie-margarida.png",
+          "miniatura": "margarida/meninas/personagens/miniaturas/minnie-margarida.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-MARGARIDA",
+  "variantePadrao": "margarida-meninas"
+}

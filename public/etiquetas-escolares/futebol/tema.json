@@ -1,0 +1,259 @@
+{
+  "id": "futebol",
+  "nome": "Futebol",
+  "variantes": [
+    {
+      "id": "futebol-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Russo One",
+        "peso": 400,
+        "arquivo": "futebol/meninos/fonte/russoone.ttf"
+      },
+      "personagem": "futebol/meninos/personagem.png",
+      "fundos": {
+        "60x40": "futebol/meninos/fundos/01/60x40.png",
+        "45x30": "futebol/meninos/fundos/01/45x30.png",
+        "30x11": "futebol/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (5).png",
+          "fundos": {
+            "60x40": "futebol/meninos/fundos/01/60x40.png",
+            "45x30": "futebol/meninos/fundos/01/45x30.png",
+            "30x11": "futebol/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (6).png",
+          "fundos": {
+            "60x40": "futebol/meninos/fundos/02/60x40.png",
+            "45x30": "futebol/meninos/fundos/02/45x30.png",
+            "30x11": "futebol/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (7).png",
+          "fundos": {
+            "60x40": "futebol/meninos/fundos/03/60x40.png",
+            "45x30": "futebol/meninos/fundos/03/45x30.png",
+            "30x11": "futebol/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (8).png",
+          "fundos": {
+            "60x40": "futebol/meninos/fundos/04/60x40.png",
+            "45x30": "futebol/meninos/fundos/04/45x30.png",
+            "30x11": "futebol/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (9).png",
+          "fundos": {
+            "60x40": "futebol/meninos/fundos/05/60x40.png",
+            "45x30": "futebol/meninos/fundos/05/45x30.png",
+            "30x11": "futebol/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDO (3).png",
+          "fundos": {
+            "60x40": "futebol/meninos/fundos/06/60x40.png",
+            "45x30": "futebol/meninos/fundos/06/45x30.png",
+            "30x11": "futebol/meninos/fundos/06/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "FUTEBOL (1).png",
+      "personagemPadrao": "futebol-1",
+      "opcoesPersonagens": [
+        {
+          "id": "futebol-1",
+          "nome": "Futebol 01",
+          "original": "FUTEBOL (1).png",
+          "arquivo": "futebol/meninos/personagens/futebol-1.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-1.webp"
+        },
+        {
+          "id": "craques-1",
+          "nome": "Craques 01",
+          "original": "CRAQUES (1).png",
+          "arquivo": "futebol/meninos/personagens/craques-1.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-1.webp"
+        },
+        {
+          "id": "craques-2",
+          "nome": "Craques 02",
+          "original": "CRAQUES (2).png",
+          "arquivo": "futebol/meninos/personagens/craques-2.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-2.webp"
+        },
+        {
+          "id": "craques-3",
+          "nome": "Craques 03",
+          "original": "CRAQUES (3).png",
+          "arquivo": "futebol/meninos/personagens/craques-3.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-3.webp"
+        },
+        {
+          "id": "craques-4",
+          "nome": "Craques 04",
+          "original": "CRAQUES (4).png",
+          "arquivo": "futebol/meninos/personagens/craques-4.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-4.webp"
+        },
+        {
+          "id": "craques-5",
+          "nome": "Craques 05",
+          "original": "CRAQUES (5).png",
+          "arquivo": "futebol/meninos/personagens/craques-5.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-5.webp"
+        },
+        {
+          "id": "craques-6",
+          "nome": "Craques 06",
+          "original": "CRAQUES (6).png",
+          "arquivo": "futebol/meninos/personagens/craques-6.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-6.webp"
+        },
+        {
+          "id": "craques-7",
+          "nome": "Craques 07",
+          "original": "CRAQUES (7).png",
+          "arquivo": "futebol/meninos/personagens/craques-7.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-7.webp"
+        },
+        {
+          "id": "craques-8",
+          "nome": "Craques 08",
+          "original": "CRAQUES (8).png",
+          "arquivo": "futebol/meninos/personagens/craques-8.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-8.webp"
+        },
+        {
+          "id": "craques-9",
+          "nome": "Craques 09",
+          "original": "CRAQUES (9).png",
+          "arquivo": "futebol/meninos/personagens/craques-9.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-9.webp"
+        },
+        {
+          "id": "craques-10",
+          "nome": "Craques 10",
+          "original": "CRAQUES (10).png",
+          "arquivo": "futebol/meninos/personagens/craques-10.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-10.webp"
+        },
+        {
+          "id": "craques-11",
+          "nome": "Craques 11",
+          "original": "CRAQUES (11).png",
+          "arquivo": "futebol/meninos/personagens/craques-11.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-11.webp"
+        },
+        {
+          "id": "craques-12",
+          "nome": "Craques 12",
+          "original": "CRAQUES (12).png",
+          "arquivo": "futebol/meninos/personagens/craques-12.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/craques-12.webp"
+        },
+        {
+          "id": "futebol-2",
+          "nome": "Futebol 02",
+          "original": "FUTEBOL (2).png",
+          "arquivo": "futebol/meninos/personagens/futebol-2.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-2.webp"
+        },
+        {
+          "id": "futebol-3",
+          "nome": "Futebol 03",
+          "original": "FUTEBOL (3).png",
+          "arquivo": "futebol/meninos/personagens/futebol-3.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-3.webp"
+        },
+        {
+          "id": "futebol-4",
+          "nome": "Futebol 04",
+          "original": "FUTEBOL (4).png",
+          "arquivo": "futebol/meninos/personagens/futebol-4.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-4.webp"
+        },
+        {
+          "id": "futebol-5",
+          "nome": "Futebol 05",
+          "original": "FUTEBOL (5).png",
+          "arquivo": "futebol/meninos/personagens/futebol-5.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-5.webp"
+        },
+        {
+          "id": "futebol-6",
+          "nome": "Futebol 06",
+          "original": "FUTEBOL (6).png",
+          "arquivo": "futebol/meninos/personagens/futebol-6.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-6.webp"
+        },
+        {
+          "id": "futebol-7",
+          "nome": "Futebol 07",
+          "original": "FUTEBOL (7).png",
+          "arquivo": "futebol/meninos/personagens/futebol-7.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-7.webp"
+        },
+        {
+          "id": "futebol-8",
+          "nome": "Futebol 08",
+          "original": "FUTEBOL (8).png",
+          "arquivo": "futebol/meninos/personagens/futebol-8.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-8.webp"
+        },
+        {
+          "id": "futebol-9",
+          "nome": "Futebol 09",
+          "original": "FUTEBOL (9).png",
+          "arquivo": "futebol/meninos/personagens/futebol-9.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-9.webp"
+        },
+        {
+          "id": "futebol-10",
+          "nome": "Futebol 10",
+          "original": "FUTEBOL (10).png",
+          "arquivo": "futebol/meninos/personagens/futebol-10.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-10.webp"
+        },
+        {
+          "id": "futebol-11",
+          "nome": "Futebol 11",
+          "original": "FUTEBOL (11).png",
+          "arquivo": "futebol/meninos/personagens/futebol-11.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-11.webp"
+        },
+        {
+          "id": "futebol-12",
+          "nome": "Futebol 12",
+          "original": "FUTEBOL (12).png",
+          "arquivo": "futebol/meninos/personagens/futebol-12.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-12.webp"
+        },
+        {
+          "id": "futebol-13",
+          "nome": "Futebol 13",
+          "original": "FUTEBOL (13).png",
+          "arquivo": "futebol/meninos/personagens/futebol-13.png",
+          "miniatura": "futebol/meninos/personagens/miniaturas/futebol-13.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-FUTEBOL",
+  "variantePadrao": "futebol-meninos"
+}

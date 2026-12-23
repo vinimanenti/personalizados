@@ -1,0 +1,90 @@
+{
+  "id": "bela-e-a-fera",
+  "nome": "Bela e a Fera",
+  "variantes": [
+    {
+      "id": "bela-e-a-fera-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Pacifico",
+        "peso": 400,
+        "arquivo": "bela-e-a-fera/meninas/fonte/pacifico.ttf"
+      },
+      "personagem": "bela-e-a-fera/meninas/personagem.png",
+      "fundos": {
+        "60x40": "bela-e-a-fera/meninas/fundos/01/60x40.png",
+        "45x30": "bela-e-a-fera/meninas/fundos/01/45x30.png",
+        "30x11": "bela-e-a-fera/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (15).png",
+          "fundos": {
+            "60x40": "bela-e-a-fera/meninas/fundos/01/60x40.png",
+            "45x30": "bela-e-a-fera/meninas/fundos/01/45x30.png",
+            "30x11": "bela-e-a-fera/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (14).png",
+          "fundos": {
+            "60x40": "bela-e-a-fera/meninas/fundos/02/60x40.png",
+            "45x30": "bela-e-a-fera/meninas/fundos/02/45x30.png",
+            "30x11": "bela-e-a-fera/meninas/fundos/02/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "PRINCESA (19).png",
+      "personagemPadrao": "princesa-19",
+      "opcoesPersonagens": [
+        {
+          "id": "princesa-19",
+          "nome": "Princesa 19",
+          "original": "PRINCESA (19).png",
+          "arquivo": "bela-e-a-fera/meninas/personagens/princesa-19.png",
+          "miniatura": "bela-e-a-fera/meninas/personagens/miniaturas/princesa-19.webp"
+        },
+        {
+          "id": "brasao-princesa-3",
+          "nome": "Brasão 03",
+          "original": "BRASÃO PRINCESA  (3).png",
+          "arquivo": "bela-e-a-fera/meninas/personagens/brasao-princesa-3.png",
+          "miniatura": "bela-e-a-fera/meninas/personagens/miniaturas/brasao-princesa-3.webp"
+        },
+        {
+          "id": "princesa-20",
+          "nome": "Princesa 20",
+          "original": "PRINCESA (20).png",
+          "arquivo": "bela-e-a-fera/meninas/personagens/princesa-20.png",
+          "miniatura": "bela-e-a-fera/meninas/personagens/miniaturas/princesa-20.webp"
+        },
+        {
+          "id": "princesa-21",
+          "nome": "Princesa 21",
+          "original": "PRINCESA (21).png",
+          "arquivo": "bela-e-a-fera/meninas/personagens/princesa-21.png",
+          "miniatura": "bela-e-a-fera/meninas/personagens/miniaturas/princesa-21.webp"
+        },
+        {
+          "id": "princesa-22",
+          "nome": "Princesa 22",
+          "original": "PRINCESA (22).png",
+          "arquivo": "bela-e-a-fera/meninas/personagens/princesa-22.png",
+          "miniatura": "bela-e-a-fera/meninas/personagens/miniaturas/princesa-22.webp"
+        },
+        {
+          "id": "princesa-23",
+          "nome": "Princesa 23",
+          "original": "PRINCESA (23).png",
+          "arquivo": "bela-e-a-fera/meninas/personagens/princesa-23.png",
+          "miniatura": "bela-e-a-fera/meninas/personagens/miniaturas/princesa-23.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BELA-E-A-FERA",
+  "variantePadrao": "bela-e-a-fera-meninas"
+}

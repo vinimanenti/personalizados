@@ -1,0 +1,144 @@
+{
+  "id": "dinossauros-baby",
+  "nome": "Dinossauros Baby",
+  "variantes": [
+    {
+      "id": "dinossauros-baby-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Titan One",
+        "peso": 400,
+        "arquivo": "dinossauros-baby/meninos/fonte/titanone.ttf"
+      },
+      "personagem": "dinossauros-baby/meninos/personagem.png",
+      "fundos": {
+        "60x40": "dinossauros-baby/meninos/fundos/01/60x40.png",
+        "45x30": "dinossauros-baby/meninos/fundos/01/45x30.png",
+        "30x11": "dinossauros-baby/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (21).png",
+          "fundos": {
+            "60x40": "dinossauros-baby/meninos/fundos/01/60x40.png",
+            "45x30": "dinossauros-baby/meninos/fundos/01/45x30.png",
+            "30x11": "dinossauros-baby/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (17).png",
+          "fundos": {
+            "60x40": "dinossauros-baby/meninos/fundos/02/60x40.png",
+            "45x30": "dinossauros-baby/meninos/fundos/02/45x30.png",
+            "30x11": "dinossauros-baby/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (18).png",
+          "fundos": {
+            "60x40": "dinossauros-baby/meninos/fundos/03/60x40.png",
+            "45x30": "dinossauros-baby/meninos/fundos/03/45x30.png",
+            "30x11": "dinossauros-baby/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (39).png",
+          "fundos": {
+            "60x40": "dinossauros-baby/meninos/fundos/04/60x40.png",
+            "45x30": "dinossauros-baby/meninos/fundos/04/45x30.png",
+            "30x11": "dinossauros-baby/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (40).png",
+          "fundos": {
+            "60x40": "dinossauros-baby/meninos/fundos/05/60x40.png",
+            "45x30": "dinossauros-baby/meninos/fundos/05/45x30.png",
+            "30x11": "dinossauros-baby/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (41).png",
+          "fundos": {
+            "60x40": "dinossauros-baby/meninos/fundos/06/60x40.png",
+            "45x30": "dinossauros-baby/meninos/fundos/06/45x30.png",
+            "30x11": "dinossauros-baby/meninos/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS-MENINOS (42).png",
+          "fundos": {
+            "60x40": "dinossauros-baby/meninos/fundos/07/60x40.png",
+            "45x30": "dinossauros-baby/meninos/fundos/07/45x30.png",
+            "30x11": "dinossauros-baby/meninos/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS-MENINOS (13).png",
+          "fundos": {
+            "60x40": "dinossauros-baby/meninos/fundos/08/60x40.png",
+            "45x30": "dinossauros-baby/meninos/fundos/08/45x30.png",
+            "30x11": "dinossauros-baby/meninos/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "DINO BABY (1).png",
+      "personagemPadrao": "dino-baby-1",
+      "opcoesPersonagens": [
+        {
+          "id": "dino-baby-1",
+          "nome": "Dino Baby 01",
+          "original": "DINO BABY (1).png",
+          "arquivo": "dinossauros-baby/meninos/personagens/dino-baby-1.png",
+          "miniatura": "dinossauros-baby/meninos/personagens/miniaturas/dino-baby-1.webp"
+        },
+        {
+          "id": "dino-baby-2",
+          "nome": "Dino Baby 02",
+          "original": "DINO BABY (2).png",
+          "arquivo": "dinossauros-baby/meninos/personagens/dino-baby-2.png",
+          "miniatura": "dinossauros-baby/meninos/personagens/miniaturas/dino-baby-2.webp"
+        },
+        {
+          "id": "dino-baby-3",
+          "nome": "Dino Baby 03",
+          "original": "DINO BABY (3).png",
+          "arquivo": "dinossauros-baby/meninos/personagens/dino-baby-3.png",
+          "miniatura": "dinossauros-baby/meninos/personagens/miniaturas/dino-baby-3.webp"
+        },
+        {
+          "id": "dino-baby-4",
+          "nome": "Dino Baby 04",
+          "original": "DINO BABY (4).png",
+          "arquivo": "dinossauros-baby/meninos/personagens/dino-baby-4.png",
+          "miniatura": "dinossauros-baby/meninos/personagens/miniaturas/dino-baby-4.webp"
+        },
+        {
+          "id": "dino-baby-5",
+          "nome": "Dino Baby 05",
+          "original": "DINO BABY (5).png",
+          "arquivo": "dinossauros-baby/meninos/personagens/dino-baby-5.png",
+          "miniatura": "dinossauros-baby/meninos/personagens/miniaturas/dino-baby-5.webp"
+        },
+        {
+          "id": "dino-baby-6",
+          "nome": "Dino Baby 06",
+          "original": "DINO BABY (6).png",
+          "arquivo": "dinossauros-baby/meninos/personagens/dino-baby-6.png",
+          "miniatura": "dinossauros-baby/meninos/personagens/miniaturas/dino-baby-6.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-DINOSSAUROS-BABY",
+  "variantePadrao": "dinossauros-baby-meninos"
+}

@@ -1,0 +1,195 @@
+{
+  "id": "videogame",
+  "nome": "Videogame",
+  "variantes": [
+    {
+      "id": "videogame-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Russo One",
+        "peso": 400,
+        "arquivo": "videogame/meninas/fonte/russoone.ttf"
+      },
+      "personagem": "videogame/meninas/personagem.png",
+      "fundos": {
+        "60x40": "videogame/meninas/fundos/01/60x40.png",
+        "45x30": "videogame/meninas/fundos/01/45x30.png",
+        "30x11": "videogame/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (47).png",
+          "fundos": {
+            "60x40": "videogame/meninas/fundos/01/60x40.png",
+            "45x30": "videogame/meninas/fundos/01/45x30.png",
+            "30x11": "videogame/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (45).png",
+          "fundos": {
+            "60x40": "videogame/meninas/fundos/02/60x40.png",
+            "45x30": "videogame/meninas/fundos/02/45x30.png",
+            "30x11": "videogame/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (49).png",
+          "fundos": {
+            "60x40": "videogame/meninas/fundos/03/60x40.png",
+            "45x30": "videogame/meninas/fundos/03/45x30.png",
+            "30x11": "videogame/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (50).png",
+          "fundos": {
+            "60x40": "videogame/meninas/fundos/04/60x40.png",
+            "45x30": "videogame/meninas/fundos/04/45x30.png",
+            "30x11": "videogame/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (51).png",
+          "fundos": {
+            "60x40": "videogame/meninas/fundos/05/60x40.png",
+            "45x30": "videogame/meninas/fundos/05/45x30.png",
+            "30x11": "videogame/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (36).png",
+          "fundos": {
+            "60x40": "videogame/meninas/fundos/06/60x40.png",
+            "45x30": "videogame/meninas/fundos/06/45x30.png",
+            "30x11": "videogame/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS MENINAS (37).png",
+          "fundos": {
+            "60x40": "videogame/meninas/fundos/07/60x40.png",
+            "45x30": "videogame/meninas/fundos/07/45x30.png",
+            "30x11": "videogame/meninas/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS MENINAS (39).png",
+          "fundos": {
+            "60x40": "videogame/meninas/fundos/08/60x40.png",
+            "45x30": "videogame/meninas/fundos/08/45x30.png",
+            "30x11": "videogame/meninas/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "GAME (1).png",
+      "personagemPadrao": "game-1",
+      "opcoesPersonagens": [
+        {
+          "id": "game-1",
+          "nome": "Game 01",
+          "original": "GAME (1).png",
+          "arquivo": "videogame/meninas/personagens/game-1.png",
+          "miniatura": "videogame/meninas/personagens/miniaturas/game-1.webp"
+        },
+        {
+          "id": "game-2",
+          "nome": "Game 02",
+          "original": "GAME (2).png",
+          "arquivo": "videogame/meninas/personagens/game-2.png",
+          "miniatura": "videogame/meninas/personagens/miniaturas/game-2.webp"
+        }
+      ]
+    },
+    {
+      "id": "videogame-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Russo One",
+        "peso": 400,
+        "arquivo": "videogame/meninos/fonte/russoone.ttf"
+      },
+      "personagem": "videogame/meninos/personagem.png",
+      "fundos": {
+        "60x40": "videogame/meninos/fundos/01/60x40.png",
+        "45x30": "videogame/meninos/fundos/01/45x30.png",
+        "30x11": "videogame/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (20).png",
+          "fundos": {
+            "60x40": "videogame/meninos/fundos/01/60x40.png",
+            "45x30": "videogame/meninos/fundos/01/45x30.png",
+            "30x11": "videogame/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (34).png",
+          "fundos": {
+            "60x40": "videogame/meninos/fundos/02/60x40.png",
+            "45x30": "videogame/meninos/fundos/02/45x30.png",
+            "30x11": "videogame/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "54.png",
+          "fundos": {
+            "60x40": "videogame/meninos/fundos/03/60x40.png",
+            "45x30": "videogame/meninos/fundos/03/45x30.png",
+            "30x11": "videogame/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "56.png",
+          "fundos": {
+            "60x40": "videogame/meninos/fundos/04/60x40.png",
+            "45x30": "videogame/meninos/fundos/04/45x30.png",
+            "30x11": "videogame/meninos/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "GAME (3).png",
+      "personagemPadrao": "game-3",
+      "opcoesPersonagens": [
+        {
+          "id": "game-3",
+          "nome": "Game 03",
+          "original": "GAME (3).png",
+          "arquivo": "videogame/meninos/personagens/game-3.png",
+          "miniatura": "videogame/meninos/personagens/miniaturas/game-3.webp"
+        },
+        {
+          "id": "game-4",
+          "nome": "Game 04",
+          "original": "GAME (4).png",
+          "arquivo": "videogame/meninos/personagens/game-4.png",
+          "miniatura": "videogame/meninos/personagens/miniaturas/game-4.webp"
+        },
+        {
+          "id": "game-5",
+          "nome": "Game 05",
+          "original": "GAME (5).png",
+          "arquivo": "videogame/meninos/personagens/game-5.png",
+          "miniatura": "videogame/meninos/personagens/miniaturas/game-5.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-VIDEOGAME",
+  "variantePadrao": "videogame-meninos"
+}

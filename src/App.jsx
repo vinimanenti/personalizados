@@ -6,6 +6,7 @@ const PackSticker = lazy(() => import("./packsticker/App.tsx"));
 const NameLabels = lazy(() => import("./components/NameLabels"));
 const Vectorize = lazy(() => import("./components/Vectorize"));
 const Upscale = lazy(() => import("./components/Upscale"));
+const EtiquetasEscolares = lazy(() => import("./components/EtiquetasEscolares/EtiquetasEscolares"));
 import { sendFiles } from "./lib/art-handoff";
 import * as pdfjsLib from "pdfjs-dist";
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.mjs", import.meta.url).href;
@@ -3042,6 +3043,7 @@ export default function App() {
           <Tab active={tab === "lapis"} onClick={() => setTab("lapis")} icon="list" label="Lapis" />
           <Tab active={tab === "lapismesa"} onClick={() => setTab("lapismesa")} icon="list" label="Lápis - Mesa corte (teste)" />
           <Tab active={tab === "montar"} onClick={() => setTab("montar")} icon="grid" label="Montar Adesivos" />
+          <Tab active={tab === "escolares"} onClick={() => setTab("escolares")} icon="edit" label="Etiquetas Escolares" />
           <Tab active={tab === "vetorizar"} onClick={() => setTab("vetorizar")} icon="target" label="Vetorizar" />
           <Tab active={tab === "ampliar"} onClick={() => setTab("ampliar")} icon="zap" label="Ampliar" />
           <Tab active={tab === "help"} onClick={() => setTab("help")} icon="help" label="Ajuda" />
@@ -3134,7 +3136,7 @@ export default function App() {
         </div>
       </div>}
 
-      <main style={{ padding: "24px 32px", maxWidth: 1400, margin: "0 auto" }}>
+      <main style={tab === "escolares" ? { padding: "16px 24px" } : { padding: "24px 32px", maxWidth: 1400, margin: "0 auto" }}>
         {dbLoading && <div style={{ textAlign: "center", padding: 40, color: "var(--t2)" }}>Carregando dados...</div>}
         {/* GALLERY */}
         {tab === "gallery" && <div style={{ animation: "fadeIn .3s" }}>
@@ -4743,6 +4745,7 @@ export default function App() {
         {tab === "lapis" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando PrintLab...</div>}><PrintLab /></Suspense>}
         {tab === "lapismesa" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando PrintLab...</div>}><PrintLab key="mesa" variant="mesa" /></Suspense>}
         {tab === "montar" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando Montar Adesivos...</div>}><PackSticker /></Suspense>}
+        {tab === "escolares" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando...</div>}><EtiquetasEscolares lojas={STORES} /></Suspense>}
         {tab === "vetorizar" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando...</div>}><Vectorize /></Suspense>}
         {tab === "ampliar" && <Suspense fallback={<div style={{ textAlign: "center", padding: 60, color: "var(--t2)" }}>Carregando...</div>}><Upscale onVectorize={file => { sendFiles([file]); setTab("vetorizar"); }} /></Suspense>}
 

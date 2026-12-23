@@ -1,0 +1,101 @@
+{
+  "id": "ursinho-pooh",
+  "nome": "Ursinho Pooh",
+  "variantes": [
+    {
+      "id": "ursinho-pooh-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Baloo 2",
+        "peso": 800,
+        "arquivo": "ursinho-pooh/meninas/fonte/baloo2-extrabold.ttf"
+      },
+      "personagem": "ursinho-pooh/meninas/personagem.png",
+      "fundos": {
+        "60x40": "ursinho-pooh/meninas/fundos/01/60x40.png",
+        "45x30": "ursinho-pooh/meninas/fundos/01/45x30.png",
+        "30x11": "ursinho-pooh/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (70).png",
+          "fundos": {
+            "60x40": "ursinho-pooh/meninas/fundos/01/60x40.png",
+            "45x30": "ursinho-pooh/meninas/fundos/01/45x30.png",
+            "30x11": "ursinho-pooh/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (69).png",
+          "fundos": {
+            "60x40": "ursinho-pooh/meninas/fundos/02/60x40.png",
+            "45x30": "ursinho-pooh/meninas/fundos/02/45x30.png",
+            "30x11": "ursinho-pooh/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (71).png",
+          "fundos": {
+            "60x40": "ursinho-pooh/meninas/fundos/03/60x40.png",
+            "45x30": "ursinho-pooh/meninas/fundos/03/45x30.png",
+            "30x11": "ursinho-pooh/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (72).png",
+          "fundos": {
+            "60x40": "ursinho-pooh/meninas/fundos/04/60x40.png",
+            "45x30": "ursinho-pooh/meninas/fundos/04/45x30.png",
+            "30x11": "ursinho-pooh/meninas/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "POOH (1).png",
+      "personagemPadrao": "pooh-1",
+      "opcoesPersonagens": [
+        {
+          "id": "pooh-1",
+          "nome": "Pooh 01",
+          "original": "POOH (1).png",
+          "arquivo": "ursinho-pooh/meninas/personagens/pooh-1.png",
+          "miniatura": "ursinho-pooh/meninas/personagens/miniaturas/pooh-1.webp"
+        },
+        {
+          "id": "pooh-2",
+          "nome": "Pooh 02",
+          "original": "POOH (2).png",
+          "arquivo": "ursinho-pooh/meninas/personagens/pooh-2.png",
+          "miniatura": "ursinho-pooh/meninas/personagens/miniaturas/pooh-2.webp"
+        },
+        {
+          "id": "pooh-3",
+          "nome": "Pooh 03",
+          "original": "POOH (3).png",
+          "arquivo": "ursinho-pooh/meninas/personagens/pooh-3.png",
+          "miniatura": "ursinho-pooh/meninas/personagens/miniaturas/pooh-3.webp"
+        },
+        {
+          "id": "pooh-4",
+          "nome": "Pooh 04",
+          "original": "POOH (4).png",
+          "arquivo": "ursinho-pooh/meninas/personagens/pooh-4.png",
+          "miniatura": "ursinho-pooh/meninas/personagens/miniaturas/pooh-4.webp"
+        },
+        {
+          "id": "pooh-5",
+          "nome": "Pooh 05",
+          "original": "POOH (5).png",
+          "arquivo": "ursinho-pooh/meninas/personagens/pooh-5.png",
+          "miniatura": "ursinho-pooh/meninas/personagens/miniaturas/pooh-5.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-URSINHO-POOH",
+  "variantePadrao": "ursinho-pooh-meninas"
+}

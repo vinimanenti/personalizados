@@ -1,0 +1,149 @@
+{
+  "id": "hello-kitty",
+  "nome": "Hello Kitty",
+  "variantes": [
+    {
+      "id": "hello-kitty-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Cherry Bomb One",
+        "peso": 400,
+        "arquivo": "hello-kitty/meninas/fonte/cherrybombone.ttf"
+      },
+      "personagem": "hello-kitty/meninas/personagem.png",
+      "fundos": {
+        "60x40": "hello-kitty/meninas/fundos/01/60x40.png",
+        "45x30": "hello-kitty/meninas/fundos/01/45x30.png",
+        "30x11": "hello-kitty/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (65).png",
+          "fundos": {
+            "60x40": "hello-kitty/meninas/fundos/01/60x40.png",
+            "45x30": "hello-kitty/meninas/fundos/01/45x30.png",
+            "30x11": "hello-kitty/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (58).png",
+          "fundos": {
+            "60x40": "hello-kitty/meninas/fundos/02/60x40.png",
+            "45x30": "hello-kitty/meninas/fundos/02/45x30.png",
+            "30x11": "hello-kitty/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (64).png",
+          "fundos": {
+            "60x40": "hello-kitty/meninas/fundos/03/60x40.png",
+            "45x30": "hello-kitty/meninas/fundos/03/45x30.png",
+            "30x11": "hello-kitty/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (8).png",
+          "fundos": {
+            "60x40": "hello-kitty/meninas/fundos/04/60x40.png",
+            "45x30": "hello-kitty/meninas/fundos/04/45x30.png",
+            "30x11": "hello-kitty/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (23).png",
+          "fundos": {
+            "60x40": "hello-kitty/meninas/fundos/05/60x40.png",
+            "45x30": "hello-kitty/meninas/fundos/05/45x30.png",
+            "30x11": "hello-kitty/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (2).png",
+          "fundos": {
+            "60x40": "hello-kitty/meninas/fundos/06/60x40.png",
+            "45x30": "hello-kitty/meninas/fundos/06/45x30.png",
+            "30x11": "hello-kitty/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS MENINAS (3).png",
+          "fundos": {
+            "60x40": "hello-kitty/meninas/fundos/07/60x40.png",
+            "45x30": "hello-kitty/meninas/fundos/07/45x30.png",
+            "30x11": "hello-kitty/meninas/fundos/07/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "KITTY (1).png",
+      "personagemPadrao": "kitty-1",
+      "opcoesPersonagens": [
+        {
+          "id": "kitty-1",
+          "nome": "Hello Kitty 01",
+          "original": "KITTY (1).png",
+          "arquivo": "hello-kitty/meninas/personagens/kitty-1.png",
+          "miniatura": "hello-kitty/meninas/personagens/miniaturas/kitty-1.webp"
+        },
+        {
+          "id": "kitty-2",
+          "nome": "Hello Kitty 02",
+          "original": "KITTY (2).png",
+          "arquivo": "hello-kitty/meninas/personagens/kitty-2.png",
+          "miniatura": "hello-kitty/meninas/personagens/miniaturas/kitty-2.webp"
+        },
+        {
+          "id": "kitty-3",
+          "nome": "Hello Kitty 03",
+          "original": "KITTY (3).png",
+          "arquivo": "hello-kitty/meninas/personagens/kitty-3.png",
+          "miniatura": "hello-kitty/meninas/personagens/miniaturas/kitty-3.webp"
+        },
+        {
+          "id": "kitty-4",
+          "nome": "Hello Kitty 04",
+          "original": "KITTY (4).png",
+          "arquivo": "hello-kitty/meninas/personagens/kitty-4.png",
+          "miniatura": "hello-kitty/meninas/personagens/miniaturas/kitty-4.webp"
+        },
+        {
+          "id": "kitty-5",
+          "nome": "Hello Kitty 05",
+          "original": "KITTY (5).png",
+          "arquivo": "hello-kitty/meninas/personagens/kitty-5.png",
+          "miniatura": "hello-kitty/meninas/personagens/miniaturas/kitty-5.webp"
+        },
+        {
+          "id": "kitty-6",
+          "nome": "Hello Kitty 06",
+          "original": "KITTY (6).png",
+          "arquivo": "hello-kitty/meninas/personagens/kitty-6.png",
+          "miniatura": "hello-kitty/meninas/personagens/miniaturas/kitty-6.webp"
+        },
+        {
+          "id": "kitty-7",
+          "nome": "Hello Kitty 07",
+          "original": "KITTY (7).png",
+          "arquivo": "hello-kitty/meninas/personagens/kitty-7.png",
+          "miniatura": "hello-kitty/meninas/personagens/miniaturas/kitty-7.webp"
+        },
+        {
+          "id": "kitty-8",
+          "nome": "Hello Kitty 08",
+          "original": "KITTY (8).png",
+          "arquivo": "hello-kitty/meninas/personagens/kitty-8.png",
+          "miniatura": "hello-kitty/meninas/personagens/miniaturas/kitty-8.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-HELLO-KITTY",
+  "variantePadrao": "hello-kitty-meninas"
+}

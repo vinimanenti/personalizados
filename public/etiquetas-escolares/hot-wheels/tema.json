@@ -1,0 +1,204 @@
+{
+  "id": "hot-wheels",
+  "nome": "Hot Wheels",
+  "variantes": [
+    {
+      "id": "hot-wheels-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Luckiest Guy",
+        "peso": 400,
+        "arquivo": "hot-wheels/meninos/fonte/luckiestguy.ttf"
+      },
+      "personagem": "hot-wheels/meninos/personagem.png",
+      "fundos": {
+        "60x40": "hot-wheels/meninos/fundos/01/60x40.png",
+        "45x30": "hot-wheels/meninos/fundos/01/45x30.png",
+        "30x11": "hot-wheels/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (11).png",
+          "fundos": {
+            "60x40": "hot-wheels/meninos/fundos/01/60x40.png",
+            "45x30": "hot-wheels/meninos/fundos/01/45x30.png",
+            "30x11": "hot-wheels/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (10).png",
+          "fundos": {
+            "60x40": "hot-wheels/meninos/fundos/02/60x40.png",
+            "45x30": "hot-wheels/meninos/fundos/02/45x30.png",
+            "30x11": "hot-wheels/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (12).png",
+          "fundos": {
+            "60x40": "hot-wheels/meninos/fundos/03/60x40.png",
+            "45x30": "hot-wheels/meninos/fundos/03/45x30.png",
+            "30x11": "hot-wheels/meninos/fundos/03/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "HOT-WHEELS (13).png",
+      "personagemPadrao": "hot-wheels-13",
+      "opcoesPersonagens": [
+        {
+          "id": "hot-wheels-13",
+          "nome": "Hot Wheels 13",
+          "original": "HOT-WHEELS (13).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-13.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-13.webp"
+        },
+        {
+          "id": "hot-wheels-1",
+          "nome": "Hot Wheels 01",
+          "original": "HOT-WHEELS (1).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-1.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-1.webp"
+        },
+        {
+          "id": "hot-wheels-2",
+          "nome": "Hot Wheels 02",
+          "original": "HOT-WHEELS (2).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-2.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-2.webp"
+        },
+        {
+          "id": "hot-wheels-3",
+          "nome": "Hot Wheels 03",
+          "original": "HOT-WHEELS (3).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-3.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-3.webp"
+        },
+        {
+          "id": "hot-wheels-4",
+          "nome": "Hot Wheels 04",
+          "original": "HOT-WHEELS (4).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-4.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-4.webp"
+        },
+        {
+          "id": "hot-wheels-5",
+          "nome": "Hot Wheels 05",
+          "original": "HOT-WHEELS (5).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-5.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-5.webp"
+        },
+        {
+          "id": "hot-wheels-6",
+          "nome": "Hot Wheels 06",
+          "original": "HOT-WHEELS (6).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-6.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-6.webp"
+        },
+        {
+          "id": "hot-wheels-7",
+          "nome": "Hot Wheels 07",
+          "original": "HOT-WHEELS (7).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-7.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-7.webp"
+        },
+        {
+          "id": "hot-wheels-8",
+          "nome": "Hot Wheels 08",
+          "original": "HOT-WHEELS (8).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-8.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-8.webp"
+        },
+        {
+          "id": "hot-wheels-9",
+          "nome": "Hot Wheels 09",
+          "original": "HOT-WHEELS (9).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-9.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-9.webp"
+        },
+        {
+          "id": "hot-wheels-10",
+          "nome": "Hot Wheels 10",
+          "original": "HOT-WHEELS (10).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-10.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-10.webp"
+        },
+        {
+          "id": "hot-wheels-11",
+          "nome": "Hot Wheels 11",
+          "original": "HOT-WHEELS (11).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-11.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-11.webp"
+        },
+        {
+          "id": "hot-wheels-12",
+          "nome": "Hot Wheels 12",
+          "original": "HOT-WHEELS (12).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-12.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-12.webp"
+        },
+        {
+          "id": "hot-wheels-14",
+          "nome": "Hot Wheels 14",
+          "original": "HOT-WHEELS (14).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-14.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-14.webp"
+        },
+        {
+          "id": "hot-wheels-15",
+          "nome": "Hot Wheels 15",
+          "original": "HOT-WHEELS (15).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-15.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-15.webp"
+        },
+        {
+          "id": "hot-wheels-16",
+          "nome": "Hot Wheels 16",
+          "original": "HOT-WHEELS (16).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-16.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-16.webp"
+        },
+        {
+          "id": "hot-wheels-17",
+          "nome": "Hot Wheels 17",
+          "original": "HOT-WHEELS (17).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-17.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-17.webp"
+        },
+        {
+          "id": "hot-wheels-18",
+          "nome": "Hot Wheels 18",
+          "original": "HOT-WHEELS (18).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-18.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-18.webp"
+        },
+        {
+          "id": "hot-wheels-19",
+          "nome": "Hot Wheels 19",
+          "original": "HOT-WHEELS (19).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-19.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-19.webp"
+        },
+        {
+          "id": "hot-wheels-20",
+          "nome": "Hot Wheels 20",
+          "original": "HOT-WHEELS (20).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-20.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-20.webp"
+        },
+        {
+          "id": "hot-wheels-21",
+          "nome": "Hot Wheels 21",
+          "original": "HOT-WHEELS (21).png",
+          "arquivo": "hot-wheels/meninos/personagens/hot-wheels-21.png",
+          "miniatura": "hot-wheels/meninos/personagens/miniaturas/hot-wheels-21.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-HOT-WHEELS",
+  "variantePadrao": "hot-wheels-meninos"
+}

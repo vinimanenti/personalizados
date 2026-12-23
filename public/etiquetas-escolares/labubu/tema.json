@@ -1,0 +1,159 @@
+{
+  "id": "labubu",
+  "nome": "Labubu",
+  "variantes": [
+    {
+      "id": "labubu-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Cherry Bomb One",
+        "peso": 400,
+        "arquivo": "labubu/meninas/fonte/cherrybombone.ttf"
+      },
+      "personagem": "labubu/meninas/personagem.png",
+      "fundos": {
+        "60x40": "labubu/meninas/fundos/01/60x40.png",
+        "45x30": "labubu/meninas/fundos/01/45x30.png",
+        "30x11": "labubu/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (34).png",
+          "fundos": {
+            "60x40": "labubu/meninas/fundos/01/60x40.png",
+            "45x30": "labubu/meninas/fundos/01/45x30.png",
+            "30x11": "labubu/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (21).png",
+          "fundos": {
+            "60x40": "labubu/meninas/fundos/02/60x40.png",
+            "45x30": "labubu/meninas/fundos/02/45x30.png",
+            "30x11": "labubu/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (1).png",
+          "fundos": {
+            "60x40": "labubu/meninas/fundos/03/60x40.png",
+            "45x30": "labubu/meninas/fundos/03/45x30.png",
+            "30x11": "labubu/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (2).png",
+          "fundos": {
+            "60x40": "labubu/meninas/fundos/04/60x40.png",
+            "45x30": "labubu/meninas/fundos/04/45x30.png",
+            "30x11": "labubu/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (3).png",
+          "fundos": {
+            "60x40": "labubu/meninas/fundos/05/60x40.png",
+            "45x30": "labubu/meninas/fundos/05/45x30.png",
+            "30x11": "labubu/meninas/fundos/05/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "LABUBU (2).png",
+      "personagemPadrao": "labubu-2",
+      "opcoesPersonagens": [
+        {
+          "id": "labubu-2",
+          "nome": "Labubu 02",
+          "original": "LABUBU (2).png",
+          "arquivo": "labubu/meninas/personagens/labubu-2.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-2.webp"
+        },
+        {
+          "id": "labubu-1",
+          "nome": "Labubu 01",
+          "original": "LABUBU (1).png",
+          "arquivo": "labubu/meninas/personagens/labubu-1.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-1.webp"
+        },
+        {
+          "id": "labubu-3",
+          "nome": "Labubu 03",
+          "original": "LABUBU (3).png",
+          "arquivo": "labubu/meninas/personagens/labubu-3.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-3.webp"
+        },
+        {
+          "id": "labubu-4",
+          "nome": "Labubu 04",
+          "original": "LABUBU (4).png",
+          "arquivo": "labubu/meninas/personagens/labubu-4.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-4.webp"
+        },
+        {
+          "id": "labubu-5",
+          "nome": "Labubu 05",
+          "original": "LABUBU (5).png",
+          "arquivo": "labubu/meninas/personagens/labubu-5.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-5.webp"
+        },
+        {
+          "id": "labubu-6",
+          "nome": "Labubu 06",
+          "original": "LABUBU (6).png",
+          "arquivo": "labubu/meninas/personagens/labubu-6.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-6.webp"
+        },
+        {
+          "id": "labubu-7",
+          "nome": "Labubu 07",
+          "original": "LABUBU (7).png",
+          "arquivo": "labubu/meninas/personagens/labubu-7.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-7.webp"
+        },
+        {
+          "id": "labubu-8",
+          "nome": "Labubu 08",
+          "original": "LABUBU (8).png",
+          "arquivo": "labubu/meninas/personagens/labubu-8.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-8.webp"
+        },
+        {
+          "id": "labubu-9",
+          "nome": "Labubu 09",
+          "original": "LABUBU (9).png",
+          "arquivo": "labubu/meninas/personagens/labubu-9.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-9.webp"
+        },
+        {
+          "id": "labubu-10",
+          "nome": "Labubu 10",
+          "original": "LABUBU (10).png",
+          "arquivo": "labubu/meninas/personagens/labubu-10.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-10.webp"
+        },
+        {
+          "id": "labubu-11",
+          "nome": "Labubu 11",
+          "original": "LABUBU (11).png",
+          "arquivo": "labubu/meninas/personagens/labubu-11.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-11.webp"
+        },
+        {
+          "id": "labubu-12",
+          "nome": "Labubu 12",
+          "original": "LABUBU (12).png",
+          "arquivo": "labubu/meninas/personagens/labubu-12.png",
+          "miniatura": "labubu/meninas/personagens/miniaturas/labubu-12.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-LABUBU",
+  "variantePadrao": "labubu-meninas"
+}

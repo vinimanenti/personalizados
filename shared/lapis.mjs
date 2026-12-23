@@ -216,7 +216,7 @@ export function exportNamesCsv(orders) {
   return '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
-function readCsv(text) {
+export function readCsv(text, rowLines = null) {
   const clean = text.replace(/^\uFEFF/u, '');
   // Determine delimiter from the header, ignoring quoted content.
   let quoted = false, separator = ',';
@@ -226,9 +226,15 @@ function readCsv(text) {
   }
   const rows = []; let row = [], cell = '', inQuote = false, closed = false;
   const pushCell = () => { row.push(cell); cell = ''; closed = false; };
-  const pushRow = () => { pushCell(); if (row.some(value => value.trim())) rows.push(row); row = []; };
+  let line = 1, start = 1;
+  const pushRow = () => {
+    pushCell();
+    if (row.some(value => value.trim())) { rows.push(row); rowLines?.push(start); }
+    row = []; start = line + 1;
+  };
   for (let i = 0; i < clean.length; i++) {
     const char = clean[i];
+    if (inQuote && (char === '\n' || (char === '\r' && clean[i + 1] !== '\n'))) line++;
     if (inQuote) {
       if (char === '"') { if (clean[i + 1] === '"') { cell += '"'; i++; } else { inQuote = false; closed = true; } }
       else cell += char;
@@ -236,7 +242,7 @@ function readCsv(text) {
       if (cell || closed) throw new Error('Aspas inválidas no CSV.');
       inQuote = true;
     } else if (char === separator) pushCell();
-    else if (char === '\r' || char === '\n') { pushRow(); if (char === '\r' && clean[i + 1] === '\n') i++; }
+    else if (char === '\r' || char === '\n') { pushRow(); line++; if (char === '\r' && clean[i + 1] === '\n') i++; }
     else if (closed) { if (!/\s/u.test(char)) throw new Error('Conteúdo após aspas no CSV.'); }
     else cell += char;
   }

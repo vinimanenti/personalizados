@@ -1,0 +1,78 @@
+{
+  "id": "tiana",
+  "nome": "Tiana",
+  "variantes": [
+    {
+      "id": "tiana-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Pacifico",
+        "peso": 400,
+        "arquivo": "tiana/meninas/fonte/pacifico.ttf"
+      },
+      "personagem": "tiana/meninas/personagem.png",
+      "fundos": {
+        "60x40": "tiana/meninas/fundos/01/60x40.png",
+        "45x30": "tiana/meninas/fundos/01/45x30.png",
+        "30x11": "tiana/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (68).png",
+          "fundos": {
+            "60x40": "tiana/meninas/fundos/01/60x40.png",
+            "45x30": "tiana/meninas/fundos/01/45x30.png",
+            "30x11": "tiana/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (66).png",
+          "fundos": {
+            "60x40": "tiana/meninas/fundos/02/60x40.png",
+            "45x30": "tiana/meninas/fundos/02/45x30.png",
+            "30x11": "tiana/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (67).png",
+          "fundos": {
+            "60x40": "tiana/meninas/fundos/03/60x40.png",
+            "45x30": "tiana/meninas/fundos/03/45x30.png",
+            "30x11": "tiana/meninas/fundos/03/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "PRINCESA (17).png",
+      "personagemPadrao": "princesa-17",
+      "opcoesPersonagens": [
+        {
+          "id": "princesa-17",
+          "nome": "Princesa 17",
+          "original": "PRINCESA (17).png",
+          "arquivo": "tiana/meninas/personagens/princesa-17.png",
+          "miniatura": "tiana/meninas/personagens/miniaturas/princesa-17.webp"
+        },
+        {
+          "id": "brasao-princesa-7",
+          "nome": "Brasão 07",
+          "original": "BRASÃO PRINCESA  (7).png",
+          "arquivo": "tiana/meninas/personagens/brasao-princesa-7.png",
+          "miniatura": "tiana/meninas/personagens/miniaturas/brasao-princesa-7.webp"
+        },
+        {
+          "id": "princesa-18",
+          "nome": "Princesa 18",
+          "original": "PRINCESA (18).png",
+          "arquivo": "tiana/meninas/personagens/princesa-18.png",
+          "miniatura": "tiana/meninas/personagens/miniaturas/princesa-18.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-TIANA",
+  "variantePadrao": "tiana-meninas"
+}

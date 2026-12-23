@@ -1,0 +1,69 @@
+{
+  "id": "emilly-vick",
+  "nome": "Emilly Vick",
+  "variantes": [
+    {
+      "id": "emilly-vick-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Fredoka",
+        "peso": 600,
+        "arquivo": "emilly-vick/meninas/fonte/fredoka-600.ttf"
+      },
+      "personagem": "emilly-vick/meninas/personagem.png",
+      "fundos": {
+        "60x40": "emilly-vick/meninas/fundos/01/60x40.png",
+        "45x30": "emilly-vick/meninas/fundos/01/45x30.png",
+        "30x11": "emilly-vick/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (59).png",
+          "fundos": {
+            "60x40": "emilly-vick/meninas/fundos/01/60x40.png",
+            "45x30": "emilly-vick/meninas/fundos/01/45x30.png",
+            "30x11": "emilly-vick/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (60).png",
+          "fundos": {
+            "60x40": "emilly-vick/meninas/fundos/02/60x40.png",
+            "45x30": "emilly-vick/meninas/fundos/02/45x30.png",
+            "30x11": "emilly-vick/meninas/fundos/02/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "2.png",
+      "personagemPadrao": "2",
+      "opcoesPersonagens": [
+        {
+          "id": "2",
+          "nome": "Emilly Vick 02",
+          "original": "2.png",
+          "arquivo": "emilly-vick/meninas/personagens/2.png",
+          "miniatura": "emilly-vick/meninas/personagens/miniaturas/2.webp"
+        },
+        {
+          "id": "1",
+          "nome": "Emilly Vick 01",
+          "original": "1.png",
+          "arquivo": "emilly-vick/meninas/personagens/1.png",
+          "miniatura": "emilly-vick/meninas/personagens/miniaturas/1.webp"
+        },
+        {
+          "id": "3",
+          "nome": "Emilly Vick 03",
+          "original": "3.png",
+          "arquivo": "emilly-vick/meninas/personagens/3.png",
+          "miniatura": "emilly-vick/meninas/personagens/miniaturas/3.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-EMILLY-VICK",
+  "variantePadrao": "emilly-vick-meninas"
+}

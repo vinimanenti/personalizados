@@ -1,0 +1,69 @@
+{
+  "id": "rapunzel",
+  "nome": "Rapunzel",
+  "variantes": [
+    {
+      "id": "rapunzel-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Pacifico",
+        "peso": 400,
+        "arquivo": "rapunzel/meninas/fonte/pacifico.ttf"
+      },
+      "personagem": "rapunzel/meninas/personagem.png",
+      "fundos": {
+        "60x40": "rapunzel/meninas/fundos/01/60x40.png",
+        "45x30": "rapunzel/meninas/fundos/01/45x30.png",
+        "30x11": "rapunzel/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (32).png",
+          "fundos": {
+            "60x40": "rapunzel/meninas/fundos/01/60x40.png",
+            "45x30": "rapunzel/meninas/fundos/01/45x30.png",
+            "30x11": "rapunzel/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (33).png",
+          "fundos": {
+            "60x40": "rapunzel/meninas/fundos/02/60x40.png",
+            "45x30": "rapunzel/meninas/fundos/02/45x30.png",
+            "30x11": "rapunzel/meninas/fundos/02/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "PRINCESA (1).png",
+      "personagemPadrao": "princesa-1",
+      "opcoesPersonagens": [
+        {
+          "id": "princesa-1",
+          "nome": "Princesa 01",
+          "original": "PRINCESA (1).png",
+          "arquivo": "rapunzel/meninas/personagens/princesa-1.png",
+          "miniatura": "rapunzel/meninas/personagens/miniaturas/princesa-1.webp"
+        },
+        {
+          "id": "brasao-princesa-5",
+          "nome": "Brasão 05",
+          "original": "BRASÃO PRINCESA  (5).png",
+          "arquivo": "rapunzel/meninas/personagens/brasao-princesa-5.png",
+          "miniatura": "rapunzel/meninas/personagens/miniaturas/brasao-princesa-5.webp"
+        },
+        {
+          "id": "princesa-2",
+          "nome": "Princesa 02",
+          "original": "PRINCESA (2).png",
+          "arquivo": "rapunzel/meninas/personagens/princesa-2.png",
+          "miniatura": "rapunzel/meninas/personagens/miniaturas/princesa-2.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-RAPUNZEL",
+  "variantePadrao": "rapunzel-meninas"
+}

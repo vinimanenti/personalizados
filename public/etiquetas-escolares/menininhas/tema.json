@@ -1,0 +1,277 @@
+{
+  "id": "menininhas",
+  "nome": "Menininhas",
+  "variantes": [
+    {
+      "id": "menininhas-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Mali",
+        "peso": 700,
+        "arquivo": "menininhas/meninas/fonte/mali-bold.ttf"
+      },
+      "personagem": "menininhas/meninas/personagem.png",
+      "fundos": {
+        "60x40": "menininhas/meninas/fundos/01/60x40.png",
+        "45x30": "menininhas/meninas/fundos/01/45x30.png",
+        "30x11": "menininhas/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (54).png",
+          "fundos": {
+            "60x40": "menininhas/meninas/fundos/01/60x40.png",
+            "45x30": "menininhas/meninas/fundos/01/45x30.png",
+            "30x11": "menininhas/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (16).png",
+          "fundos": {
+            "60x40": "menininhas/meninas/fundos/02/60x40.png",
+            "45x30": "menininhas/meninas/fundos/02/45x30.png",
+            "30x11": "menininhas/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (17).png",
+          "fundos": {
+            "60x40": "menininhas/meninas/fundos/03/60x40.png",
+            "45x30": "menininhas/meninas/fundos/03/45x30.png",
+            "30x11": "menininhas/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (20).png",
+          "fundos": {
+            "60x40": "menininhas/meninas/fundos/04/60x40.png",
+            "45x30": "menininhas/meninas/fundos/04/45x30.png",
+            "30x11": "menininhas/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (23).png",
+          "fundos": {
+            "60x40": "menininhas/meninas/fundos/05/60x40.png",
+            "45x30": "menininhas/meninas/fundos/05/45x30.png",
+            "30x11": "menininhas/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (25).png",
+          "fundos": {
+            "60x40": "menininhas/meninas/fundos/06/60x40.png",
+            "45x30": "menininhas/meninas/fundos/06/45x30.png",
+            "30x11": "menininhas/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS MENINAS (26).png",
+          "fundos": {
+            "60x40": "menininhas/meninas/fundos/07/60x40.png",
+            "45x30": "menininhas/meninas/fundos/07/45x30.png",
+            "30x11": "menininhas/meninas/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS MENINAS (34).png",
+          "fundos": {
+            "60x40": "menininhas/meninas/fundos/08/60x40.png",
+            "45x30": "menininhas/meninas/fundos/08/45x30.png",
+            "30x11": "menininhas/meninas/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "MENININHAS (1).png",
+      "personagemPadrao": "menininhas-1",
+      "opcoesPersonagens": [
+        {
+          "id": "menininhas-1",
+          "nome": "Menininhas 01",
+          "original": "MENININHAS (1).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-1.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-1.webp"
+        },
+        {
+          "id": "menininhas-2",
+          "nome": "Menininhas 02",
+          "original": "MENININHAS (2).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-2.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-2.webp"
+        },
+        {
+          "id": "menininhas-3",
+          "nome": "Menininhas 03",
+          "original": "MENININHAS (3).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-3.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-3.webp"
+        },
+        {
+          "id": "menininhas-4",
+          "nome": "Menininhas 04",
+          "original": "MENININHAS (4).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-4.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-4.webp"
+        },
+        {
+          "id": "menininhas-5",
+          "nome": "Menininhas 05",
+          "original": "MENININHAS (5).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-5.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-5.webp"
+        },
+        {
+          "id": "menininhas-6",
+          "nome": "Menininhas 06",
+          "original": "MENININHAS (6).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-6.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-6.webp"
+        },
+        {
+          "id": "menininhas-7",
+          "nome": "Menininhas 07",
+          "original": "MENININHAS (7).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-7.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-7.webp"
+        },
+        {
+          "id": "menininhas-8",
+          "nome": "Menininhas 08",
+          "original": "MENININHAS (8).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-8.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-8.webp"
+        },
+        {
+          "id": "menininhas-9",
+          "nome": "Menininhas 09",
+          "original": "MENININHAS (9).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-9.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-9.webp"
+        },
+        {
+          "id": "menininhas-10",
+          "nome": "Menininhas 10",
+          "original": "MENININHAS (10).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-10.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-10.webp"
+        },
+        {
+          "id": "menininhas-11",
+          "nome": "Menininhas 11",
+          "original": "MENININHAS (11).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-11.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-11.webp"
+        },
+        {
+          "id": "menininhas-12",
+          "nome": "Menininhas 12",
+          "original": "MENININHAS (12).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-12.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-12.webp"
+        },
+        {
+          "id": "menininhas-13",
+          "nome": "Menininhas 13",
+          "original": "MENININHAS (13).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-13.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-13.webp"
+        },
+        {
+          "id": "menininhas-14",
+          "nome": "Menininhas 14",
+          "original": "MENININHAS (14).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-14.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-14.webp"
+        },
+        {
+          "id": "menininhas-15",
+          "nome": "Menininhas 15",
+          "original": "MENININHAS (15).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-15.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-15.webp"
+        },
+        {
+          "id": "menininhas-16",
+          "nome": "Menininhas 16",
+          "original": "MENININHAS (16).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-16.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-16.webp"
+        },
+        {
+          "id": "menininhas-17",
+          "nome": "Menininhas 17",
+          "original": "MENININHAS (17).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-17.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-17.webp"
+        },
+        {
+          "id": "menininhas-18",
+          "nome": "Menininhas 18",
+          "original": "MENININHAS (18).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-18.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-18.webp"
+        },
+        {
+          "id": "menininhas-19",
+          "nome": "Menininhas 19",
+          "original": "MENININHAS (19).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-19.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-19.webp"
+        },
+        {
+          "id": "menininhas-20",
+          "nome": "Menininhas 20",
+          "original": "MENININHAS (20).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-20.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-20.webp"
+        },
+        {
+          "id": "menininhas-21",
+          "nome": "Menininhas 21",
+          "original": "MENININHAS (21).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-21.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-21.webp"
+        },
+        {
+          "id": "menininhas-22",
+          "nome": "Menininhas 22",
+          "original": "MENININHAS (22).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-22.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-22.webp"
+        },
+        {
+          "id": "menininhas-23",
+          "nome": "Menininhas 23",
+          "original": "MENININHAS (23).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-23.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-23.webp"
+        },
+        {
+          "id": "menininhas-24",
+          "nome": "Menininhas 24",
+          "original": "MENININHAS (24).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-24.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-24.webp"
+        },
+        {
+          "id": "menininhas-25",
+          "nome": "Menininhas 25",
+          "original": "MENININHAS (25).png",
+          "arquivo": "menininhas/meninas/personagens/menininhas-25.png",
+          "miniatura": "menininhas/meninas/personagens/miniaturas/menininhas-25.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-MENININHAS",
+  "variantePadrao": "menininhas-meninas"
+}

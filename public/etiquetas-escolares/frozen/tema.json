@@ -1,0 +1,122 @@
+{
+  "id": "frozen",
+  "nome": "Frozen",
+  "variantes": [
+    {
+      "id": "frozen-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Pacifico",
+        "peso": 400,
+        "arquivo": "frozen/meninas/fonte/pacifico.ttf"
+      },
+      "personagem": "frozen/meninas/personagem.png",
+      "fundos": {
+        "60x40": "frozen/meninas/fundos/01/60x40.png",
+        "45x30": "frozen/meninas/fundos/01/45x30.png",
+        "30x11": "frozen/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (43).png",
+          "fundos": {
+            "60x40": "frozen/meninas/fundos/01/60x40.png",
+            "45x30": "frozen/meninas/fundos/01/45x30.png",
+            "30x11": "frozen/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (41).png",
+          "fundos": {
+            "60x40": "frozen/meninas/fundos/02/60x40.png",
+            "45x30": "frozen/meninas/fundos/02/45x30.png",
+            "30x11": "frozen/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (42).png",
+          "fundos": {
+            "60x40": "frozen/meninas/fundos/03/60x40.png",
+            "45x30": "frozen/meninas/fundos/03/45x30.png",
+            "30x11": "frozen/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (52).png",
+          "fundos": {
+            "60x40": "frozen/meninas/fundos/04/60x40.png",
+            "45x30": "frozen/meninas/fundos/04/45x30.png",
+            "30x11": "frozen/meninas/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "PRINCESA (3).png",
+      "personagemPadrao": "princesa-3",
+      "opcoesPersonagens": [
+        {
+          "id": "princesa-3",
+          "nome": "Princesa 03",
+          "original": "PRINCESA (3).png",
+          "arquivo": "frozen/meninas/personagens/princesa-3.png",
+          "miniatura": "frozen/meninas/personagens/miniaturas/princesa-3.webp"
+        },
+        {
+          "id": "brasao-princesa-1",
+          "nome": "Brasão 01",
+          "original": "BRASÃO PRINCESA  (1).png",
+          "arquivo": "frozen/meninas/personagens/brasao-princesa-1.png",
+          "miniatura": "frozen/meninas/personagens/miniaturas/brasao-princesa-1.webp"
+        },
+        {
+          "id": "brasao-princesa-4",
+          "nome": "Brasão 04",
+          "original": "BRASÃO PRINCESA  (4).png",
+          "arquivo": "frozen/meninas/personagens/brasao-princesa-4.png",
+          "miniatura": "frozen/meninas/personagens/miniaturas/brasao-princesa-4.webp"
+        },
+        {
+          "id": "princesa-4",
+          "nome": "Princesa 04",
+          "original": "PRINCESA (4).png",
+          "arquivo": "frozen/meninas/personagens/princesa-4.png",
+          "miniatura": "frozen/meninas/personagens/miniaturas/princesa-4.webp"
+        },
+        {
+          "id": "princesa-5",
+          "nome": "Princesa 05",
+          "original": "PRINCESA (5).png",
+          "arquivo": "frozen/meninas/personagens/princesa-5.png",
+          "miniatura": "frozen/meninas/personagens/miniaturas/princesa-5.webp"
+        },
+        {
+          "id": "princesa-6",
+          "nome": "Princesa 06",
+          "original": "PRINCESA (6).png",
+          "arquivo": "frozen/meninas/personagens/princesa-6.png",
+          "miniatura": "frozen/meninas/personagens/miniaturas/princesa-6.webp"
+        },
+        {
+          "id": "princesa-7",
+          "nome": "Princesa 07",
+          "original": "PRINCESA (7).png",
+          "arquivo": "frozen/meninas/personagens/princesa-7.png",
+          "miniatura": "frozen/meninas/personagens/miniaturas/princesa-7.webp"
+        },
+        {
+          "id": "princesa-8",
+          "nome": "Princesa 08",
+          "original": "PRINCESA (8).png",
+          "arquivo": "frozen/meninas/personagens/princesa-8.png",
+          "miniatura": "frozen/meninas/personagens/miniaturas/princesa-8.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-FROZEN",
+  "variantePadrao": "frozen-meninas"
+}

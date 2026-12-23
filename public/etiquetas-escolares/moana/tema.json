@@ -1,0 +1,53 @@
+{
+  "id": "moana",
+  "nome": "Moana",
+  "variantes": [
+    {
+      "id": "moana-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Pacifico",
+        "peso": 400,
+        "arquivo": "moana/meninas/fonte/pacifico.ttf"
+      },
+      "personagem": "moana/meninas/personagem.png",
+      "fundos": {
+        "60x40": "moana/meninas/fundos/01/60x40.png",
+        "45x30": "moana/meninas/fundos/01/45x30.png",
+        "30x11": "moana/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (27).png",
+          "fundos": {
+            "60x40": "moana/meninas/fundos/01/60x40.png",
+            "45x30": "moana/meninas/fundos/01/45x30.png",
+            "30x11": "moana/meninas/fundos/01/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "PRINCESA (15).png",
+      "personagemPadrao": "princesa-15",
+      "opcoesPersonagens": [
+        {
+          "id": "princesa-15",
+          "nome": "Princesa 15",
+          "original": "PRINCESA (15).png",
+          "arquivo": "moana/meninas/personagens/princesa-15.png",
+          "miniatura": "moana/meninas/personagens/miniaturas/princesa-15.webp"
+        },
+        {
+          "id": "princesa-16",
+          "nome": "Princesa 16",
+          "original": "PRINCESA (16).png",
+          "arquivo": "moana/meninas/personagens/princesa-16.png",
+          "miniatura": "moana/meninas/personagens/miniaturas/princesa-16.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-MOANA",
+  "variantePadrao": "moana-meninas"
+}

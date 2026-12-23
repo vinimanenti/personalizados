@@ -1,0 +1,69 @@
+{
+  "id": "ariel",
+  "nome": "Ariel",
+  "variantes": [
+    {
+      "id": "ariel-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Pacifico",
+        "peso": 400,
+        "arquivo": "ariel/meninas/fonte/pacifico.ttf"
+      },
+      "personagem": "ariel/meninas/personagem.png",
+      "fundos": {
+        "60x40": "ariel/meninas/fundos/01/60x40.png",
+        "45x30": "ariel/meninas/fundos/01/45x30.png",
+        "30x11": "ariel/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (4).png",
+          "fundos": {
+            "60x40": "ariel/meninas/fundos/01/60x40.png",
+            "45x30": "ariel/meninas/fundos/01/45x30.png",
+            "30x11": "ariel/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (5).png",
+          "fundos": {
+            "60x40": "ariel/meninas/fundos/02/60x40.png",
+            "45x30": "ariel/meninas/fundos/02/45x30.png",
+            "30x11": "ariel/meninas/fundos/02/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "PRINCESA (13).png",
+      "personagemPadrao": "princesa-13",
+      "opcoesPersonagens": [
+        {
+          "id": "princesa-13",
+          "nome": "Princesa 13",
+          "original": "PRINCESA (13).png",
+          "arquivo": "ariel/meninas/personagens/princesa-13.png",
+          "miniatura": "ariel/meninas/personagens/miniaturas/princesa-13.webp"
+        },
+        {
+          "id": "brasao-princesa-2",
+          "nome": "Brasão 02",
+          "original": "BRASÃO PRINCESA  (2).png",
+          "arquivo": "ariel/meninas/personagens/brasao-princesa-2.png",
+          "miniatura": "ariel/meninas/personagens/miniaturas/brasao-princesa-2.webp"
+        },
+        {
+          "id": "princesa-14",
+          "nome": "Princesa 14",
+          "original": "PRINCESA (14).png",
+          "arquivo": "ariel/meninas/personagens/princesa-14.png",
+          "miniatura": "ariel/meninas/personagens/miniaturas/princesa-14.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-ARIEL",
+  "variantePadrao": "ariel-meninas"
+}

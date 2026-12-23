@@ -1,0 +1,78 @@
+{
+  "id": "branca-de-neve",
+  "nome": "Branca de Neve",
+  "variantes": [
+    {
+      "id": "branca-de-neve-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Pacifico",
+        "peso": 400,
+        "arquivo": "branca-de-neve/meninas/fonte/pacifico.ttf"
+      },
+      "personagem": "branca-de-neve/meninas/personagem.png",
+      "fundos": {
+        "60x40": "branca-de-neve/meninas/fundos/01/60x40.png",
+        "45x30": "branca-de-neve/meninas/fundos/01/45x30.png",
+        "30x11": "branca-de-neve/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (57).png",
+          "fundos": {
+            "60x40": "branca-de-neve/meninas/fundos/01/60x40.png",
+            "45x30": "branca-de-neve/meninas/fundos/01/45x30.png",
+            "30x11": "branca-de-neve/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (14).png",
+          "fundos": {
+            "60x40": "branca-de-neve/meninas/fundos/02/60x40.png",
+            "45x30": "branca-de-neve/meninas/fundos/02/45x30.png",
+            "30x11": "branca-de-neve/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (35).png",
+          "fundos": {
+            "60x40": "branca-de-neve/meninas/fundos/03/60x40.png",
+            "45x30": "branca-de-neve/meninas/fundos/03/45x30.png",
+            "30x11": "branca-de-neve/meninas/fundos/03/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "PRINCESA (9).png",
+      "personagemPadrao": "princesa-9",
+      "opcoesPersonagens": [
+        {
+          "id": "princesa-9",
+          "nome": "Princesa 09",
+          "original": "PRINCESA (9).png",
+          "arquivo": "branca-de-neve/meninas/personagens/princesa-9.png",
+          "miniatura": "branca-de-neve/meninas/personagens/miniaturas/princesa-9.webp"
+        },
+        {
+          "id": "brasao-princesa-6",
+          "nome": "Brasão 06",
+          "original": "BRASÃO PRINCESA  (6).png",
+          "arquivo": "branca-de-neve/meninas/personagens/brasao-princesa-6.png",
+          "miniatura": "branca-de-neve/meninas/personagens/miniaturas/brasao-princesa-6.webp"
+        },
+        {
+          "id": "princesa-10",
+          "nome": "Princesa 10",
+          "original": "PRINCESA (10).png",
+          "arquivo": "branca-de-neve/meninas/personagens/princesa-10.png",
+          "miniatura": "branca-de-neve/meninas/personagens/miniaturas/princesa-10.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BRANCA-DE-NEVE",
+  "variantePadrao": "branca-de-neve-meninas"
+}

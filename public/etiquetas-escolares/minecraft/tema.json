@@ -1,0 +1,285 @@
+{
+  "id": "minecraft",
+  "nome": "Minecraft",
+  "variantes": [
+    {
+      "id": "minecraft-unissex",
+      "categoria": "unissex",
+      "fonte": {
+        "familia": "Black Ops One",
+        "peso": 400,
+        "arquivo": "minecraft/unissex/fonte/blackopsone.ttf"
+      },
+      "personagem": "minecraft/unissex/personagem.png",
+      "fundos": {
+        "60x40": "minecraft/unissex/fundos/01/60x40.png",
+        "45x30": "minecraft/unissex/fundos/01/45x30.png",
+        "30x11": "minecraft/unissex/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS (1).png",
+          "fundos": {
+            "60x40": "minecraft/unissex/fundos/01/60x40.png",
+            "45x30": "minecraft/unissex/fundos/01/45x30.png",
+            "30x11": "minecraft/unissex/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS (5).png",
+          "fundos": {
+            "60x40": "minecraft/unissex/fundos/02/60x40.png",
+            "45x30": "minecraft/unissex/fundos/02/45x30.png",
+            "30x11": "minecraft/unissex/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS (2).png",
+          "fundos": {
+            "60x40": "minecraft/unissex/fundos/03/60x40.png",
+            "45x30": "minecraft/unissex/fundos/03/45x30.png",
+            "30x11": "minecraft/unissex/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS (3).png",
+          "fundos": {
+            "60x40": "minecraft/unissex/fundos/04/60x40.png",
+            "45x30": "minecraft/unissex/fundos/04/45x30.png",
+            "30x11": "minecraft/unissex/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS (4).png",
+          "fundos": {
+            "60x40": "minecraft/unissex/fundos/05/60x40.png",
+            "45x30": "minecraft/unissex/fundos/05/45x30.png",
+            "30x11": "minecraft/unissex/fundos/05/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "MINECRAFT (17).png",
+      "personagemPadrao": "minecraft-17",
+      "opcoesPersonagens": [
+        {
+          "id": "minecraft-17",
+          "nome": "Minecraft 17",
+          "original": "MINECRAFT (17).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-17.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-17.webp"
+        },
+        {
+          "id": "minecraft-1",
+          "nome": "Minecraft 01",
+          "original": "MINECRAFT (1).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-1.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-1.webp"
+        },
+        {
+          "id": "minecraft-2",
+          "nome": "Minecraft 02",
+          "original": "MINECRAFT (2).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-2.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-2.webp"
+        },
+        {
+          "id": "minecraft-3",
+          "nome": "Bloco de TNT",
+          "original": "MINECRAFT (3).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-3.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-3.webp"
+        },
+        {
+          "id": "minecraft-5",
+          "nome": "Minecraft 05",
+          "original": "MINECRAFT (5).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-5.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-5.webp"
+        },
+        {
+          "id": "minecraft-6",
+          "nome": "Minecraft 06",
+          "original": "MINECRAFT (6).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-6.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-6.webp"
+        },
+        {
+          "id": "minecraft-7",
+          "nome": "Minecraft 07",
+          "original": "MINECRAFT (7).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-7.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-7.webp"
+        },
+        {
+          "id": "minecraft-8",
+          "nome": "Creeper • rosto",
+          "original": "MINECRAFT (8).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-8.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-8.webp"
+        },
+        {
+          "id": "minecraft-9",
+          "nome": "Minecraft 09",
+          "original": "MINECRAFT (9).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-9.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-9.webp"
+        },
+        {
+          "id": "minecraft-10",
+          "nome": "Minecraft 10",
+          "original": "MINECRAFT (10).PNG",
+          "arquivo": "minecraft/unissex/personagens/minecraft-10.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-10.webp"
+        },
+        {
+          "id": "minecraft-11",
+          "nome": "Minecraft 11",
+          "original": "MINECRAFT (11).PNG",
+          "arquivo": "minecraft/unissex/personagens/minecraft-11.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-11.webp"
+        },
+        {
+          "id": "minecraft-12",
+          "nome": "Minecraft 12",
+          "original": "MINECRAFT (12).PNG",
+          "arquivo": "minecraft/unissex/personagens/minecraft-12.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-12.webp"
+        },
+        {
+          "id": "minecraft-14",
+          "nome": "Minecraft 14",
+          "original": "MINECRAFT (14).PNG",
+          "arquivo": "minecraft/unissex/personagens/minecraft-14.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-14.webp"
+        },
+        {
+          "id": "minecraft-16",
+          "nome": "Minecraft 16",
+          "original": "MINECRAFT (16).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-16.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-16.webp"
+        },
+        {
+          "id": "minecraft-19",
+          "nome": "Minecraft 19",
+          "original": "MINECRAFT (19).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-19.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-19.webp"
+        },
+        {
+          "id": "minecraft-21",
+          "nome": "Minecraft 21",
+          "original": "MINECRAFT (21).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-21.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-21.webp"
+        },
+        {
+          "id": "minecraft-22",
+          "nome": "Minecraft 22",
+          "original": "MINECRAFT (22).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-22.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-22.webp"
+        },
+        {
+          "id": "minecraft-23",
+          "nome": "Minecraft 23",
+          "original": "MINECRAFT (23).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-23.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-23.webp"
+        },
+        {
+          "id": "minecraft-24",
+          "nome": "Minecraft 24",
+          "original": "MINECRAFT (24).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-24.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-24.webp"
+        },
+        {
+          "id": "minecraft-25",
+          "nome": "Minecraft 25",
+          "original": "MINECRAFT (25).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-25.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-25.webp"
+        },
+        {
+          "id": "minecraft-26",
+          "nome": "Minecraft 26",
+          "original": "MINECRAFT (26).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-26.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-26.webp"
+        },
+        {
+          "id": "minecraft-27",
+          "nome": "Minecraft 27",
+          "original": "MINECRAFT (27).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-27.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-27.webp"
+        },
+        {
+          "id": "minecraft-28",
+          "nome": "Minecraft 28",
+          "original": "MINECRAFT (28).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-28.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-28.webp"
+        },
+        {
+          "id": "minecraft-29",
+          "nome": "Minecraft 29",
+          "original": "MINECRAFT (29).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-29.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-29.webp"
+        },
+        {
+          "id": "minecraft-30",
+          "nome": "Minecraft 30",
+          "original": "MINECRAFT (30).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-30.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-30.webp"
+        },
+        {
+          "id": "minecraft-31",
+          "nome": "Minecraft 31",
+          "original": "MINECRAFT (31).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-31.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-31.webp"
+        },
+        {
+          "id": "minecraft-32",
+          "nome": "Minecraft 32",
+          "original": "MINECRAFT (32).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-32.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-32.webp"
+        },
+        {
+          "id": "minecraft-33",
+          "nome": "Minecraft 33",
+          "original": "MINECRAFT (33).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-33.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-33.webp"
+        },
+        {
+          "id": "minecraft-34",
+          "nome": "Minecraft 34",
+          "original": "MINECRAFT (34).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-34.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-34.webp"
+        },
+        {
+          "id": "minecraft-35",
+          "nome": "Minecraft 35",
+          "original": "MINECRAFT (35).png",
+          "arquivo": "minecraft/unissex/personagens/minecraft-35.png",
+          "miniatura": "minecraft/unissex/personagens/miniaturas/minecraft-35.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-MINECRAFT",
+  "variantePadrao": "minecraft-unissex"
+}

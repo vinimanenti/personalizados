@@ -1,0 +1,106 @@
+{
+  "id": "bailarina",
+  "nome": "Bailarina",
+  "variantes": [
+    {
+      "id": "bailarina-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Bubblegum Sans",
+        "peso": 400,
+        "arquivo": "bailarina/meninas/fonte/bubblegumsans.ttf"
+      },
+      "personagem": "bailarina/meninas/personagem.png",
+      "fundos": {
+        "60x40": "bailarina/meninas/fundos/01/60x40.png",
+        "45x30": "bailarina/meninas/fundos/01/45x30.png",
+        "30x11": "bailarina/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (6).png",
+          "fundos": {
+            "60x40": "bailarina/meninas/fundos/01/60x40.png",
+            "45x30": "bailarina/meninas/fundos/01/45x30.png",
+            "30x11": "bailarina/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (61).png",
+          "fundos": {
+            "60x40": "bailarina/meninas/fundos/02/60x40.png",
+            "45x30": "bailarina/meninas/fundos/02/45x30.png",
+            "30x11": "bailarina/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (7).png",
+          "fundos": {
+            "60x40": "bailarina/meninas/fundos/03/60x40.png",
+            "45x30": "bailarina/meninas/fundos/03/45x30.png",
+            "30x11": "bailarina/meninas/fundos/03/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "BAILARINA (1).png",
+      "personagemPadrao": "bailarina-1",
+      "opcoesPersonagens": [
+        {
+          "id": "bailarina-1",
+          "nome": "Bailarina 01",
+          "original": "BAILARINA (1).png",
+          "arquivo": "bailarina/meninas/personagens/bailarina-1.png",
+          "miniatura": "bailarina/meninas/personagens/miniaturas/bailarina-1.webp"
+        },
+        {
+          "id": "bailarina-2",
+          "nome": "Bailarina 02",
+          "original": "BAILARINA (2).png",
+          "arquivo": "bailarina/meninas/personagens/bailarina-2.png",
+          "miniatura": "bailarina/meninas/personagens/miniaturas/bailarina-2.webp"
+        },
+        {
+          "id": "bailarina-3",
+          "nome": "Bailarina 03",
+          "original": "BAILARINA (3).png",
+          "arquivo": "bailarina/meninas/personagens/bailarina-3.png",
+          "miniatura": "bailarina/meninas/personagens/miniaturas/bailarina-3.webp"
+        },
+        {
+          "id": "bailarina-4",
+          "nome": "Bailarina 04",
+          "original": "BAILARINA (4).png",
+          "arquivo": "bailarina/meninas/personagens/bailarina-4.png",
+          "miniatura": "bailarina/meninas/personagens/miniaturas/bailarina-4.webp"
+        },
+        {
+          "id": "bailarina-5",
+          "nome": "Bailarina 05",
+          "original": "BAILARINA (5).png",
+          "arquivo": "bailarina/meninas/personagens/bailarina-5.png",
+          "miniatura": "bailarina/meninas/personagens/miniaturas/bailarina-5.webp"
+        },
+        {
+          "id": "bailarina-6",
+          "nome": "Bailarina 06",
+          "original": "BAILARINA (6).png",
+          "arquivo": "bailarina/meninas/personagens/bailarina-6.png",
+          "miniatura": "bailarina/meninas/personagens/miniaturas/bailarina-6.webp"
+        },
+        {
+          "id": "bailarina-7",
+          "nome": "Bailarina 07",
+          "original": "BAILARINA (7).png",
+          "arquivo": "bailarina/meninas/personagens/bailarina-7.png",
+          "miniatura": "bailarina/meninas/personagens/miniaturas/bailarina-7.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BAILARINA",
+  "variantePadrao": "bailarina-meninas"
+}

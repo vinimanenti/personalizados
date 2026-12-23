@@ -1,0 +1,114 @@
+{
+  "id": "batman",
+  "nome": "Batman",
+  "variantes": [
+    {
+      "id": "batman-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Bangers",
+        "peso": 400,
+        "arquivo": "batman/meninos/fonte/bangers.ttf"
+      },
+      "personagem": "batman/meninos/personagem.png",
+      "fundos": {
+        "60x40": "batman/meninos/fundos/01/60x40.png",
+        "45x30": "batman/meninos/fundos/01/45x30.png",
+        "30x11": "batman/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (27).png",
+          "fundos": {
+            "60x40": "batman/meninos/fundos/01/60x40.png",
+            "45x30": "batman/meninos/fundos/01/45x30.png",
+            "30x11": "batman/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (28).png",
+          "fundos": {
+            "60x40": "batman/meninos/fundos/02/60x40.png",
+            "45x30": "batman/meninos/fundos/02/45x30.png",
+            "30x11": "batman/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (31).png",
+          "fundos": {
+            "60x40": "batman/meninos/fundos/03/60x40.png",
+            "45x30": "batman/meninos/fundos/03/45x30.png",
+            "30x11": "batman/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (32).png",
+          "fundos": {
+            "60x40": "batman/meninos/fundos/04/60x40.png",
+            "45x30": "batman/meninos/fundos/04/45x30.png",
+            "30x11": "batman/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (46).png",
+          "fundos": {
+            "60x40": "batman/meninos/fundos/05/60x40.png",
+            "45x30": "batman/meninos/fundos/05/45x30.png",
+            "30x11": "batman/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (47).png",
+          "fundos": {
+            "60x40": "batman/meninos/fundos/06/60x40.png",
+            "45x30": "batman/meninos/fundos/06/45x30.png",
+            "30x11": "batman/meninos/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS-MENINOS (48).png",
+          "fundos": {
+            "60x40": "batman/meninos/fundos/07/60x40.png",
+            "45x30": "batman/meninos/fundos/07/45x30.png",
+            "30x11": "batman/meninos/fundos/07/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "BATMAN (1).png",
+      "personagemPadrao": "batman-1",
+      "opcoesPersonagens": [
+        {
+          "id": "batman-1",
+          "nome": "Batman 01",
+          "original": "BATMAN (1).png",
+          "arquivo": "batman/meninos/personagens/batman-1.png",
+          "miniatura": "batman/meninos/personagens/miniaturas/batman-1.webp"
+        },
+        {
+          "id": "batman-2",
+          "nome": "Batman 02",
+          "original": "BATMAN (2).png",
+          "arquivo": "batman/meninos/personagens/batman-2.png",
+          "miniatura": "batman/meninos/personagens/miniaturas/batman-2.webp"
+        },
+        {
+          "id": "batman-3",
+          "nome": "Batman 03",
+          "original": "BATMAN (3).png",
+          "arquivo": "batman/meninos/personagens/batman-3.png",
+          "miniatura": "batman/meninos/personagens/miniaturas/batman-3.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BATMAN",
+  "variantePadrao": "batman-meninos"
+}

@@ -1,0 +1,351 @@
+{
+  "id": "stray-kids",
+  "nome": "Stray Kids",
+  "variantes": [
+    {
+      "id": "stray-kids-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Nunito",
+        "peso": 800,
+        "arquivo": "stray-kids/meninas/fonte/nunito-extrabold.ttf"
+      },
+      "personagem": "stray-kids/meninas/personagem.png",
+      "fundos": {
+        "60x40": "stray-kids/meninas/fundos/01/60x40.png",
+        "45x30": "stray-kids/meninas/fundos/01/45x30.png",
+        "30x11": "stray-kids/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (37).png",
+          "fundos": {
+            "60x40": "stray-kids/meninas/fundos/01/60x40.png",
+            "45x30": "stray-kids/meninas/fundos/01/45x30.png",
+            "30x11": "stray-kids/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (44).png",
+          "fundos": {
+            "60x40": "stray-kids/meninas/fundos/02/60x40.png",
+            "45x30": "stray-kids/meninas/fundos/02/45x30.png",
+            "30x11": "stray-kids/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (45).png",
+          "fundos": {
+            "60x40": "stray-kids/meninas/fundos/03/60x40.png",
+            "45x30": "stray-kids/meninas/fundos/03/45x30.png",
+            "30x11": "stray-kids/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (47).png",
+          "fundos": {
+            "60x40": "stray-kids/meninas/fundos/04/60x40.png",
+            "45x30": "stray-kids/meninas/fundos/04/45x30.png",
+            "30x11": "stray-kids/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (48).png",
+          "fundos": {
+            "60x40": "stray-kids/meninas/fundos/05/60x40.png",
+            "45x30": "stray-kids/meninas/fundos/05/45x30.png",
+            "30x11": "stray-kids/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (25).png",
+          "fundos": {
+            "60x40": "stray-kids/meninas/fundos/06/60x40.png",
+            "45x30": "stray-kids/meninas/fundos/06/45x30.png",
+            "30x11": "stray-kids/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS MENINAS (38).png",
+          "fundos": {
+            "60x40": "stray-kids/meninas/fundos/07/60x40.png",
+            "45x30": "stray-kids/meninas/fundos/07/45x30.png",
+            "30x11": "stray-kids/meninas/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS MENINAS (39).png",
+          "fundos": {
+            "60x40": "stray-kids/meninas/fundos/08/60x40.png",
+            "45x30": "stray-kids/meninas/fundos/08/45x30.png",
+            "30x11": "stray-kids/meninas/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "STRAY (10).png",
+      "personagemPadrao": "stray-10",
+      "opcoesPersonagens": [
+        {
+          "id": "stray-10",
+          "nome": "Stray Kids 10",
+          "original": "STRAY (10).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-10.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-10.webp"
+        },
+        {
+          "id": "stay-1",
+          "nome": "STAY 01",
+          "original": "STAY (1).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-1.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-1.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-2",
+          "nome": "STAY 02",
+          "original": "STAY (2).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-2.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-2.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-3",
+          "nome": "STAY 03",
+          "original": "STAY (3).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-3.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-3.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-4",
+          "nome": "STAY 04",
+          "original": "STAY (4).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-4.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-4.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-5",
+          "nome": "STAY 05",
+          "original": "STAY (5).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-5.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-5.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-6",
+          "nome": "STAY 06",
+          "original": "STAY (6).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-6.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-6.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-7",
+          "nome": "STAY 07",
+          "original": "STAY (7).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-7.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-7.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-8",
+          "nome": "STAY 08",
+          "original": "STAY (8).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-8.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-8.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-9",
+          "nome": "STAY 09",
+          "original": "STAY (9).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-9.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-9.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-10",
+          "nome": "STAY 10",
+          "original": "STAY (10).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-10.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-10.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stay-11",
+          "nome": "STAY 11",
+          "original": "STAY (11).png",
+          "arquivo": "stray-kids/meninas/personagens/stay-11.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stay-11.webp",
+          "grupo": "STAY"
+        },
+        {
+          "id": "stray-1",
+          "nome": "Stray Kids 01",
+          "original": "STRAY (1).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-1.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-1.webp"
+        },
+        {
+          "id": "stray-2",
+          "nome": "Stray Kids 02",
+          "original": "STRAY (2).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-2.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-2.webp"
+        },
+        {
+          "id": "stray-3",
+          "nome": "Stray Kids 03",
+          "original": "STRAY (3).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-3.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-3.webp"
+        },
+        {
+          "id": "stray-4",
+          "nome": "Stray Kids 04",
+          "original": "STRAY (4).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-4.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-4.webp"
+        },
+        {
+          "id": "stray-5",
+          "nome": "Stray Kids 05",
+          "original": "STRAY (5).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-5.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-5.webp"
+        },
+        {
+          "id": "stray-6",
+          "nome": "Stray Kids 06",
+          "original": "STRAY (6).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-6.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-6.webp"
+        },
+        {
+          "id": "stray-7",
+          "nome": "Stray Kids 07",
+          "original": "STRAY (7).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-7.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-7.webp"
+        },
+        {
+          "id": "stray-8",
+          "nome": "Stray Kids 08",
+          "original": "STRAY (8).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-8.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-8.webp"
+        },
+        {
+          "id": "stray-9",
+          "nome": "Stray Kids 09",
+          "original": "STRAY (9).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-9.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-9.webp"
+        },
+        {
+          "id": "stray-11",
+          "nome": "Stray Kids 11",
+          "original": "STRAY (11).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-11.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-11.webp"
+        },
+        {
+          "id": "stray-12",
+          "nome": "Stray Kids 12",
+          "original": "STRAY (12).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-12.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-12.webp"
+        },
+        {
+          "id": "stray-13",
+          "nome": "Stray Kids 13",
+          "original": "STRAY (13).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-13.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-13.webp"
+        },
+        {
+          "id": "stray-14",
+          "nome": "Stray Kids 14",
+          "original": "STRAY (14).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-14.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-14.webp"
+        },
+        {
+          "id": "stray-15",
+          "nome": "Stray Kids 15",
+          "original": "STRAY (15).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-15.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-15.webp"
+        },
+        {
+          "id": "stray-16",
+          "nome": "Stray Kids 16",
+          "original": "STRAY (16).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-16.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-16.webp"
+        },
+        {
+          "id": "stray-17",
+          "nome": "Stray Kids 17",
+          "original": "STRAY (17).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-17.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-17.webp"
+        },
+        {
+          "id": "stray-18",
+          "nome": "Stray Kids 18",
+          "original": "STRAY (18).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-18.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-18.webp"
+        },
+        {
+          "id": "stray-19",
+          "nome": "Stray Kids 19",
+          "original": "STRAY (19).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-19.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-19.webp"
+        },
+        {
+          "id": "stray-20",
+          "nome": "Stray Kids 20",
+          "original": "STRAY (20).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-20.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-20.webp"
+        },
+        {
+          "id": "stray-21",
+          "nome": "Stray Kids 21",
+          "original": "STRAY (21).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-21.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-21.webp"
+        },
+        {
+          "id": "stray-22",
+          "nome": "Stray Kids 22",
+          "original": "STRAY (22).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-22.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-22.webp"
+        },
+        {
+          "id": "stray-23",
+          "nome": "Stray Kids 23",
+          "original": "STRAY (23).png",
+          "arquivo": "stray-kids/meninas/personagens/stray-23.png",
+          "miniatura": "stray-kids/meninas/personagens/miniaturas/stray-23.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-STRAY-KIDS",
+  "variantePadrao": "stray-kids-meninas"
+}

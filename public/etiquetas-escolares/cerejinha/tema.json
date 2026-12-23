@@ -1,0 +1,87 @@
+{
+  "id": "cerejinha",
+  "nome": "Cerejinha",
+  "variantes": [
+    {
+      "id": "cerejinha-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Mali",
+        "peso": 700,
+        "arquivo": "cerejinha/meninas/fonte/mali-bold.ttf"
+      },
+      "personagem": "cerejinha/meninas/personagem.png",
+      "fundos": {
+        "60x40": "cerejinha/meninas/fundos/01/60x40.png",
+        "45x30": "cerejinha/meninas/fundos/01/45x30.png",
+        "30x11": "cerejinha/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (74).png",
+          "fundos": {
+            "60x40": "cerejinha/meninas/fundos/01/60x40.png",
+            "45x30": "cerejinha/meninas/fundos/01/45x30.png",
+            "30x11": "cerejinha/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (73).png",
+          "fundos": {
+            "60x40": "cerejinha/meninas/fundos/02/60x40.png",
+            "45x30": "cerejinha/meninas/fundos/02/45x30.png",
+            "30x11": "cerejinha/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (61).png",
+          "fundos": {
+            "60x40": "cerejinha/meninas/fundos/03/60x40.png",
+            "45x30": "cerejinha/meninas/fundos/03/45x30.png",
+            "30x11": "cerejinha/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (6).png",
+          "fundos": {
+            "60x40": "cerejinha/meninas/fundos/04/60x40.png",
+            "45x30": "cerejinha/meninas/fundos/04/45x30.png",
+            "30x11": "cerejinha/meninas/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "CEREJA (1).png",
+      "personagemPadrao": "cereja-1",
+      "opcoesPersonagens": [
+        {
+          "id": "cereja-1",
+          "nome": "Cereja 01",
+          "original": "CEREJA (1).png",
+          "arquivo": "cerejinha/meninas/personagens/cereja-1.png",
+          "miniatura": "cerejinha/meninas/personagens/miniaturas/cereja-1.webp"
+        },
+        {
+          "id": "cereja-2",
+          "nome": "Cereja 02",
+          "original": "CEREJA (2).png",
+          "arquivo": "cerejinha/meninas/personagens/cereja-2.png",
+          "miniatura": "cerejinha/meninas/personagens/miniaturas/cereja-2.webp"
+        },
+        {
+          "id": "cereja-3",
+          "nome": "Cereja 03",
+          "original": "CEREJA (3).png",
+          "arquivo": "cerejinha/meninas/personagens/cereja-3.png",
+          "miniatura": "cerejinha/meninas/personagens/miniaturas/cereja-3.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-CEREJINHA",
+  "variantePadrao": "cerejinha-meninas"
+}

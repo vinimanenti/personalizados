@@ -1,0 +1,158 @@
+{
+  "id": "snoopy",
+  "nome": "Snoopy",
+  "variantes": [
+    {
+      "id": "snoopy-unissex",
+      "categoria": "unissex",
+      "fonte": {
+        "familia": "Nunito",
+        "peso": 800,
+        "arquivo": "snoopy/unissex/fonte/nunito-extrabold.ttf"
+      },
+      "personagem": "snoopy/unissex/personagem.png",
+      "fundos": {
+        "60x40": "snoopy/unissex/fundos/01/60x40.png",
+        "45x30": "snoopy/unissex/fundos/01/45x30.png",
+        "30x11": "snoopy/unissex/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDO (6).jpg",
+          "fundos": {
+            "60x40": "snoopy/unissex/fundos/01/60x40.png",
+            "45x30": "snoopy/unissex/fundos/01/45x30.png",
+            "30x11": "snoopy/unissex/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (40).png",
+          "fundos": {
+            "60x40": "snoopy/unissex/fundos/02/60x40.png",
+            "45x30": "snoopy/unissex/fundos/02/45x30.png",
+            "30x11": "snoopy/unissex/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (42).png",
+          "fundos": {
+            "60x40": "snoopy/unissex/fundos/03/60x40.png",
+            "45x30": "snoopy/unissex/fundos/03/45x30.png",
+            "30x11": "snoopy/unissex/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (13).png",
+          "fundos": {
+            "60x40": "snoopy/unissex/fundos/04/60x40.png",
+            "45x30": "snoopy/unissex/fundos/04/45x30.png",
+            "30x11": "snoopy/unissex/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (65).png",
+          "fundos": {
+            "60x40": "snoopy/unissex/fundos/05/60x40.png",
+            "45x30": "snoopy/unissex/fundos/05/45x30.png",
+            "30x11": "snoopy/unissex/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (71).png",
+          "fundos": {
+            "60x40": "snoopy/unissex/fundos/06/60x40.png",
+            "45x30": "snoopy/unissex/fundos/06/45x30.png",
+            "30x11": "snoopy/unissex/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS MENINAS (26).png",
+          "fundos": {
+            "60x40": "snoopy/unissex/fundos/07/60x40.png",
+            "45x30": "snoopy/unissex/fundos/07/45x30.png",
+            "30x11": "snoopy/unissex/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS MENINAS (1).png",
+          "fundos": {
+            "60x40": "snoopy/unissex/fundos/08/60x40.png",
+            "45x30": "snoopy/unissex/fundos/08/45x30.png",
+            "30x11": "snoopy/unissex/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "SNOOPY (1).png",
+      "personagemPadrao": "snoopy-1",
+      "opcoesPersonagens": [
+        {
+          "id": "snoopy-1",
+          "nome": "Snoopy 01",
+          "original": "SNOOPY (1).png",
+          "arquivo": "snoopy/unissex/personagens/snoopy-1.png",
+          "miniatura": "snoopy/unissex/personagens/miniaturas/snoopy-1.webp"
+        },
+        {
+          "id": "snoopy-2",
+          "nome": "Snoopy 02",
+          "original": "SNOOPY (2).png",
+          "arquivo": "snoopy/unissex/personagens/snoopy-2.png",
+          "miniatura": "snoopy/unissex/personagens/miniaturas/snoopy-2.webp"
+        },
+        {
+          "id": "snoopy-3",
+          "nome": "Snoopy 03",
+          "original": "SNOOPY (3).png",
+          "arquivo": "snoopy/unissex/personagens/snoopy-3.png",
+          "miniatura": "snoopy/unissex/personagens/miniaturas/snoopy-3.webp"
+        },
+        {
+          "id": "snoopy-4",
+          "nome": "Snoopy 04",
+          "original": "SNOOPY (4).png",
+          "arquivo": "snoopy/unissex/personagens/snoopy-4.png",
+          "miniatura": "snoopy/unissex/personagens/miniaturas/snoopy-4.webp"
+        },
+        {
+          "id": "snoopy-5",
+          "nome": "Snoopy 05",
+          "original": "SNOOPY (5).png",
+          "arquivo": "snoopy/unissex/personagens/snoopy-5.png",
+          "miniatura": "snoopy/unissex/personagens/miniaturas/snoopy-5.webp"
+        },
+        {
+          "id": "snoopy-6",
+          "nome": "Snoopy 06",
+          "original": "SNOOPY (6).png",
+          "arquivo": "snoopy/unissex/personagens/snoopy-6.png",
+          "miniatura": "snoopy/unissex/personagens/miniaturas/snoopy-6.webp"
+        },
+        {
+          "id": "snoopy-7",
+          "nome": "Snoopy 07",
+          "original": "SNOOPY (7).png",
+          "arquivo": "snoopy/unissex/personagens/snoopy-7.png",
+          "miniatura": "snoopy/unissex/personagens/miniaturas/snoopy-7.webp"
+        },
+        {
+          "id": "snoopy-8",
+          "nome": "Snoopy 08",
+          "original": "SNOOPY (8).png",
+          "arquivo": "snoopy/unissex/personagens/snoopy-8.png",
+          "miniatura": "snoopy/unissex/personagens/miniaturas/snoopy-8.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-SNOOPY",
+  "variantePadrao": "snoopy-unissex"
+}

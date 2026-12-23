@@ -1,0 +1,110 @@
+{
+  "id": "hulk",
+  "nome": "Hulk",
+  "variantes": [
+    {
+      "id": "hulk-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Bangers",
+        "peso": 400,
+        "arquivo": "hulk/meninos/fonte/bangers.ttf"
+      },
+      "personagem": "hulk/meninos/personagem.png",
+      "fundos": {
+        "60x40": "hulk/meninos/fundos/01/60x40.png",
+        "45x30": "hulk/meninos/fundos/01/45x30.png",
+        "30x11": "hulk/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (32).png",
+          "fundos": {
+            "60x40": "hulk/meninos/fundos/01/60x40.png",
+            "45x30": "hulk/meninos/fundos/01/45x30.png",
+            "30x11": "hulk/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (31).png",
+          "fundos": {
+            "60x40": "hulk/meninos/fundos/02/60x40.png",
+            "45x30": "hulk/meninos/fundos/02/45x30.png",
+            "30x11": "hulk/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (46).png",
+          "fundos": {
+            "60x40": "hulk/meninos/fundos/03/60x40.png",
+            "45x30": "hulk/meninos/fundos/03/45x30.png",
+            "30x11": "hulk/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (47).png",
+          "fundos": {
+            "60x40": "hulk/meninos/fundos/04/60x40.png",
+            "45x30": "hulk/meninos/fundos/04/45x30.png",
+            "30x11": "hulk/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (48).png",
+          "fundos": {
+            "60x40": "hulk/meninos/fundos/05/60x40.png",
+            "45x30": "hulk/meninos/fundos/05/45x30.png",
+            "30x11": "hulk/meninos/fundos/05/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "HULK (1).png",
+      "personagemPadrao": "hulk-1",
+      "opcoesPersonagens": [
+        {
+          "id": "hulk-1",
+          "nome": "Hulk 01",
+          "original": "HULK (1).png",
+          "arquivo": "hulk/meninos/personagens/hulk-1.png",
+          "miniatura": "hulk/meninos/personagens/miniaturas/hulk-1.webp"
+        },
+        {
+          "id": "hulk-2",
+          "nome": "Hulk 02",
+          "original": "HULK (2).png",
+          "arquivo": "hulk/meninos/personagens/hulk-2.png",
+          "miniatura": "hulk/meninos/personagens/miniaturas/hulk-2.webp"
+        },
+        {
+          "id": "hulk-3",
+          "nome": "Hulk 03",
+          "original": "HULK (3).png",
+          "arquivo": "hulk/meninos/personagens/hulk-3.png",
+          "miniatura": "hulk/meninos/personagens/miniaturas/hulk-3.webp"
+        },
+        {
+          "id": "hulk-4",
+          "nome": "Hulk 04",
+          "original": "HULK (4).png",
+          "arquivo": "hulk/meninos/personagens/hulk-4.png",
+          "miniatura": "hulk/meninos/personagens/miniaturas/hulk-4.webp"
+        },
+        {
+          "id": "hulk-5",
+          "nome": "Hulk 05",
+          "original": "HULK (5).png",
+          "arquivo": "hulk/meninos/personagens/hulk-5.png",
+          "miniatura": "hulk/meninos/personagens/miniaturas/hulk-5.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-HULK",
+  "variantePadrao": "hulk-meninos"
+}
