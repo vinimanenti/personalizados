@@ -1,0 +1,281 @@
+{
+  "id": "menininhos",
+  "nome": "Menininhos",
+  "variantes": [
+    {
+      "id": "menininhos-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Baloo 2",
+        "peso": 800,
+        "arquivo": "menininhos/meninos/fonte/baloo2-extrabold.ttf"
+      },
+      "personagem": "menininhos/meninos/personagem.png",
+      "fundos": {
+        "60x40": "menininhos/meninos/fundos/01/60x40.png",
+        "45x30": "menininhos/meninos/fundos/01/45x30.png",
+        "30x11": "menininhos/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (2).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/01/60x40.png",
+            "45x30": "menininhos/meninos/fundos/01/45x30.png",
+            "30x11": "menininhos/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (15).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/02/60x40.png",
+            "45x30": "menininhos/meninos/fundos/02/45x30.png",
+            "30x11": "menininhos/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (16).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/03/60x40.png",
+            "45x30": "menininhos/meninos/fundos/03/45x30.png",
+            "30x11": "menininhos/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (19).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/04/60x40.png",
+            "45x30": "menininhos/meninos/fundos/04/45x30.png",
+            "30x11": "menininhos/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (20).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/05/60x40.png",
+            "45x30": "menininhos/meninos/fundos/05/45x30.png",
+            "30x11": "menininhos/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (40).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/06/60x40.png",
+            "45x30": "menininhos/meninos/fundos/06/45x30.png",
+            "30x11": "menininhos/meninos/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS-MENINOS (43).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/07/60x40.png",
+            "45x30": "menininhos/meninos/fundos/07/45x30.png",
+            "30x11": "menininhos/meninos/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS-MENINOS (4).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/08/60x40.png",
+            "45x30": "menininhos/meninos/fundos/08/45x30.png",
+            "30x11": "menininhos/meninos/fundos/08/30x11.png"
+          }
+        },
+        {
+          "id": "09",
+          "original": "FUNDOS-MENINOS (13).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/09/60x40.png",
+            "45x30": "menininhos/meninos/fundos/09/45x30.png",
+            "30x11": "menininhos/meninos/fundos/09/30x11.png"
+          }
+        },
+        {
+          "id": "10",
+          "original": "FUNDOS-MENINOS (49).png",
+          "fundos": {
+            "60x40": "menininhos/meninos/fundos/10/60x40.png",
+            "45x30": "menininhos/meninos/fundos/10/45x30.png",
+            "30x11": "menininhos/meninos/fundos/10/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "MENININHOS (1).png",
+      "personagemPadrao": "menininhos-1",
+      "opcoesPersonagens": [
+        {
+          "id": "menininhos-1",
+          "nome": "Menininhos 01",
+          "original": "MENININHOS (1).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-1.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-1.webp"
+        },
+        {
+          "id": "menininhos-2",
+          "nome": "Menininhos 02",
+          "original": "MENININHOS (2).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-2.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-2.webp"
+        },
+        {
+          "id": "menininhos-3",
+          "nome": "Menininhos 03",
+          "original": "MENININHOS (3).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-3.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-3.webp"
+        },
+        {
+          "id": "menininhos-4",
+          "nome": "Menininhos 04",
+          "original": "MENININHOS (4).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-4.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-4.webp"
+        },
+        {
+          "id": "menininhos-5",
+          "nome": "Menininhos 05",
+          "original": "MENININHOS (5).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-5.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-5.webp"
+        },
+        {
+          "id": "menininhos-6",
+          "nome": "Menininhos 06",
+          "original": "MENININHOS (6).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-6.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-6.webp"
+        },
+        {
+          "id": "menininhos-7",
+          "nome": "Menininhos 07",
+          "original": "MENININHOS (7).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-7.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-7.webp"
+        },
+        {
+          "id": "menininhos-8",
+          "nome": "Menininhos 08",
+          "original": "MENININHOS (8).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-8.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-8.webp"
+        },
+        {
+          "id": "menininhos-9",
+          "nome": "Menininhos 09",
+          "original": "MENININHOS (9).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-9.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-9.webp"
+        },
+        {
+          "id": "menininhos-10",
+          "nome": "Menininhos 10",
+          "original": "MENININHOS (10).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-10.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-10.webp"
+        },
+        {
+          "id": "menininhos-11",
+          "nome": "Menininhos 11",
+          "original": "MENININHOS (11).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-11.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-11.webp"
+        },
+        {
+          "id": "menininhos-12",
+          "nome": "Menininhos 12",
+          "original": "MENININHOS (12).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-12.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-12.webp"
+        },
+        {
+          "id": "menininhos-13",
+          "nome": "Menininhos 13",
+          "original": "MENININHOS (13).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-13.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-13.webp"
+        },
+        {
+          "id": "menininhos-14",
+          "nome": "Menininhos 14",
+          "original": "MENININHOS (14).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-14.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-14.webp"
+        },
+        {
+          "id": "menininhos-15",
+          "nome": "Menininhos 15",
+          "original": "MENININHOS (15).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-15.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-15.webp"
+        },
+        {
+          "id": "menininhos-16",
+          "nome": "Menininhos 16",
+          "original": "MENININHOS (16).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-16.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-16.webp"
+        },
+        {
+          "id": "menininhos-17",
+          "nome": "Menininhos 17",
+          "original": "MENININHOS (17).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-17.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-17.webp"
+        },
+        {
+          "id": "menininhos-18",
+          "nome": "Menininhos 18",
+          "original": "MENININHOS (18).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-18.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-18.webp"
+        },
+        {
+          "id": "menininhos-19",
+          "nome": "Menininhos 19",
+          "original": "MENININHOS (19).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-19.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-19.webp"
+        },
+        {
+          "id": "menininhos-20",
+          "nome": "Menininhos 20",
+          "original": "MENININHOS (20).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-20.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-20.webp"
+        },
+        {
+          "id": "menininhos-21",
+          "nome": "Menininhos 21",
+          "original": "MENININHOS (21).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-21.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-21.webp"
+        },
+        {
+          "id": "menininhos-22",
+          "nome": "Menininhos 22",
+          "original": "MENININHOS (22).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-22.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-22.webp"
+        },
+        {
+          "id": "menininhos-23",
+          "nome": "Menininhos 23",
+          "original": "MENININHOS (23).png",
+          "arquivo": "menininhos/meninos/personagens/menininhos-23.png",
+          "miniatura": "menininhos/meninos/personagens/miniaturas/menininhos-23.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-MENININHOS",
+  "variantePadrao": "menininhos-meninos"
+}

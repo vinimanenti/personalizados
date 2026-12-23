@@ -1,0 +1,255 @@
+{
+  "id": "bluey",
+  "nome": "Bluey",
+  "variantes": [
+    {
+      "id": "bluey-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Fredoka",
+        "peso": 600,
+        "arquivo": "bluey/meninas/fonte/fredoka-600.ttf"
+      },
+      "personagem": "bluey/meninas/personagem.png",
+      "fundos": {
+        "60x40": "bluey/meninas/fundos/01/60x40.png",
+        "45x30": "bluey/meninas/fundos/01/45x30.png",
+        "30x11": "bluey/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (2).png",
+          "fundos": {
+            "60x40": "bluey/meninas/fundos/01/60x40.png",
+            "45x30": "bluey/meninas/fundos/01/45x30.png",
+            "30x11": "bluey/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (12).png",
+          "fundos": {
+            "60x40": "bluey/meninas/fundos/02/60x40.png",
+            "45x30": "bluey/meninas/fundos/02/45x30.png",
+            "30x11": "bluey/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (13).png",
+          "fundos": {
+            "60x40": "bluey/meninas/fundos/03/60x40.png",
+            "45x30": "bluey/meninas/fundos/03/45x30.png",
+            "30x11": "bluey/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (21).png",
+          "fundos": {
+            "60x40": "bluey/meninas/fundos/04/60x40.png",
+            "45x30": "bluey/meninas/fundos/04/45x30.png",
+            "30x11": "bluey/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (25).png",
+          "fundos": {
+            "60x40": "bluey/meninas/fundos/05/60x40.png",
+            "45x30": "bluey/meninas/fundos/05/45x30.png",
+            "30x11": "bluey/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (26).png",
+          "fundos": {
+            "60x40": "bluey/meninas/fundos/06/60x40.png",
+            "45x30": "bluey/meninas/fundos/06/45x30.png",
+            "30x11": "bluey/meninas/fundos/06/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "BLUEY (5).png",
+      "personagemPadrao": "bluey-5",
+      "opcoesPersonagens": [
+        {
+          "id": "bluey-5",
+          "nome": "Bluey 05",
+          "original": "BLUEY (5).png",
+          "arquivo": "bluey/meninas/personagens/bluey-5.png",
+          "miniatura": "bluey/meninas/personagens/miniaturas/bluey-5.webp"
+        },
+        {
+          "id": "bluey-1",
+          "nome": "Bluey 01",
+          "original": "BLUEY (1).png",
+          "arquivo": "bluey/meninas/personagens/bluey-1.png",
+          "miniatura": "bluey/meninas/personagens/miniaturas/bluey-1.webp"
+        },
+        {
+          "id": "bluey-2",
+          "nome": "Bluey 02",
+          "original": "BLUEY (2).png",
+          "arquivo": "bluey/meninas/personagens/bluey-2.png",
+          "miniatura": "bluey/meninas/personagens/miniaturas/bluey-2.webp"
+        },
+        {
+          "id": "bluey-3",
+          "nome": "Bluey 03",
+          "original": "BLUEY (3).png",
+          "arquivo": "bluey/meninas/personagens/bluey-3.png",
+          "miniatura": "bluey/meninas/personagens/miniaturas/bluey-3.webp"
+        },
+        {
+          "id": "bluey-4",
+          "nome": "Bluey 04",
+          "original": "BLUEY (4).png",
+          "arquivo": "bluey/meninas/personagens/bluey-4.png",
+          "miniatura": "bluey/meninas/personagens/miniaturas/bluey-4.webp"
+        },
+        {
+          "id": "bluey-6",
+          "nome": "Bluey 06",
+          "original": "BLUEY (6).png",
+          "arquivo": "bluey/meninas/personagens/bluey-6.png",
+          "miniatura": "bluey/meninas/personagens/miniaturas/bluey-6.webp"
+        },
+        {
+          "id": "bluey-7",
+          "nome": "Bluey 07",
+          "original": "BLUEY (7).png",
+          "arquivo": "bluey/meninas/personagens/bluey-7.png",
+          "miniatura": "bluey/meninas/personagens/miniaturas/bluey-7.webp"
+        }
+      ]
+    },
+    {
+      "id": "bluey-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Fredoka",
+        "peso": 600,
+        "arquivo": "bluey/meninos/fonte/fredoka-600.ttf"
+      },
+      "personagem": "bluey/meninos/personagem.png",
+      "fundos": {
+        "60x40": "bluey/meninos/fundos/01/60x40.png",
+        "45x30": "bluey/meninos/fundos/01/45x30.png",
+        "30x11": "bluey/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (13).png",
+          "fundos": {
+            "60x40": "bluey/meninos/fundos/01/60x40.png",
+            "45x30": "bluey/meninos/fundos/01/45x30.png",
+            "30x11": "bluey/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (17).png",
+          "fundos": {
+            "60x40": "bluey/meninos/fundos/02/60x40.png",
+            "45x30": "bluey/meninos/fundos/02/45x30.png",
+            "30x11": "bluey/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (18).png",
+          "fundos": {
+            "60x40": "bluey/meninos/fundos/03/60x40.png",
+            "45x30": "bluey/meninos/fundos/03/45x30.png",
+            "30x11": "bluey/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (21).png",
+          "fundos": {
+            "60x40": "bluey/meninos/fundos/04/60x40.png",
+            "45x30": "bluey/meninos/fundos/04/45x30.png",
+            "30x11": "bluey/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (39).png",
+          "fundos": {
+            "60x40": "bluey/meninos/fundos/05/60x40.png",
+            "45x30": "bluey/meninos/fundos/05/45x30.png",
+            "30x11": "bluey/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (40).png",
+          "fundos": {
+            "60x40": "bluey/meninos/fundos/06/60x40.png",
+            "45x30": "bluey/meninos/fundos/06/45x30.png",
+            "30x11": "bluey/meninos/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS-MENINOS (42).png",
+          "fundos": {
+            "60x40": "bluey/meninos/fundos/07/60x40.png",
+            "45x30": "bluey/meninos/fundos/07/45x30.png",
+            "30x11": "bluey/meninos/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS-MENINOS (4).png",
+          "fundos": {
+            "60x40": "bluey/meninos/fundos/08/60x40.png",
+            "45x30": "bluey/meninos/fundos/08/45x30.png",
+            "30x11": "bluey/meninos/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "BLUEY (4).png",
+      "personagemPadrao": "bluey-4",
+      "opcoesPersonagens": [
+        {
+          "id": "bluey-4",
+          "nome": "Bluey 04",
+          "original": "BLUEY (4).png",
+          "arquivo": "bluey/meninos/personagens/bluey-4.png",
+          "miniatura": "bluey/meninos/personagens/miniaturas/bluey-4.webp"
+        },
+        {
+          "id": "bluey-1",
+          "nome": "Bluey 01",
+          "original": "BLUEY (1).png",
+          "arquivo": "bluey/meninos/personagens/bluey-1.png",
+          "miniatura": "bluey/meninos/personagens/miniaturas/bluey-1.webp"
+        },
+        {
+          "id": "bluey-2",
+          "nome": "Bluey 02",
+          "original": "BLUEY (2).png",
+          "arquivo": "bluey/meninos/personagens/bluey-2.png",
+          "miniatura": "bluey/meninos/personagens/miniaturas/bluey-2.webp"
+        },
+        {
+          "id": "bluey-3",
+          "nome": "Bluey 03",
+          "original": "BLUEY (3).png",
+          "arquivo": "bluey/meninos/personagens/bluey-3.png",
+          "miniatura": "bluey/meninos/personagens/miniaturas/bluey-3.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BLUEY",
+  "variantePadrao": "bluey-meninos"
+}

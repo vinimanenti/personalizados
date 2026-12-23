@@ -1,0 +1,238 @@
+{
+  "id": "dinossauros",
+  "nome": "Dinossauros",
+  "variantes": [
+    {
+      "id": "dinossauros-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Titan One",
+        "peso": 400,
+        "arquivo": "dinossauros/meninos/fonte/titanone.ttf"
+      },
+      "personagem": "dinossauros/meninos/personagem.png",
+      "fundos": {
+        "60x40": "dinossauros/meninos/fundos/01/60x40.png",
+        "45x30": "dinossauros/meninos/fundos/01/45x30.png",
+        "30x11": "dinossauros/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDO (1).jpg",
+          "fundos": {
+            "60x40": "dinossauros/meninos/fundos/01/60x40.png",
+            "45x30": "dinossauros/meninos/fundos/01/45x30.png",
+            "30x11": "dinossauros/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDO (5).jpg",
+          "fundos": {
+            "60x40": "dinossauros/meninos/fundos/02/60x40.png",
+            "45x30": "dinossauros/meninos/fundos/02/45x30.png",
+            "30x11": "dinossauros/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDO (6).jpg",
+          "fundos": {
+            "60x40": "dinossauros/meninos/fundos/03/60x40.png",
+            "45x30": "dinossauros/meninos/fundos/03/45x30.png",
+            "30x11": "dinossauros/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDO (3).jpg",
+          "fundos": {
+            "60x40": "dinossauros/meninos/fundos/04/60x40.png",
+            "45x30": "dinossauros/meninos/fundos/04/45x30.png",
+            "30x11": "dinossauros/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDO (4).jpg",
+          "fundos": {
+            "60x40": "dinossauros/meninos/fundos/05/60x40.png",
+            "45x30": "dinossauros/meninos/fundos/05/45x30.png",
+            "30x11": "dinossauros/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDO (2).jpg",
+          "fundos": {
+            "60x40": "dinossauros/meninos/fundos/06/60x40.png",
+            "45x30": "dinossauros/meninos/fundos/06/45x30.png",
+            "30x11": "dinossauros/meninos/fundos/06/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "DINOSSAUROS (1).png",
+      "personagemPadrao": "dinossauros-1",
+      "opcoesPersonagens": [
+        {
+          "id": "dinossauros-1",
+          "nome": "Dinossauros 01",
+          "original": "DINOSSAUROS (1).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-1.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-1.webp"
+        },
+        {
+          "id": "dinossauros-2",
+          "nome": "Dinossauros 02",
+          "original": "DINOSSAUROS (2).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-2.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-2.webp"
+        },
+        {
+          "id": "dinossauros-3",
+          "nome": "Dinossauros 03",
+          "original": "DINOSSAUROS (3).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-3.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-3.webp"
+        },
+        {
+          "id": "dinossauros-4",
+          "nome": "Dinossauros 04",
+          "original": "DINOSSAUROS (4).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-4.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-4.webp"
+        },
+        {
+          "id": "dinossauros-5",
+          "nome": "Dinossauros 05",
+          "original": "DINOSSAUROS (5).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-5.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-5.webp"
+        },
+        {
+          "id": "dinossauros-6",
+          "nome": "Dinossauros 06",
+          "original": "DINOSSAUROS (6).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-6.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-6.webp"
+        },
+        {
+          "id": "dinossauros-7",
+          "nome": "Dinossauros 07",
+          "original": "DINOSSAUROS (7).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-7.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-7.webp"
+        },
+        {
+          "id": "dinossauros-8",
+          "nome": "Dinossauros 08",
+          "original": "DINOSSAUROS (8).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-8.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-8.webp"
+        },
+        {
+          "id": "dinossauros-9",
+          "nome": "Dinossauros 09",
+          "original": "DINOSSAUROS (9).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-9.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-9.webp"
+        },
+        {
+          "id": "dinossauros-10",
+          "nome": "Dinossauros 10",
+          "original": "DINOSSAUROS (10).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-10.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-10.webp"
+        },
+        {
+          "id": "dinossauros-11",
+          "nome": "Dinossauros 11",
+          "original": "DINOSSAUROS (11).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-11.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-11.webp"
+        },
+        {
+          "id": "dinossauros-12",
+          "nome": "Dinossauros 12",
+          "original": "DINOSSAUROS (12).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-12.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-12.webp"
+        },
+        {
+          "id": "dinossauros-13",
+          "nome": "Dinossauros 13",
+          "original": "DINOSSAUROS (13).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-13.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-13.webp"
+        },
+        {
+          "id": "dinossauros-14",
+          "nome": "Dinossauros 14",
+          "original": "DINOSSAUROS (14).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-14.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-14.webp"
+        },
+        {
+          "id": "dinossauros-15",
+          "nome": "Dinossauros 15",
+          "original": "DINOSSAUROS (15).png",
+          "arquivo": "dinossauros/meninos/personagens/dinossauros-15.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/dinossauros-15.webp"
+        },
+        {
+          "id": "elementos-1",
+          "nome": "Elementos 01",
+          "original": "ELEMENTOS (1).png",
+          "arquivo": "dinossauros/meninos/personagens/elementos-1.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/elementos-1.webp"
+        },
+        {
+          "id": "elementos-2",
+          "nome": "Elementos 02",
+          "original": "ELEMENTOS (2).png",
+          "arquivo": "dinossauros/meninos/personagens/elementos-2.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/elementos-2.webp"
+        },
+        {
+          "id": "elementos-3",
+          "nome": "Elementos 03",
+          "original": "ELEMENTOS (3).png",
+          "arquivo": "dinossauros/meninos/personagens/elementos-3.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/elementos-3.webp"
+        },
+        {
+          "id": "elementos-4",
+          "nome": "Elementos 04",
+          "original": "ELEMENTOS (4).png",
+          "arquivo": "dinossauros/meninos/personagens/elementos-4.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/elementos-4.webp"
+        },
+        {
+          "id": "elementos-5",
+          "nome": "Elementos 05",
+          "original": "ELEMENTOS (5).png",
+          "arquivo": "dinossauros/meninos/personagens/elementos-5.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/elementos-5.webp"
+        },
+        {
+          "id": "elementos-6",
+          "nome": "Elementos 06",
+          "original": "ELEMENTOS (6).png",
+          "arquivo": "dinossauros/meninos/personagens/elementos-6.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/elementos-6.webp"
+        },
+        {
+          "id": "elementos-7",
+          "nome": "Elementos 07",
+          "original": "ELEMENTOS (7).png",
+          "arquivo": "dinossauros/meninos/personagens/elementos-7.png",
+          "miniatura": "dinossauros/meninos/personagens/miniaturas/elementos-7.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-DINOSSAUROS",
+  "variantePadrao": "dinossauros-meninos"
+}

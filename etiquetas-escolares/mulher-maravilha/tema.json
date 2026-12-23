@@ -1,0 +1,67 @@
+{
+  "id": "mulher-maravilha",
+  "nome": "Mulher-Maravilha",
+  "variantes": [
+    {
+      "id": "mulher-maravilha-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Bangers",
+        "peso": 400,
+        "arquivo": "mulher-maravilha/meninas/fonte/bangers.ttf"
+      },
+      "personagem": "mulher-maravilha/meninas/personagem.png",
+      "fundos": {
+        "60x40": "mulher-maravilha/meninas/fundos/01/60x40.png",
+        "45x30": "mulher-maravilha/meninas/fundos/01/45x30.png",
+        "30x11": "mulher-maravilha/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (56).png",
+          "fundos": {
+            "60x40": "mulher-maravilha/meninas/fundos/01/60x40.png",
+            "45x30": "mulher-maravilha/meninas/fundos/01/45x30.png",
+            "30x11": "mulher-maravilha/meninas/fundos/01/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "MULHER MARA (1).png",
+      "personagemPadrao": "mulher-mara-1",
+      "opcoesPersonagens": [
+        {
+          "id": "mulher-mara-1",
+          "nome": "Mulher-Maravilha 01",
+          "original": "MULHER MARA (1).png",
+          "arquivo": "mulher-maravilha/meninas/personagens/mulher-mara-1.png",
+          "miniatura": "mulher-maravilha/meninas/personagens/miniaturas/mulher-mara-1.webp"
+        },
+        {
+          "id": "mulher-mara-2",
+          "nome": "Mulher-Maravilha 02",
+          "original": "MULHER MARA (2).png",
+          "arquivo": "mulher-maravilha/meninas/personagens/mulher-mara-2.png",
+          "miniatura": "mulher-maravilha/meninas/personagens/miniaturas/mulher-mara-2.webp"
+        },
+        {
+          "id": "mulher-mara-3",
+          "nome": "Mulher-Maravilha 03",
+          "original": "MULHER MARA (3).png",
+          "arquivo": "mulher-maravilha/meninas/personagens/mulher-mara-3.png",
+          "miniatura": "mulher-maravilha/meninas/personagens/miniaturas/mulher-mara-3.webp"
+        },
+        {
+          "id": "mulher-mara-4",
+          "nome": "Mulher-Maravilha 04",
+          "original": "MULHER MARA (4).png",
+          "arquivo": "mulher-maravilha/meninas/personagens/mulher-mara-4.png",
+          "miniatura": "mulher-maravilha/meninas/personagens/miniaturas/mulher-mara-4.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-MULHER-MARAVILHA",
+  "variantePadrao": "mulher-maravilha-meninas"
+}

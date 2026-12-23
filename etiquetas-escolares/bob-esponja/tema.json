@@ -1,0 +1,212 @@
+{
+  "id": "bob-esponja",
+  "nome": "Bob Esponja",
+  "variantes": [
+    {
+      "id": "bob-esponja-unissex",
+      "categoria": "unissex",
+      "fonte": {
+        "familia": "Coiny",
+        "peso": 400,
+        "arquivo": "bob-esponja/unissex/fonte/coiny.ttf"
+      },
+      "personagem": "bob-esponja/unissex/personagem.png",
+      "fundos": {
+        "60x40": "bob-esponja/unissex/fundos/01/60x40.png",
+        "45x30": "bob-esponja/unissex/fundos/01/45x30.png",
+        "30x11": "bob-esponja/unissex/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDO (2).jpg",
+          "fundos": {
+            "60x40": "bob-esponja/unissex/fundos/01/60x40.png",
+            "45x30": "bob-esponja/unissex/fundos/01/45x30.png",
+            "30x11": "bob-esponja/unissex/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDO (3).jpg",
+          "fundos": {
+            "60x40": "bob-esponja/unissex/fundos/02/60x40.png",
+            "45x30": "bob-esponja/unissex/fundos/02/45x30.png",
+            "30x11": "bob-esponja/unissex/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDO (6).jpg",
+          "fundos": {
+            "60x40": "bob-esponja/unissex/fundos/03/60x40.png",
+            "45x30": "bob-esponja/unissex/fundos/03/45x30.png",
+            "30x11": "bob-esponja/unissex/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDO (4).jpg",
+          "fundos": {
+            "60x40": "bob-esponja/unissex/fundos/04/60x40.png",
+            "45x30": "bob-esponja/unissex/fundos/04/45x30.png",
+            "30x11": "bob-esponja/unissex/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDO (5).jpg",
+          "fundos": {
+            "60x40": "bob-esponja/unissex/fundos/05/60x40.png",
+            "45x30": "bob-esponja/unissex/fundos/05/45x30.png",
+            "30x11": "bob-esponja/unissex/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDO (1).png",
+          "fundos": {
+            "60x40": "bob-esponja/unissex/fundos/06/60x40.png",
+            "45x30": "bob-esponja/unissex/fundos/06/45x30.png",
+            "30x11": "bob-esponja/unissex/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDO (1).jpg",
+          "fundos": {
+            "60x40": "bob-esponja/unissex/fundos/07/60x40.png",
+            "45x30": "bob-esponja/unissex/fundos/07/45x30.png",
+            "30x11": "bob-esponja/unissex/fundos/07/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "BOB (1).png",
+      "personagemPadrao": "bob-1",
+      "opcoesPersonagens": [
+        {
+          "id": "bob-1",
+          "nome": "Bob Esponja 01",
+          "original": "BOB (1).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-1.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-1.webp"
+        },
+        {
+          "id": "bob-2",
+          "nome": "Bob Esponja 02",
+          "original": "BOB (2).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-2.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-2.webp"
+        },
+        {
+          "id": "bob-3",
+          "nome": "Bob Esponja 03",
+          "original": "BOB (3).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-3.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-3.webp"
+        },
+        {
+          "id": "bob-4",
+          "nome": "Bob Esponja 04",
+          "original": "BOB (4).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-4.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-4.webp"
+        },
+        {
+          "id": "bob-5",
+          "nome": "Bob Esponja 05",
+          "original": "BOB (5).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-5.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-5.webp"
+        },
+        {
+          "id": "bob-6",
+          "nome": "Bob Esponja 06",
+          "original": "BOB (6).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-6.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-6.webp"
+        },
+        {
+          "id": "bob-7",
+          "nome": "Bob Esponja 07",
+          "original": "BOB (7).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-7.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-7.webp"
+        },
+        {
+          "id": "bob-8",
+          "nome": "Bob Esponja 08",
+          "original": "BOB (8).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-8.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-8.webp"
+        },
+        {
+          "id": "bob-9",
+          "nome": "Bob Esponja 09",
+          "original": "BOB (9).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-9.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-9.webp"
+        },
+        {
+          "id": "bob-10",
+          "nome": "Bob Esponja 10",
+          "original": "BOB (10).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-10.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-10.webp"
+        },
+        {
+          "id": "bob-11",
+          "nome": "Bob Esponja 11",
+          "original": "BOB (11).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-11.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-11.webp"
+        },
+        {
+          "id": "bob-12",
+          "nome": "Bob Esponja 12",
+          "original": "BOB (12).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-12.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-12.webp"
+        },
+        {
+          "id": "bob-13",
+          "nome": "Bob Esponja 13",
+          "original": "BOB (13).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-13.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-13.webp"
+        },
+        {
+          "id": "bob-14",
+          "nome": "Bob Esponja 14",
+          "original": "BOB (14).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-14.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-14.webp"
+        },
+        {
+          "id": "bob-15",
+          "nome": "Bob Esponja 15",
+          "original": "BOB (15).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-15.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-15.webp"
+        },
+        {
+          "id": "bob-16",
+          "nome": "Bob Esponja 16",
+          "original": "BOB (16).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-16.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-16.webp"
+        },
+        {
+          "id": "bob-17",
+          "nome": "Bob Esponja 17",
+          "original": "BOB (17).png",
+          "arquivo": "bob-esponja/unissex/personagens/bob-17.png",
+          "miniatura": "bob-esponja/unissex/personagens/miniaturas/bob-17.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BOB-ESPONJA",
+  "variantePadrao": "bob-esponja-unissex"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "cinderela",
+  "nome": "Cinderela",
+  "variantes": [
+    {
+      "id": "cinderela-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Pacifico",
+        "peso": 400,
+        "arquivo": "cinderela/meninas/fonte/pacifico.ttf"
+      },
+      "personagem": "cinderela/meninas/personagem.png",
+      "fundos": {
+        "60x40": "cinderela/meninas/fundos/01/60x40.png",
+        "45x30": "cinderela/meninas/fundos/01/45x30.png",
+        "30x11": "cinderela/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (53).png",
+          "fundos": {
+            "60x40": "cinderela/meninas/fundos/01/60x40.png",
+            "45x30": "cinderela/meninas/fundos/01/45x30.png",
+            "30x11": "cinderela/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (52).png",
+          "fundos": {
+            "60x40": "cinderela/meninas/fundos/02/60x40.png",
+            "45x30": "cinderela/meninas/fundos/02/45x30.png",
+            "30x11": "cinderela/meninas/fundos/02/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "PRINCESA (11).png",
+      "personagemPadrao": "princesa-11",
+      "opcoesPersonagens": [
+        {
+          "id": "princesa-11",
+          "nome": "Princesa 11",
+          "original": "PRINCESA (11).png",
+          "arquivo": "cinderela/meninas/personagens/princesa-11.png",
+          "miniatura": "cinderela/meninas/personagens/miniaturas/princesa-11.webp"
+        },
+        {
+          "id": "princesa-12",
+          "nome": "Princesa 12",
+          "original": "PRINCESA (12).png",
+          "arquivo": "cinderela/meninas/personagens/princesa-12.png",
+          "miniatura": "cinderela/meninas/personagens/miniaturas/princesa-12.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-CINDERELA",
+  "variantePadrao": "cinderela-meninas"
+}

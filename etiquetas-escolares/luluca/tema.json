@@ -1,0 +1,199 @@
+{
+  "id": "luluca",
+  "nome": "Luluca",
+  "variantes": [
+    {
+      "id": "luluca-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Fredoka",
+        "peso": 600,
+        "arquivo": "luluca/meninas/fonte/fredoka-600.ttf"
+      },
+      "personagem": "luluca/meninas/personagem.png",
+      "fundos": {
+        "60x40": "luluca/meninas/fundos/01/60x40.png",
+        "45x30": "luluca/meninas/fundos/01/45x30.png",
+        "30x11": "luluca/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDO (2).png",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/01/60x40.png",
+            "45x30": "luluca/meninas/fundos/01/45x30.png",
+            "30x11": "luluca/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (47).png",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/02/60x40.png",
+            "45x30": "luluca/meninas/fundos/02/45x30.png",
+            "30x11": "luluca/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (9).png",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/03/60x40.png",
+            "45x30": "luluca/meninas/fundos/03/45x30.png",
+            "30x11": "luluca/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (10).png",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/04/60x40.png",
+            "45x30": "luluca/meninas/fundos/04/45x30.png",
+            "30x11": "luluca/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (16).png",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/05/60x40.png",
+            "45x30": "luluca/meninas/fundos/05/45x30.png",
+            "30x11": "luluca/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (17).png",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/06/60x40.png",
+            "45x30": "luluca/meninas/fundos/06/45x30.png",
+            "30x11": "luluca/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDO (1).jpg",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/07/60x40.png",
+            "45x30": "luluca/meninas/fundos/07/45x30.png",
+            "30x11": "luluca/meninas/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDO (1).png",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/08/60x40.png",
+            "45x30": "luluca/meninas/fundos/08/45x30.png",
+            "30x11": "luluca/meninas/fundos/08/30x11.png"
+          }
+        },
+        {
+          "id": "09",
+          "original": "FUNDO (2).jpg",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/09/60x40.png",
+            "45x30": "luluca/meninas/fundos/09/45x30.png",
+            "30x11": "luluca/meninas/fundos/09/30x11.png"
+          }
+        },
+        {
+          "id": "10",
+          "original": "FUNDO (3).jpg",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/10/60x40.png",
+            "45x30": "luluca/meninas/fundos/10/45x30.png",
+            "30x11": "luluca/meninas/fundos/10/30x11.png"
+          }
+        },
+        {
+          "id": "11",
+          "original": "FUNDO (5).jpg",
+          "fundos": {
+            "60x40": "luluca/meninas/fundos/11/60x40.png",
+            "45x30": "luluca/meninas/fundos/11/45x30.png",
+            "30x11": "luluca/meninas/fundos/11/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "LULUCA (1).png",
+      "personagemPadrao": "luluca-1",
+      "opcoesPersonagens": [
+        {
+          "id": "luluca-1",
+          "nome": "Luluca 01",
+          "original": "LULUCA (1).png",
+          "arquivo": "luluca/meninas/personagens/luluca-1.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-1.webp"
+        },
+        {
+          "id": "luluca-2",
+          "nome": "Luluca 02",
+          "original": "LULUCA (2).png",
+          "arquivo": "luluca/meninas/personagens/luluca-2.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-2.webp"
+        },
+        {
+          "id": "luluca-3",
+          "nome": "Luluca 03",
+          "original": "LULUCA (3).png",
+          "arquivo": "luluca/meninas/personagens/luluca-3.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-3.webp"
+        },
+        {
+          "id": "luluca-4",
+          "nome": "Luluca 04",
+          "original": "LULUCA (4).png",
+          "arquivo": "luluca/meninas/personagens/luluca-4.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-4.webp"
+        },
+        {
+          "id": "luluca-5",
+          "nome": "Luluca 05",
+          "original": "LULUCA (5).png",
+          "arquivo": "luluca/meninas/personagens/luluca-5.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-5.webp"
+        },
+        {
+          "id": "luluca-6",
+          "nome": "Luluca 06",
+          "original": "LULUCA (6).png",
+          "arquivo": "luluca/meninas/personagens/luluca-6.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-6.webp"
+        },
+        {
+          "id": "luluca-7",
+          "nome": "Luluca 07",
+          "original": "LULUCA (7).png",
+          "arquivo": "luluca/meninas/personagens/luluca-7.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-7.webp"
+        },
+        {
+          "id": "luluca-8",
+          "nome": "Luluca 08",
+          "original": "LULUCA (8).png",
+          "arquivo": "luluca/meninas/personagens/luluca-8.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-8.webp"
+        },
+        {
+          "id": "luluca-9",
+          "nome": "Luluca 09",
+          "original": "LULUCA (9).png",
+          "arquivo": "luluca/meninas/personagens/luluca-9.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-9.webp"
+        },
+        {
+          "id": "luluca-10",
+          "nome": "Luluca 10",
+          "original": "LULUCA (10).png",
+          "arquivo": "luluca/meninas/personagens/luluca-10.png",
+          "miniatura": "luluca/meninas/personagens/miniaturas/luluca-10.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-LULUCA",
+  "variantePadrao": "luluca-meninas"
+}

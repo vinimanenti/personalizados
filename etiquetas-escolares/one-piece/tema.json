@@ -1,0 +1,162 @@
+{
+  "id": "one-piece",
+  "nome": "One Piece",
+  "variantes": [
+    {
+      "id": "one-piece-unissex",
+      "categoria": "unissex",
+      "fonte": {
+        "familia": "Luckiest Guy",
+        "peso": 400,
+        "arquivo": "one-piece/unissex/fonte/luckiestguy.ttf"
+      },
+      "personagem": "one-piece/unissex/personagem.png",
+      "fundos": {
+        "60x40": "one-piece/unissex/fundos/01/60x40.png",
+        "45x30": "one-piece/unissex/fundos/01/45x30.png",
+        "30x11": "one-piece/unissex/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDO 2.png",
+          "fundos": {
+            "60x40": "one-piece/unissex/fundos/01/60x40.png",
+            "45x30": "one-piece/unissex/fundos/01/45x30.png",
+            "30x11": "one-piece/unissex/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDO 3.png",
+          "fundos": {
+            "60x40": "one-piece/unissex/fundos/02/60x40.png",
+            "45x30": "one-piece/unissex/fundos/02/45x30.png",
+            "30x11": "one-piece/unissex/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDO 1.png",
+          "fundos": {
+            "60x40": "one-piece/unissex/fundos/03/60x40.png",
+            "45x30": "one-piece/unissex/fundos/03/45x30.png",
+            "30x11": "one-piece/unissex/fundos/03/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "ONE P (1).png",
+      "personagemPadrao": "one-p-1",
+      "opcoesPersonagens": [
+        {
+          "id": "one-p-1",
+          "nome": "One Piece 01",
+          "original": "ONE P (1).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-1.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-1.webp"
+        },
+        {
+          "id": "one-p-2",
+          "nome": "One Piece 02",
+          "original": "ONE P (2).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-2.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-2.webp"
+        },
+        {
+          "id": "one-p-3",
+          "nome": "One Piece 03",
+          "original": "ONE P (3).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-3.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-3.webp"
+        },
+        {
+          "id": "one-p-4",
+          "nome": "One Piece 04",
+          "original": "ONE P (4).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-4.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-4.webp"
+        },
+        {
+          "id": "one-p-5",
+          "nome": "One Piece 05",
+          "original": "ONE P (5).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-5.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-5.webp"
+        },
+        {
+          "id": "one-p-6",
+          "nome": "One Piece 06",
+          "original": "ONE P (6).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-6.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-6.webp"
+        },
+        {
+          "id": "one-p-7",
+          "nome": "One Piece 07",
+          "original": "ONE P (7).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-7.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-7.webp"
+        },
+        {
+          "id": "one-p-8",
+          "nome": "One Piece 08",
+          "original": "ONE P (8).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-8.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-8.webp"
+        },
+        {
+          "id": "one-p-9",
+          "nome": "One Piece 09",
+          "original": "ONE P (9).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-9.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-9.webp"
+        },
+        {
+          "id": "one-p-10",
+          "nome": "One Piece 10",
+          "original": "ONE P (10).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-10.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-10.webp"
+        },
+        {
+          "id": "one-p-11",
+          "nome": "One Piece 11",
+          "original": "ONE P (11).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-11.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-11.webp"
+        },
+        {
+          "id": "one-p-12",
+          "nome": "One Piece 12",
+          "original": "ONE P (12).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-12.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-12.webp"
+        },
+        {
+          "id": "one-p-13",
+          "nome": "One Piece 13",
+          "original": "ONE P (13).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-13.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-13.webp"
+        },
+        {
+          "id": "one-p-14",
+          "nome": "One Piece 14",
+          "original": "ONE P (14).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-14.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-14.webp"
+        },
+        {
+          "id": "one-p-15",
+          "nome": "One Piece 15",
+          "original": "ONE P (15).png",
+          "arquivo": "one-piece/unissex/personagens/one-p-15.png",
+          "miniatura": "one-piece/unissex/personagens/miniaturas/one-p-15.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-ONE-PIECE",
+  "variantePadrao": "one-piece-unissex"
+}

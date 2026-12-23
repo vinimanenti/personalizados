@@ -1,0 +1,89 @@
+{
+  "id": "carros",
+  "nome": "Carros",
+  "variantes": [
+    {
+      "id": "carros-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Luckiest Guy",
+        "peso": 400,
+        "arquivo": "carros/meninos/fonte/luckiestguy.ttf"
+      },
+      "personagem": "carros/meninos/personagem.png",
+      "fundos": {
+        "60x40": "carros/meninos/fundos/01/60x40.png",
+        "45x30": "carros/meninos/fundos/01/45x30.png",
+        "30x11": "carros/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (10).png",
+          "fundos": {
+            "60x40": "carros/meninos/fundos/01/60x40.png",
+            "45x30": "carros/meninos/fundos/01/45x30.png",
+            "30x11": "carros/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (11).png",
+          "fundos": {
+            "60x40": "carros/meninos/fundos/02/60x40.png",
+            "45x30": "carros/meninos/fundos/02/45x30.png",
+            "30x11": "carros/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (12).png",
+          "fundos": {
+            "60x40": "carros/meninos/fundos/03/60x40.png",
+            "45x30": "carros/meninos/fundos/03/45x30.png",
+            "30x11": "carros/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDO (1).jpg",
+          "fundos": {
+            "60x40": "carros/meninos/fundos/04/60x40.png",
+            "45x30": "carros/meninos/fundos/04/45x30.png",
+            "30x11": "carros/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDO (2).jpg",
+          "fundos": {
+            "60x40": "carros/meninos/fundos/05/60x40.png",
+            "45x30": "carros/meninos/fundos/05/45x30.png",
+            "30x11": "carros/meninos/fundos/05/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "CARROS (1).png",
+      "personagemPadrao": "carros-1",
+      "opcoesPersonagens": [
+        {
+          "id": "carros-1",
+          "nome": "Carros 01",
+          "original": "CARROS (1).png",
+          "arquivo": "carros/meninos/personagens/carros-1.png",
+          "miniatura": "carros/meninos/personagens/miniaturas/carros-1.webp"
+        },
+        {
+          "id": "carros-2",
+          "nome": "Carros 02",
+          "original": "CARROS (2).png",
+          "arquivo": "carros/meninos/personagens/carros-2.png",
+          "miniatura": "carros/meninos/personagens/miniaturas/carros-2.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-CARROS",
+  "variantePadrao": "carros-meninos"
+}

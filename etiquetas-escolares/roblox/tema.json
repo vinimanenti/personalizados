@@ -1,0 +1,286 @@
+{
+  "id": "roblox",
+  "nome": "Roblox",
+  "variantes": [
+    {
+      "id": "roblox-unissex",
+      "categoria": "unissex",
+      "fonte": {
+        "familia": "Black Ops One",
+        "peso": 400,
+        "arquivo": "roblox/unissex/fonte/blackopsone.ttf"
+      },
+      "personagem": "roblox/unissex/personagem.png",
+      "fundos": {
+        "60x40": "roblox/unissex/fundos/01/60x40.png",
+        "45x30": "roblox/unissex/fundos/01/45x30.png",
+        "30x11": "roblox/unissex/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (49).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/01/60x40.png",
+            "45x30": "roblox/unissex/fundos/01/45x30.png",
+            "30x11": "roblox/unissex/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (15).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/02/60x40.png",
+            "45x30": "roblox/unissex/fundos/02/45x30.png",
+            "30x11": "roblox/unissex/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (16).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/03/60x40.png",
+            "45x30": "roblox/unissex/fundos/03/45x30.png",
+            "30x11": "roblox/unissex/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (19).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/04/60x40.png",
+            "45x30": "roblox/unissex/fundos/04/45x30.png",
+            "30x11": "roblox/unissex/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (20).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/05/60x40.png",
+            "45x30": "roblox/unissex/fundos/05/45x30.png",
+            "30x11": "roblox/unissex/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (33).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/06/60x40.png",
+            "45x30": "roblox/unissex/fundos/06/45x30.png",
+            "30x11": "roblox/unissex/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS-MENINOS (34).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/07/60x40.png",
+            "45x30": "roblox/unissex/fundos/07/45x30.png",
+            "30x11": "roblox/unissex/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS-MENINOS (40).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/08/60x40.png",
+            "45x30": "roblox/unissex/fundos/08/45x30.png",
+            "30x11": "roblox/unissex/fundos/08/30x11.png"
+          }
+        },
+        {
+          "id": "09",
+          "original": "FUNDOS-MENINOS (1).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/09/60x40.png",
+            "45x30": "roblox/unissex/fundos/09/45x30.png",
+            "30x11": "roblox/unissex/fundos/09/30x11.png"
+          }
+        },
+        {
+          "id": "10",
+          "original": "FUNDOS MENINAS (47).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/10/60x40.png",
+            "45x30": "roblox/unissex/fundos/10/45x30.png",
+            "30x11": "roblox/unissex/fundos/10/30x11.png"
+          }
+        },
+        {
+          "id": "11",
+          "original": "FUNDOS MENINAS (50).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/11/60x40.png",
+            "45x30": "roblox/unissex/fundos/11/45x30.png",
+            "30x11": "roblox/unissex/fundos/11/30x11.png"
+          }
+        },
+        {
+          "id": "12",
+          "original": "FUNDOS MENINAS (10).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/12/60x40.png",
+            "45x30": "roblox/unissex/fundos/12/45x30.png",
+            "30x11": "roblox/unissex/fundos/12/30x11.png"
+          }
+        },
+        {
+          "id": "13",
+          "original": "FUNDOS MENINAS (23).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/13/60x40.png",
+            "45x30": "roblox/unissex/fundos/13/45x30.png",
+            "30x11": "roblox/unissex/fundos/13/30x11.png"
+          }
+        },
+        {
+          "id": "14",
+          "original": "FUNDOS MENINAS (36).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/14/60x40.png",
+            "45x30": "roblox/unissex/fundos/14/45x30.png",
+            "30x11": "roblox/unissex/fundos/14/30x11.png"
+          }
+        },
+        {
+          "id": "15",
+          "original": "FUNDOS MENINAS (37).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/15/60x40.png",
+            "45x30": "roblox/unissex/fundos/15/45x30.png",
+            "30x11": "roblox/unissex/fundos/15/30x11.png"
+          }
+        },
+        {
+          "id": "16",
+          "original": "FUNDOS MENINAS (39).png",
+          "fundos": {
+            "60x40": "roblox/unissex/fundos/16/60x40.png",
+            "45x30": "roblox/unissex/fundos/16/45x30.png",
+            "30x11": "roblox/unissex/fundos/16/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "ROBLOX (18).png",
+      "personagemPadrao": "roblox-18",
+      "opcoesPersonagens": [
+        {
+          "id": "roblox-18",
+          "nome": "Roblox 18",
+          "original": "ROBLOX (18).png",
+          "arquivo": "roblox/unissex/personagens/roblox-18.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-18.webp"
+        },
+        {
+          "id": "roblox-1",
+          "nome": "Roblox 01",
+          "original": "ROBLOX (1).png",
+          "arquivo": "roblox/unissex/personagens/roblox-1.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-1.webp"
+        },
+        {
+          "id": "roblox-10",
+          "nome": "Roblox 10",
+          "original": "ROBLOX (10).png",
+          "arquivo": "roblox/unissex/personagens/roblox-10.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-10.webp"
+        },
+        {
+          "id": "roblox-11",
+          "nome": "Roblox 11",
+          "original": "ROBLOX (11).png",
+          "arquivo": "roblox/unissex/personagens/roblox-11.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-11.webp"
+        },
+        {
+          "id": "roblox-12",
+          "nome": "Roblox 12",
+          "original": "ROBLOX (12).png",
+          "arquivo": "roblox/unissex/personagens/roblox-12.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-12.webp"
+        },
+        {
+          "id": "roblox-13",
+          "nome": "Roblox 13",
+          "original": "ROBLOX (13).png",
+          "arquivo": "roblox/unissex/personagens/roblox-13.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-13.webp"
+        },
+        {
+          "id": "roblox-14",
+          "nome": "Roblox 14",
+          "original": "ROBLOX (14).png",
+          "arquivo": "roblox/unissex/personagens/roblox-14.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-14.webp"
+        },
+        {
+          "id": "roblox-15",
+          "nome": "Roblox 15",
+          "original": "ROBLOX (15).png",
+          "arquivo": "roblox/unissex/personagens/roblox-15.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-15.webp"
+        },
+        {
+          "id": "roblox-16",
+          "nome": "Roblox 16",
+          "original": "ROBLOX (16).png",
+          "arquivo": "roblox/unissex/personagens/roblox-16.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-16.webp"
+        },
+        {
+          "id": "roblox-17",
+          "nome": "Roblox 17",
+          "original": "ROBLOX (17).png",
+          "arquivo": "roblox/unissex/personagens/roblox-17.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-17.webp"
+        },
+        {
+          "id": "roblox-19",
+          "nome": "Roblox 19",
+          "original": "ROBLOX (19).png",
+          "arquivo": "roblox/unissex/personagens/roblox-19.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-19.webp"
+        },
+        {
+          "id": "roblox-20",
+          "nome": "Roblox 20",
+          "original": "ROBLOX (20).png",
+          "arquivo": "roblox/unissex/personagens/roblox-20.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-20.webp"
+        },
+        {
+          "id": "roblox-21",
+          "nome": "Roblox 21",
+          "original": "ROBLOX (21).png",
+          "arquivo": "roblox/unissex/personagens/roblox-21.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-21.webp"
+        },
+        {
+          "id": "roblox-22",
+          "nome": "Roblox 22",
+          "original": "ROBLOX (22).png",
+          "arquivo": "roblox/unissex/personagens/roblox-22.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-22.webp"
+        },
+        {
+          "id": "roblox-23",
+          "nome": "Roblox 23",
+          "original": "ROBLOX (23).png",
+          "arquivo": "roblox/unissex/personagens/roblox-23.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-23.webp"
+        },
+        {
+          "id": "roblox-24",
+          "nome": "Roblox 24",
+          "original": "ROBLOX (24).png",
+          "arquivo": "roblox/unissex/personagens/roblox-24.png",
+          "miniatura": "roblox/unissex/personagens/miniaturas/roblox-24.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-ROBLOX",
+  "variantePadrao": "roblox-unissex"
+}

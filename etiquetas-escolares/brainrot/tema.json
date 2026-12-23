@@ -1,0 +1,124 @@
+{
+  "id": "brainrot",
+  "nome": "Brainrot",
+  "variantes": [
+    {
+      "id": "brainrot-unissex",
+      "categoria": "unissex",
+      "fonte": {
+        "familia": "DynaPuff",
+        "peso": 600,
+        "arquivo": "brainrot/unissex/fonte/dynapuff-600.ttf"
+      },
+      "personagem": "brainrot/unissex/personagem.png",
+      "fundos": {
+        "60x40": "brainrot/unissex/fundos/01/60x40.png",
+        "45x30": "brainrot/unissex/fundos/01/45x30.png",
+        "30x11": "brainrot/unissex/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (51).png",
+          "fundos": {
+            "60x40": "brainrot/unissex/fundos/01/60x40.png",
+            "45x30": "brainrot/unissex/fundos/01/45x30.png",
+            "30x11": "brainrot/unissex/fundos/01/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "BRAINROT (1).png",
+      "observacao": "Pasta original sem fundo. Estampa emprestada de Videogame (meninas).",
+      "personagemPadrao": "brainrot-1",
+      "opcoesPersonagens": [
+        {
+          "id": "brainrot-1",
+          "nome": "Brainrot 01",
+          "original": "BRAINROT (1).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-1.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-1.webp"
+        },
+        {
+          "id": "brainrot-2",
+          "nome": "Brainrot 02",
+          "original": "BRAINROT (2).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-2.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-2.webp"
+        },
+        {
+          "id": "brainrot-3",
+          "nome": "Brainrot 03",
+          "original": "BRAINROT (3).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-3.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-3.webp"
+        },
+        {
+          "id": "brainrot-4",
+          "nome": "Brainrot 04",
+          "original": "BRAINROT (4).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-4.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-4.webp"
+        },
+        {
+          "id": "brainrot-5",
+          "nome": "Brainrot 05",
+          "original": "BRAINROT (5).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-5.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-5.webp"
+        },
+        {
+          "id": "brainrot-6",
+          "nome": "Brainrot 06",
+          "original": "BRAINROT (6).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-6.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-6.webp"
+        },
+        {
+          "id": "brainrot-7",
+          "nome": "Brainrot 07",
+          "original": "BRAINROT (7).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-7.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-7.webp"
+        },
+        {
+          "id": "brainrot-8",
+          "nome": "Brainrot 08",
+          "original": "BRAINROT (8).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-8.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-8.webp"
+        },
+        {
+          "id": "brainrot-9",
+          "nome": "Brainrot 09",
+          "original": "BRAINROT (9).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-9.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-9.webp"
+        },
+        {
+          "id": "brainrot-10",
+          "nome": "Brainrot 10",
+          "original": "BRAINROT (10).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-10.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-10.webp"
+        },
+        {
+          "id": "brainrot-11",
+          "nome": "Brainrot 11",
+          "original": "BRAINROT (11).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-11.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-11.webp"
+        },
+        {
+          "id": "brainrot-12",
+          "nome": "Brainrot 12",
+          "original": "BRAINROT (12).png",
+          "arquivo": "brainrot/unissex/personagens/brainrot-12.png",
+          "miniatura": "brainrot/unissex/personagens/miniaturas/brainrot-12.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BRAINROT",
+  "variantePadrao": "brainrot-unissex"
+}

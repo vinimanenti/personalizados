@@ -1,0 +1,250 @@
+{
+  "id": "bichinhos-fofos",
+  "nome": "Bichinhos Fofos",
+  "variantes": [
+    {
+      "id": "bichinhos-fofos-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Sniglet",
+        "peso": 800,
+        "arquivo": "bichinhos-fofos/meninas/fonte/sniglet-extrabold.ttf"
+      },
+      "personagem": "bichinhos-fofos/meninas/personagem.png",
+      "fundos": {
+        "60x40": "bichinhos-fofos/meninas/fundos/01/60x40.png",
+        "45x30": "bichinhos-fofos/meninas/fundos/01/45x30.png",
+        "30x11": "bichinhos-fofos/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (23).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninas/fundos/01/60x40.png",
+            "45x30": "bichinhos-fofos/meninas/fundos/01/45x30.png",
+            "30x11": "bichinhos-fofos/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (16).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninas/fundos/02/60x40.png",
+            "45x30": "bichinhos-fofos/meninas/fundos/02/45x30.png",
+            "30x11": "bichinhos-fofos/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (17).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninas/fundos/03/60x40.png",
+            "45x30": "bichinhos-fofos/meninas/fundos/03/45x30.png",
+            "30x11": "bichinhos-fofos/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (20).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninas/fundos/04/60x40.png",
+            "45x30": "bichinhos-fofos/meninas/fundos/04/45x30.png",
+            "30x11": "bichinhos-fofos/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (25).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninas/fundos/05/60x40.png",
+            "45x30": "bichinhos-fofos/meninas/fundos/05/45x30.png",
+            "30x11": "bichinhos-fofos/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (26).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninas/fundos/06/60x40.png",
+            "45x30": "bichinhos-fofos/meninas/fundos/06/45x30.png",
+            "30x11": "bichinhos-fofos/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS MENINAS (34).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninas/fundos/07/60x40.png",
+            "45x30": "bichinhos-fofos/meninas/fundos/07/45x30.png",
+            "30x11": "bichinhos-fofos/meninas/fundos/07/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "ANIMAIS (1).png",
+      "personagemPadrao": "animais-1",
+      "opcoesPersonagens": [
+        {
+          "id": "animais-1",
+          "nome": "Bichinhos 01",
+          "original": "ANIMAIS (1).png",
+          "arquivo": "bichinhos-fofos/meninas/personagens/animais-1.png",
+          "miniatura": "bichinhos-fofos/meninas/personagens/miniaturas/animais-1.webp"
+        },
+        {
+          "id": "animais-2",
+          "nome": "Bichinhos 02",
+          "original": "ANIMAIS (2).png",
+          "arquivo": "bichinhos-fofos/meninas/personagens/animais-2.png",
+          "miniatura": "bichinhos-fofos/meninas/personagens/miniaturas/animais-2.webp"
+        },
+        {
+          "id": "animais-3",
+          "nome": "Bichinhos 03",
+          "original": "ANIMAIS (3).png",
+          "arquivo": "bichinhos-fofos/meninas/personagens/animais-3.png",
+          "miniatura": "bichinhos-fofos/meninas/personagens/miniaturas/animais-3.webp"
+        },
+        {
+          "id": "animais-4",
+          "nome": "Bichinhos 04",
+          "original": "ANIMAIS (4).png",
+          "arquivo": "bichinhos-fofos/meninas/personagens/animais-4.png",
+          "miniatura": "bichinhos-fofos/meninas/personagens/miniaturas/animais-4.webp"
+        }
+      ]
+    },
+    {
+      "id": "bichinhos-fofos-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Sniglet",
+        "peso": 800,
+        "arquivo": "bichinhos-fofos/meninos/fonte/sniglet-extrabold.ttf"
+      },
+      "personagem": "bichinhos-fofos/meninos/personagem.png",
+      "fundos": {
+        "60x40": "bichinhos-fofos/meninos/fundos/01/60x40.png",
+        "45x30": "bichinhos-fofos/meninos/fundos/01/45x30.png",
+        "30x11": "bichinhos-fofos/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (42).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninos/fundos/01/60x40.png",
+            "45x30": "bichinhos-fofos/meninos/fundos/01/45x30.png",
+            "30x11": "bichinhos-fofos/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (17).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninos/fundos/02/60x40.png",
+            "45x30": "bichinhos-fofos/meninos/fundos/02/45x30.png",
+            "30x11": "bichinhos-fofos/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (18).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninos/fundos/03/60x40.png",
+            "45x30": "bichinhos-fofos/meninos/fundos/03/45x30.png",
+            "30x11": "bichinhos-fofos/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (21).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninos/fundos/04/60x40.png",
+            "45x30": "bichinhos-fofos/meninos/fundos/04/45x30.png",
+            "30x11": "bichinhos-fofos/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (39).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninos/fundos/05/60x40.png",
+            "45x30": "bichinhos-fofos/meninos/fundos/05/45x30.png",
+            "30x11": "bichinhos-fofos/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (40).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninos/fundos/06/60x40.png",
+            "45x30": "bichinhos-fofos/meninos/fundos/06/45x30.png",
+            "30x11": "bichinhos-fofos/meninos/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS-MENINOS (4).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninos/fundos/07/60x40.png",
+            "45x30": "bichinhos-fofos/meninos/fundos/07/45x30.png",
+            "30x11": "bichinhos-fofos/meninos/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS-MENINOS (13).png",
+          "fundos": {
+            "60x40": "bichinhos-fofos/meninos/fundos/08/60x40.png",
+            "45x30": "bichinhos-fofos/meninos/fundos/08/45x30.png",
+            "30x11": "bichinhos-fofos/meninos/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "ANIMAIS (1).png",
+      "personagemPadrao": "animais-1",
+      "opcoesPersonagens": [
+        {
+          "id": "animais-1",
+          "nome": "Bichinhos 01",
+          "original": "ANIMAIS (1).png",
+          "arquivo": "bichinhos-fofos/meninos/personagens/animais-1.png",
+          "miniatura": "bichinhos-fofos/meninos/personagens/miniaturas/animais-1.webp"
+        },
+        {
+          "id": "animais-2",
+          "nome": "Bichinhos 02",
+          "original": "ANIMAIS (2).png",
+          "arquivo": "bichinhos-fofos/meninos/personagens/animais-2.png",
+          "miniatura": "bichinhos-fofos/meninos/personagens/miniaturas/animais-2.webp"
+        },
+        {
+          "id": "animais-3",
+          "nome": "Bichinhos 03",
+          "original": "ANIMAIS (3).png",
+          "arquivo": "bichinhos-fofos/meninos/personagens/animais-3.png",
+          "miniatura": "bichinhos-fofos/meninos/personagens/miniaturas/animais-3.webp"
+        },
+        {
+          "id": "animais-4",
+          "nome": "Bichinhos 04",
+          "original": "ANIMAIS (4).png",
+          "arquivo": "bichinhos-fofos/meninos/personagens/animais-4.png",
+          "miniatura": "bichinhos-fofos/meninos/personagens/miniaturas/animais-4.webp"
+        },
+        {
+          "id": "animais-5",
+          "nome": "Bichinhos 05",
+          "original": "ANIMAIS (5).png",
+          "arquivo": "bichinhos-fofos/meninos/personagens/animais-5.png",
+          "miniatura": "bichinhos-fofos/meninos/personagens/miniaturas/animais-5.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BICHINHOS-FOFOS",
+  "variantePadrao": "bichinhos-fofos-meninas"
+}

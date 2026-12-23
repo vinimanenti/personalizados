@@ -1,0 +1,99 @@
+{
+  "id": "barbie",
+  "nome": "Barbie",
+  "variantes": [
+    {
+      "id": "barbie-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Pacifico",
+        "peso": 400,
+        "arquivo": "barbie/meninas/fonte/pacifico.ttf"
+      },
+      "personagem": "barbie/meninas/personagem.png",
+      "fundos": {
+        "60x40": "barbie/meninas/fundos/01/60x40.png",
+        "45x30": "barbie/meninas/fundos/01/45x30.png",
+        "30x11": "barbie/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (11).png",
+          "fundos": {
+            "60x40": "barbie/meninas/fundos/01/60x40.png",
+            "45x30": "barbie/meninas/fundos/01/45x30.png",
+            "30x11": "barbie/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (9).png",
+          "fundos": {
+            "60x40": "barbie/meninas/fundos/02/60x40.png",
+            "45x30": "barbie/meninas/fundos/02/45x30.png",
+            "30x11": "barbie/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (10).png",
+          "fundos": {
+            "60x40": "barbie/meninas/fundos/03/60x40.png",
+            "45x30": "barbie/meninas/fundos/03/45x30.png",
+            "30x11": "barbie/meninas/fundos/03/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "BARBIE (1).png",
+      "personagemPadrao": "barbie-1",
+      "opcoesPersonagens": [
+        {
+          "id": "barbie-1",
+          "nome": "Barbie 01",
+          "original": "BARBIE (1).png",
+          "arquivo": "barbie/meninas/personagens/barbie-1.png",
+          "miniatura": "barbie/meninas/personagens/miniaturas/barbie-1.webp"
+        },
+        {
+          "id": "barbie-2",
+          "nome": "Barbie 02",
+          "original": "BARBIE (2).png",
+          "arquivo": "barbie/meninas/personagens/barbie-2.png",
+          "miniatura": "barbie/meninas/personagens/miniaturas/barbie-2.webp"
+        },
+        {
+          "id": "barbie-3",
+          "nome": "Barbie 03",
+          "original": "BARBIE (3).png",
+          "arquivo": "barbie/meninas/personagens/barbie-3.png",
+          "miniatura": "barbie/meninas/personagens/miniaturas/barbie-3.webp"
+        },
+        {
+          "id": "barbie-4",
+          "nome": "Barbie 04",
+          "original": "BARBIE (4).png",
+          "arquivo": "barbie/meninas/personagens/barbie-4.png",
+          "miniatura": "barbie/meninas/personagens/miniaturas/barbie-4.webp"
+        },
+        {
+          "id": "barbie-5",
+          "nome": "Barbie 05",
+          "original": "BARBIE (5).png",
+          "arquivo": "barbie/meninas/personagens/barbie-5.png",
+          "miniatura": "barbie/meninas/personagens/miniaturas/barbie-5.webp"
+        },
+        {
+          "id": "barbie-6",
+          "nome": "Barbie 06",
+          "original": "BARBIE (6).png",
+          "arquivo": "barbie/meninas/personagens/barbie-6.png",
+          "miniatura": "barbie/meninas/personagens/miniaturas/barbie-6.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BARBIE",
+  "variantePadrao": "barbie-meninas"
+}

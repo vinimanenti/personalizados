@@ -1,0 +1,129 @@
+{
+  "id": "harry-potter",
+  "nome": "Harry Potter",
+  "variantes": [
+    {
+      "id": "harry-potter-unissex",
+      "categoria": "unissex",
+      "fonte": {
+        "familia": "Baloo 2",
+        "peso": 800,
+        "arquivo": "harry-potter/unissex/fonte/baloo2-extrabold.ttf"
+      },
+      "personagem": "harry-potter/unissex/personagem.png",
+      "fundos": {
+        "60x40": "harry-potter/unissex/fundos/01/60x40.png",
+        "45x30": "harry-potter/unissex/fundos/01/45x30.png",
+        "30x11": "harry-potter/unissex/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS (2).png",
+          "fundos": {
+            "60x40": "harry-potter/unissex/fundos/01/60x40.png",
+            "45x30": "harry-potter/unissex/fundos/01/45x30.png",
+            "30x11": "harry-potter/unissex/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS (1).png",
+          "fundos": {
+            "60x40": "harry-potter/unissex/fundos/02/60x40.png",
+            "45x30": "harry-potter/unissex/fundos/02/45x30.png",
+            "30x11": "harry-potter/unissex/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS (3).png",
+          "fundos": {
+            "60x40": "harry-potter/unissex/fundos/03/60x40.png",
+            "45x30": "harry-potter/unissex/fundos/03/45x30.png",
+            "30x11": "harry-potter/unissex/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS (4).png",
+          "fundos": {
+            "60x40": "harry-potter/unissex/fundos/04/60x40.png",
+            "45x30": "harry-potter/unissex/fundos/04/45x30.png",
+            "30x11": "harry-potter/unissex/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "HARRY (1).png",
+      "personagemPadrao": "harry-1",
+      "opcoesPersonagens": [
+        {
+          "id": "harry-1",
+          "nome": "Harry Potter 01",
+          "original": "HARRY (1).png",
+          "arquivo": "harry-potter/unissex/personagens/harry-1.png",
+          "miniatura": "harry-potter/unissex/personagens/miniaturas/harry-1.webp"
+        },
+        {
+          "id": "harry-2",
+          "nome": "Harry Potter 02",
+          "original": "HARRY (2).png",
+          "arquivo": "harry-potter/unissex/personagens/harry-2.png",
+          "miniatura": "harry-potter/unissex/personagens/miniaturas/harry-2.webp"
+        },
+        {
+          "id": "harry-3",
+          "nome": "Harry Potter 03",
+          "original": "HARRY (3).png",
+          "arquivo": "harry-potter/unissex/personagens/harry-3.png",
+          "miniatura": "harry-potter/unissex/personagens/miniaturas/harry-3.webp"
+        },
+        {
+          "id": "harry-4",
+          "nome": "Harry Potter 04",
+          "original": "HARRY (4).png",
+          "arquivo": "harry-potter/unissex/personagens/harry-4.png",
+          "miniatura": "harry-potter/unissex/personagens/miniaturas/harry-4.webp"
+        },
+        {
+          "id": "harry-5",
+          "nome": "Harry Potter 05",
+          "original": "HARRY (5).png",
+          "arquivo": "harry-potter/unissex/personagens/harry-5.png",
+          "miniatura": "harry-potter/unissex/personagens/miniaturas/harry-5.webp"
+        },
+        {
+          "id": "harry-6",
+          "nome": "Harry Potter 06",
+          "original": "HARRY (6).png",
+          "arquivo": "harry-potter/unissex/personagens/harry-6.png",
+          "miniatura": "harry-potter/unissex/personagens/miniaturas/harry-6.webp"
+        },
+        {
+          "id": "harry-7",
+          "nome": "Harry Potter 07",
+          "original": "HARRY (7).png",
+          "arquivo": "harry-potter/unissex/personagens/harry-7.png",
+          "miniatura": "harry-potter/unissex/personagens/miniaturas/harry-7.webp"
+        },
+        {
+          "id": "harry-8",
+          "nome": "Harry Potter 08",
+          "original": "HARRY (8).png",
+          "arquivo": "harry-potter/unissex/personagens/harry-8.png",
+          "miniatura": "harry-potter/unissex/personagens/miniaturas/harry-8.webp"
+        },
+        {
+          "id": "harry-9",
+          "nome": "Harry Potter 09",
+          "original": "HARRY (9).png",
+          "arquivo": "harry-potter/unissex/personagens/harry-9.png",
+          "miniatura": "harry-potter/unissex/personagens/miniaturas/harry-9.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-HARRY-POTTER",
+  "variantePadrao": "harry-potter-unissex"
+}

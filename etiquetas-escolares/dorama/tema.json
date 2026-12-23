@@ -1,0 +1,179 @@
+{
+  "id": "dorama",
+  "nome": "Dorama",
+  "variantes": [
+    {
+      "id": "dorama-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Nunito",
+        "peso": 800,
+        "arquivo": "dorama/meninas/fonte/nunito-extrabold.ttf"
+      },
+      "personagem": "dorama/meninas/personagem.png",
+      "fundos": {
+        "60x40": "dorama/meninas/fundos/01/60x40.png",
+        "45x30": "dorama/meninas/fundos/01/45x30.png",
+        "30x11": "dorama/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (40).png",
+          "fundos": {
+            "60x40": "dorama/meninas/fundos/01/60x40.png",
+            "45x30": "dorama/meninas/fundos/01/45x30.png",
+            "30x11": "dorama/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (65).png",
+          "fundos": {
+            "60x40": "dorama/meninas/fundos/02/60x40.png",
+            "45x30": "dorama/meninas/fundos/02/45x30.png",
+            "30x11": "dorama/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (45).png",
+          "fundos": {
+            "60x40": "dorama/meninas/fundos/03/60x40.png",
+            "45x30": "dorama/meninas/fundos/03/45x30.png",
+            "30x11": "dorama/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (7).png",
+          "fundos": {
+            "60x40": "dorama/meninas/fundos/04/60x40.png",
+            "45x30": "dorama/meninas/fundos/04/45x30.png",
+            "30x11": "dorama/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (8).png",
+          "fundos": {
+            "60x40": "dorama/meninas/fundos/05/60x40.png",
+            "45x30": "dorama/meninas/fundos/05/45x30.png",
+            "30x11": "dorama/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (12).png",
+          "fundos": {
+            "60x40": "dorama/meninas/fundos/06/60x40.png",
+            "45x30": "dorama/meninas/fundos/06/45x30.png",
+            "30x11": "dorama/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS MENINAS (25).png",
+          "fundos": {
+            "60x40": "dorama/meninas/fundos/07/60x40.png",
+            "45x30": "dorama/meninas/fundos/07/45x30.png",
+            "30x11": "dorama/meninas/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS MENINAS (38).png",
+          "fundos": {
+            "60x40": "dorama/meninas/fundos/08/60x40.png",
+            "45x30": "dorama/meninas/fundos/08/45x30.png",
+            "30x11": "dorama/meninas/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "DORAMA (1).png",
+      "personagemPadrao": "dorama-1",
+      "opcoesPersonagens": [
+        {
+          "id": "dorama-1",
+          "nome": "Dorama 01",
+          "original": "DORAMA (1).png",
+          "arquivo": "dorama/meninas/personagens/dorama-1.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-1.webp"
+        },
+        {
+          "id": "dorama-2",
+          "nome": "Dorama 02",
+          "original": "DORAMA (2).png",
+          "arquivo": "dorama/meninas/personagens/dorama-2.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-2.webp"
+        },
+        {
+          "id": "dorama-3",
+          "nome": "Dorama 03",
+          "original": "DORAMA (3).png",
+          "arquivo": "dorama/meninas/personagens/dorama-3.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-3.webp"
+        },
+        {
+          "id": "dorama-4",
+          "nome": "Dorama 04",
+          "original": "DORAMA (4).png",
+          "arquivo": "dorama/meninas/personagens/dorama-4.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-4.webp"
+        },
+        {
+          "id": "dorama-5",
+          "nome": "Dorama 05",
+          "original": "DORAMA (5).png",
+          "arquivo": "dorama/meninas/personagens/dorama-5.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-5.webp"
+        },
+        {
+          "id": "dorama-6",
+          "nome": "Dorama 06",
+          "original": "DORAMA (6).png",
+          "arquivo": "dorama/meninas/personagens/dorama-6.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-6.webp"
+        },
+        {
+          "id": "dorama-7",
+          "nome": "Dorama 07",
+          "original": "DORAMA (7).png",
+          "arquivo": "dorama/meninas/personagens/dorama-7.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-7.webp"
+        },
+        {
+          "id": "dorama-8",
+          "nome": "Dorama 08",
+          "original": "DORAMA (8).png",
+          "arquivo": "dorama/meninas/personagens/dorama-8.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-8.webp"
+        },
+        {
+          "id": "dorama-9",
+          "nome": "Dorama 09",
+          "original": "DORAMA (9).png",
+          "arquivo": "dorama/meninas/personagens/dorama-9.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-9.webp"
+        },
+        {
+          "id": "dorama-10",
+          "nome": "Dorama 10",
+          "original": "DORAMA (10).png",
+          "arquivo": "dorama/meninas/personagens/dorama-10.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-10.webp"
+        },
+        {
+          "id": "dorama-11",
+          "nome": "Dorama 11",
+          "original": "DORAMA (11).png",
+          "arquivo": "dorama/meninas/personagens/dorama-11.png",
+          "miniatura": "dorama/meninas/personagens/miniaturas/dorama-11.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-DORAMA",
+  "variantePadrao": "dorama-meninas"
+}

@@ -1,0 +1,144 @@
+{
+  "id": "homem-aranha",
+  "nome": "Homem-Aranha",
+  "variantes": [
+    {
+      "id": "homem-aranha-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Bangers",
+        "peso": 400,
+        "arquivo": "homem-aranha/meninos/fonte/bangers.ttf"
+      },
+      "personagem": "homem-aranha/meninos/personagem.png",
+      "fundos": {
+        "60x40": "homem-aranha/meninos/fundos/01/60x40.png",
+        "45x30": "homem-aranha/meninos/fundos/01/45x30.png",
+        "30x11": "homem-aranha/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (30).png",
+          "fundos": {
+            "60x40": "homem-aranha/meninos/fundos/01/60x40.png",
+            "45x30": "homem-aranha/meninos/fundos/01/45x30.png",
+            "30x11": "homem-aranha/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (28).png",
+          "fundos": {
+            "60x40": "homem-aranha/meninos/fundos/02/60x40.png",
+            "45x30": "homem-aranha/meninos/fundos/02/45x30.png",
+            "30x11": "homem-aranha/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (29).png",
+          "fundos": {
+            "60x40": "homem-aranha/meninos/fundos/03/60x40.png",
+            "45x30": "homem-aranha/meninos/fundos/03/45x30.png",
+            "30x11": "homem-aranha/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (31).png",
+          "fundos": {
+            "60x40": "homem-aranha/meninos/fundos/04/60x40.png",
+            "45x30": "homem-aranha/meninos/fundos/04/45x30.png",
+            "30x11": "homem-aranha/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (32).png",
+          "fundos": {
+            "60x40": "homem-aranha/meninos/fundos/05/60x40.png",
+            "45x30": "homem-aranha/meninos/fundos/05/45x30.png",
+            "30x11": "homem-aranha/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (46).png",
+          "fundos": {
+            "60x40": "homem-aranha/meninos/fundos/06/60x40.png",
+            "45x30": "homem-aranha/meninos/fundos/06/45x30.png",
+            "30x11": "homem-aranha/meninos/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS-MENINOS (47).png",
+          "fundos": {
+            "60x40": "homem-aranha/meninos/fundos/07/60x40.png",
+            "45x30": "homem-aranha/meninos/fundos/07/45x30.png",
+            "30x11": "homem-aranha/meninos/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS-MENINOS (48).png",
+          "fundos": {
+            "60x40": "homem-aranha/meninos/fundos/08/60x40.png",
+            "45x30": "homem-aranha/meninos/fundos/08/45x30.png",
+            "30x11": "homem-aranha/meninos/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "ARANHA (1).png",
+      "personagemPadrao": "aranha-1",
+      "opcoesPersonagens": [
+        {
+          "id": "aranha-1",
+          "nome": "Homem-Aranha 01",
+          "original": "ARANHA (1).png",
+          "arquivo": "homem-aranha/meninos/personagens/aranha-1.png",
+          "miniatura": "homem-aranha/meninos/personagens/miniaturas/aranha-1.webp"
+        },
+        {
+          "id": "aranha-2",
+          "nome": "Homem-Aranha 02",
+          "original": "ARANHA (2).png",
+          "arquivo": "homem-aranha/meninos/personagens/aranha-2.png",
+          "miniatura": "homem-aranha/meninos/personagens/miniaturas/aranha-2.webp"
+        },
+        {
+          "id": "aranha-3",
+          "nome": "Homem-Aranha 03",
+          "original": "ARANHA (3).png",
+          "arquivo": "homem-aranha/meninos/personagens/aranha-3.png",
+          "miniatura": "homem-aranha/meninos/personagens/miniaturas/aranha-3.webp"
+        },
+        {
+          "id": "aranha-4",
+          "nome": "Homem-Aranha 04",
+          "original": "ARANHA (4).png",
+          "arquivo": "homem-aranha/meninos/personagens/aranha-4.png",
+          "miniatura": "homem-aranha/meninos/personagens/miniaturas/aranha-4.webp"
+        },
+        {
+          "id": "aranha-5",
+          "nome": "Homem-Aranha 05",
+          "original": "ARANHA (5).png",
+          "arquivo": "homem-aranha/meninos/personagens/aranha-5.png",
+          "miniatura": "homem-aranha/meninos/personagens/miniaturas/aranha-5.webp"
+        },
+        {
+          "id": "aranha-6",
+          "nome": "Homem-Aranha 06",
+          "original": "ARANHA (6).png",
+          "arquivo": "homem-aranha/meninos/personagens/aranha-6.png",
+          "miniatura": "homem-aranha/meninos/personagens/miniaturas/aranha-6.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-HOMEM-ARANHA",
+  "variantePadrao": "homem-aranha-meninos"
+}

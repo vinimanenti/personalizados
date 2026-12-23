@@ -1,0 +1,129 @@
+{
+  "id": "unicornio",
+  "nome": "Unicórnio",
+  "variantes": [
+    {
+      "id": "unicornio-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Bubblegum Sans",
+        "peso": 400,
+        "arquivo": "unicornio/meninas/fonte/bubblegumsans.ttf"
+      },
+      "personagem": "unicornio/meninas/personagem.png",
+      "fundos": {
+        "60x40": "unicornio/meninas/fundos/01/60x40.png",
+        "45x30": "unicornio/meninas/fundos/01/45x30.png",
+        "30x11": "unicornio/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (21).png",
+          "fundos": {
+            "60x40": "unicornio/meninas/fundos/01/60x40.png",
+            "45x30": "unicornio/meninas/fundos/01/45x30.png",
+            "30x11": "unicornio/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (22).png",
+          "fundos": {
+            "60x40": "unicornio/meninas/fundos/02/60x40.png",
+            "45x30": "unicornio/meninas/fundos/02/45x30.png",
+            "30x11": "unicornio/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (24).png",
+          "fundos": {
+            "60x40": "unicornio/meninas/fundos/03/60x40.png",
+            "45x30": "unicornio/meninas/fundos/03/45x30.png",
+            "30x11": "unicornio/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (25).png",
+          "fundos": {
+            "60x40": "unicornio/meninas/fundos/04/60x40.png",
+            "45x30": "unicornio/meninas/fundos/04/45x30.png",
+            "30x11": "unicornio/meninas/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "UNICORNIO (1).png",
+      "personagemPadrao": "unicornio-1",
+      "opcoesPersonagens": [
+        {
+          "id": "unicornio-1",
+          "nome": "Unicórnio 01",
+          "original": "UNICORNIO (1).png",
+          "arquivo": "unicornio/meninas/personagens/unicornio-1.png",
+          "miniatura": "unicornio/meninas/personagens/miniaturas/unicornio-1.webp"
+        },
+        {
+          "id": "arco-iris-1",
+          "nome": "Arco-íris 01",
+          "original": "ARCO-IRIS (1).png",
+          "arquivo": "unicornio/meninas/personagens/arco-iris-1.png",
+          "miniatura": "unicornio/meninas/personagens/miniaturas/arco-iris-1.webp"
+        },
+        {
+          "id": "arco-iris-2",
+          "nome": "Arco-íris 02",
+          "original": "ARCO-IRIS (2).png",
+          "arquivo": "unicornio/meninas/personagens/arco-iris-2.png",
+          "miniatura": "unicornio/meninas/personagens/miniaturas/arco-iris-2.webp"
+        },
+        {
+          "id": "arco-iris-3",
+          "nome": "Arco-íris 03",
+          "original": "ARCO-IRIS (3).png",
+          "arquivo": "unicornio/meninas/personagens/arco-iris-3.png",
+          "miniatura": "unicornio/meninas/personagens/miniaturas/arco-iris-3.webp"
+        },
+        {
+          "id": "unicornio-2",
+          "nome": "Unicórnio 02",
+          "original": "UNICORNIO (2).png",
+          "arquivo": "unicornio/meninas/personagens/unicornio-2.png",
+          "miniatura": "unicornio/meninas/personagens/miniaturas/unicornio-2.webp"
+        },
+        {
+          "id": "unicornio-3",
+          "nome": "Unicórnio 03",
+          "original": "UNICORNIO (3).png",
+          "arquivo": "unicornio/meninas/personagens/unicornio-3.png",
+          "miniatura": "unicornio/meninas/personagens/miniaturas/unicornio-3.webp"
+        },
+        {
+          "id": "unicornio-4",
+          "nome": "Unicórnio 04",
+          "original": "UNICORNIO (4).png",
+          "arquivo": "unicornio/meninas/personagens/unicornio-4.png",
+          "miniatura": "unicornio/meninas/personagens/miniaturas/unicornio-4.webp"
+        },
+        {
+          "id": "unicornio-5",
+          "nome": "Unicórnio 05",
+          "original": "UNICORNIO (5).png",
+          "arquivo": "unicornio/meninas/personagens/unicornio-5.png",
+          "miniatura": "unicornio/meninas/personagens/miniaturas/unicornio-5.webp"
+        },
+        {
+          "id": "unicornio-6",
+          "nome": "Unicórnio 06",
+          "original": "UNICORNIO (6).png",
+          "arquivo": "unicornio/meninas/personagens/unicornio-6.png",
+          "miniatura": "unicornio/meninas/personagens/miniaturas/unicornio-6.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-UNICORNIO",
+  "variantePadrao": "unicornio-meninas"
+}

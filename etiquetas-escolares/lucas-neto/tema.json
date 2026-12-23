@@ -1,0 +1,167 @@
+{
+  "id": "lucas-neto",
+  "nome": "Lucas Neto",
+  "variantes": [
+    {
+      "id": "lucas-neto-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Boogaloo",
+        "peso": 400,
+        "arquivo": "lucas-neto/meninos/fonte/boogaloo.ttf"
+      },
+      "personagem": "lucas-neto/meninos/personagem.png",
+      "fundos": {
+        "60x40": "lucas-neto/meninos/fundos/01/60x40.png",
+        "45x30": "lucas-neto/meninos/fundos/01/45x30.png",
+        "30x11": "lucas-neto/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDO (1).jpg",
+          "fundos": {
+            "60x40": "lucas-neto/meninos/fundos/01/60x40.png",
+            "45x30": "lucas-neto/meninos/fundos/01/45x30.png",
+            "30x11": "lucas-neto/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDO (2).png",
+          "fundos": {
+            "60x40": "lucas-neto/meninos/fundos/02/60x40.png",
+            "45x30": "lucas-neto/meninos/fundos/02/45x30.png",
+            "30x11": "lucas-neto/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDO (8).jpg",
+          "fundos": {
+            "60x40": "lucas-neto/meninos/fundos/03/60x40.png",
+            "45x30": "lucas-neto/meninos/fundos/03/45x30.png",
+            "30x11": "lucas-neto/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDO (4).jpg",
+          "fundos": {
+            "60x40": "lucas-neto/meninos/fundos/04/60x40.png",
+            "45x30": "lucas-neto/meninos/fundos/04/45x30.png",
+            "30x11": "lucas-neto/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDO (5).jpg",
+          "fundos": {
+            "60x40": "lucas-neto/meninos/fundos/05/60x40.png",
+            "45x30": "lucas-neto/meninos/fundos/05/45x30.png",
+            "30x11": "lucas-neto/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDO (6).jpg",
+          "fundos": {
+            "60x40": "lucas-neto/meninos/fundos/06/60x40.png",
+            "45x30": "lucas-neto/meninos/fundos/06/45x30.png",
+            "30x11": "lucas-neto/meninos/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDO (7).jpg",
+          "fundos": {
+            "60x40": "lucas-neto/meninos/fundos/07/60x40.png",
+            "45x30": "lucas-neto/meninos/fundos/07/45x30.png",
+            "30x11": "lucas-neto/meninos/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDO (2).jpg",
+          "fundos": {
+            "60x40": "lucas-neto/meninos/fundos/08/60x40.png",
+            "45x30": "lucas-neto/meninos/fundos/08/45x30.png",
+            "30x11": "lucas-neto/meninos/fundos/08/30x11.png"
+          }
+        },
+        {
+          "id": "09",
+          "original": "FUNDO (1).png",
+          "fundos": {
+            "60x40": "lucas-neto/meninos/fundos/09/60x40.png",
+            "45x30": "lucas-neto/meninos/fundos/09/45x30.png",
+            "30x11": "lucas-neto/meninos/fundos/09/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "LUCAS (1).png",
+      "personagemPadrao": "lucas-1",
+      "opcoesPersonagens": [
+        {
+          "id": "lucas-1",
+          "nome": "Lucas 01",
+          "original": "LUCAS (1).png",
+          "arquivo": "lucas-neto/meninos/personagens/lucas-1.png",
+          "miniatura": "lucas-neto/meninos/personagens/miniaturas/lucas-1.webp"
+        },
+        {
+          "id": "lucas-2",
+          "nome": "Lucas 02",
+          "original": "LUCAS (2).png",
+          "arquivo": "lucas-neto/meninos/personagens/lucas-2.png",
+          "miniatura": "lucas-neto/meninos/personagens/miniaturas/lucas-2.webp"
+        },
+        {
+          "id": "lucas-3",
+          "nome": "Lucas 03",
+          "original": "LUCAS (3).png",
+          "arquivo": "lucas-neto/meninos/personagens/lucas-3.png",
+          "miniatura": "lucas-neto/meninos/personagens/miniaturas/lucas-3.webp"
+        },
+        {
+          "id": "lucas-4",
+          "nome": "Lucas 04",
+          "original": "LUCAS (4).png",
+          "arquivo": "lucas-neto/meninos/personagens/lucas-4.png",
+          "miniatura": "lucas-neto/meninos/personagens/miniaturas/lucas-4.webp"
+        },
+        {
+          "id": "lucas-5",
+          "nome": "Lucas 05",
+          "original": "LUCAS (5).png",
+          "arquivo": "lucas-neto/meninos/personagens/lucas-5.png",
+          "miniatura": "lucas-neto/meninos/personagens/miniaturas/lucas-5.webp"
+        },
+        {
+          "id": "lucas-6",
+          "nome": "Lucas 06",
+          "original": "LUCAS (6).png",
+          "arquivo": "lucas-neto/meninos/personagens/lucas-6.png",
+          "miniatura": "lucas-neto/meninos/personagens/miniaturas/lucas-6.webp"
+        },
+        {
+          "id": "lucas-7",
+          "nome": "Lucas 07",
+          "original": "LUCAS (7).png",
+          "arquivo": "lucas-neto/meninos/personagens/lucas-7.png",
+          "miniatura": "lucas-neto/meninos/personagens/miniaturas/lucas-7.webp"
+        },
+        {
+          "id": "lucas-8",
+          "nome": "Lucas 08",
+          "original": "LUCAS (8).png",
+          "arquivo": "lucas-neto/meninos/personagens/lucas-8.png",
+          "miniatura": "lucas-neto/meninos/personagens/miniaturas/lucas-8.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-LUCAS-NETO",
+  "variantePadrao": "lucas-neto-meninos"
+}

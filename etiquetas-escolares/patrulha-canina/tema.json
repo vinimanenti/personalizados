@@ -1,0 +1,335 @@
+{
+  "id": "patrulha-canina",
+  "nome": "Patrulha Canina",
+  "variantes": [
+    {
+      "id": "patrulha-canina-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Baloo 2",
+        "peso": 800,
+        "arquivo": "patrulha-canina/meninas/fonte/baloo2-extrabold.ttf"
+      },
+      "personagem": "patrulha-canina/meninas/personagem.png",
+      "fundos": {
+        "60x40": "patrulha-canina/meninas/fundos/01/60x40.png",
+        "45x30": "patrulha-canina/meninas/fundos/01/45x30.png",
+        "30x11": "patrulha-canina/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDO (5).jpg",
+          "fundos": {
+            "60x40": "patrulha-canina/meninas/fundos/01/60x40.png",
+            "45x30": "patrulha-canina/meninas/fundos/01/45x30.png",
+            "30x11": "patrulha-canina/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (10).png",
+          "fundos": {
+            "60x40": "patrulha-canina/meninas/fundos/02/60x40.png",
+            "45x30": "patrulha-canina/meninas/fundos/02/45x30.png",
+            "30x11": "patrulha-canina/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (19).png",
+          "fundos": {
+            "60x40": "patrulha-canina/meninas/fundos/03/60x40.png",
+            "45x30": "patrulha-canina/meninas/fundos/03/45x30.png",
+            "30x11": "patrulha-canina/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (24).png",
+          "fundos": {
+            "60x40": "patrulha-canina/meninas/fundos/04/60x40.png",
+            "45x30": "patrulha-canina/meninas/fundos/04/45x30.png",
+            "30x11": "patrulha-canina/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (36).png",
+          "fundos": {
+            "60x40": "patrulha-canina/meninas/fundos/05/60x40.png",
+            "45x30": "patrulha-canina/meninas/fundos/05/45x30.png",
+            "30x11": "patrulha-canina/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (2).png",
+          "fundos": {
+            "60x40": "patrulha-canina/meninas/fundos/06/60x40.png",
+            "45x30": "patrulha-canina/meninas/fundos/06/45x30.png",
+            "30x11": "patrulha-canina/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDO (7).jpg",
+          "fundos": {
+            "60x40": "patrulha-canina/meninas/fundos/07/60x40.png",
+            "45x30": "patrulha-canina/meninas/fundos/07/45x30.png",
+            "30x11": "patrulha-canina/meninas/fundos/07/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "SKYE (1).png",
+      "personagemPadrao": "skye-1",
+      "opcoesPersonagens": [
+        {
+          "id": "skye-1",
+          "nome": "Skye 01",
+          "original": "SKYE (1).png",
+          "arquivo": "patrulha-canina/meninas/personagens/skye-1.png",
+          "miniatura": "patrulha-canina/meninas/personagens/miniaturas/skye-1.webp"
+        },
+        {
+          "id": "everest-1",
+          "nome": "Everest 01",
+          "original": "EVEREST (1).png",
+          "arquivo": "patrulha-canina/meninas/personagens/everest-1.png",
+          "miniatura": "patrulha-canina/meninas/personagens/miniaturas/everest-1.webp"
+        },
+        {
+          "id": "everest-2",
+          "nome": "Everest 02",
+          "original": "EVEREST (2).png",
+          "arquivo": "patrulha-canina/meninas/personagens/everest-2.png",
+          "miniatura": "patrulha-canina/meninas/personagens/miniaturas/everest-2.webp"
+        },
+        {
+          "id": "patrulha-2",
+          "nome": "Patrulha 02",
+          "original": "PATRULHA (2).png",
+          "arquivo": "patrulha-canina/meninas/personagens/patrulha-2.png",
+          "miniatura": "patrulha-canina/meninas/personagens/miniaturas/patrulha-2.webp"
+        },
+        {
+          "id": "patrulha-5",
+          "nome": "Patrulha 05",
+          "original": "PATRULHA (5).png",
+          "arquivo": "patrulha-canina/meninas/personagens/patrulha-5.png",
+          "miniatura": "patrulha-canina/meninas/personagens/miniaturas/patrulha-5.webp"
+        },
+        {
+          "id": "skye-2",
+          "nome": "Skye 02",
+          "original": "SKYE (2).png",
+          "arquivo": "patrulha-canina/meninas/personagens/skye-2.png",
+          "miniatura": "patrulha-canina/meninas/personagens/miniaturas/skye-2.webp"
+        },
+        {
+          "id": "skye-3",
+          "nome": "Skye 03",
+          "original": "SKYE (3).png",
+          "arquivo": "patrulha-canina/meninas/personagens/skye-3.png",
+          "miniatura": "patrulha-canina/meninas/personagens/miniaturas/skye-3.webp"
+        }
+      ]
+    },
+    {
+      "id": "patrulha-canina-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Baloo 2",
+        "peso": 800,
+        "arquivo": "patrulha-canina/meninos/fonte/baloo2-extrabold.ttf"
+      },
+      "personagem": "patrulha-canina/meninos/personagem.png",
+      "fundos": {
+        "60x40": "patrulha-canina/meninos/fundos/01/60x40.png",
+        "45x30": "patrulha-canina/meninos/fundos/01/45x30.png",
+        "30x11": "patrulha-canina/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDO (6).jpg",
+          "fundos": {
+            "60x40": "patrulha-canina/meninos/fundos/01/60x40.png",
+            "45x30": "patrulha-canina/meninos/fundos/01/45x30.png",
+            "30x11": "patrulha-canina/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDO (1).jpg",
+          "fundos": {
+            "60x40": "patrulha-canina/meninos/fundos/02/60x40.png",
+            "45x30": "patrulha-canina/meninos/fundos/02/45x30.png",
+            "30x11": "patrulha-canina/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDO (2).jpg",
+          "fundos": {
+            "60x40": "patrulha-canina/meninos/fundos/03/60x40.png",
+            "45x30": "patrulha-canina/meninos/fundos/03/45x30.png",
+            "30x11": "patrulha-canina/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDO (3).jpg",
+          "fundos": {
+            "60x40": "patrulha-canina/meninos/fundos/04/60x40.png",
+            "45x30": "patrulha-canina/meninos/fundos/04/45x30.png",
+            "30x11": "patrulha-canina/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDO (4).jpg",
+          "fundos": {
+            "60x40": "patrulha-canina/meninos/fundos/05/60x40.png",
+            "45x30": "patrulha-canina/meninos/fundos/05/45x30.png",
+            "30x11": "patrulha-canina/meninos/fundos/05/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "CHASE (1).png",
+      "personagemPadrao": "chase-1",
+      "opcoesPersonagens": [
+        {
+          "id": "chase-1",
+          "nome": "Chase 01",
+          "original": "CHASE (1).png",
+          "arquivo": "patrulha-canina/meninos/personagens/chase-1.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/chase-1.webp"
+        },
+        {
+          "id": "chase-2",
+          "nome": "Chase 02",
+          "original": "CHASE (2).png",
+          "arquivo": "patrulha-canina/meninos/personagens/chase-2.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/chase-2.webp"
+        },
+        {
+          "id": "marshall-1",
+          "nome": "Marshall 01",
+          "original": "MARSHALL (1).png",
+          "arquivo": "patrulha-canina/meninos/personagens/marshall-1.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/marshall-1.webp"
+        },
+        {
+          "id": "marshall-2",
+          "nome": "Marshall 02",
+          "original": "MARSHALL (2).png",
+          "arquivo": "patrulha-canina/meninos/personagens/marshall-2.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/marshall-2.webp"
+        },
+        {
+          "id": "patrulha-1",
+          "nome": "Patrulha 01",
+          "original": "PATRULHA (1).png",
+          "arquivo": "patrulha-canina/meninos/personagens/patrulha-1.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/patrulha-1.webp"
+        },
+        {
+          "id": "patrulha-2",
+          "nome": "Patrulha 02",
+          "original": "PATRULHA (2).png",
+          "arquivo": "patrulha-canina/meninos/personagens/patrulha-2.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/patrulha-2.webp"
+        },
+        {
+          "id": "patrulha-3",
+          "nome": "Patrulha 03",
+          "original": "PATRULHA (3).png",
+          "arquivo": "patrulha-canina/meninos/personagens/patrulha-3.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/patrulha-3.webp"
+        },
+        {
+          "id": "patrulha-4",
+          "nome": "Patrulha 04",
+          "original": "PATRULHA (4).png",
+          "arquivo": "patrulha-canina/meninos/personagens/patrulha-4.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/patrulha-4.webp"
+        },
+        {
+          "id": "patrulha-6",
+          "nome": "Patrulha 06",
+          "original": "PATRULHA (6).png",
+          "arquivo": "patrulha-canina/meninos/personagens/patrulha-6.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/patrulha-6.webp"
+        },
+        {
+          "id": "patrulha-7",
+          "nome": "Patrulha 07",
+          "original": "PATRULHA (7).png",
+          "arquivo": "patrulha-canina/meninos/personagens/patrulha-7.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/patrulha-7.webp"
+        },
+        {
+          "id": "rocky-1",
+          "nome": "Rocky 01",
+          "original": "ROCKY (1).png",
+          "arquivo": "patrulha-canina/meninos/personagens/rocky-1.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/rocky-1.webp"
+        },
+        {
+          "id": "rocky-2",
+          "nome": "Rocky 02",
+          "original": "ROCKY (2).png",
+          "arquivo": "patrulha-canina/meninos/personagens/rocky-2.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/rocky-2.webp"
+        },
+        {
+          "id": "rubble-1",
+          "nome": "Rubble 01",
+          "original": "RUBBLE (1).png",
+          "arquivo": "patrulha-canina/meninos/personagens/rubble-1.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/rubble-1.webp"
+        },
+        {
+          "id": "rubble-2",
+          "nome": "Rubble 02",
+          "original": "RUBBLE (2).png",
+          "arquivo": "patrulha-canina/meninos/personagens/rubble-2.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/rubble-2.webp"
+        },
+        {
+          "id": "paw-patrol-ryder-1",
+          "nome": "Ryder 01",
+          "original": "Paw Patrol - Ryder   (1).png",
+          "arquivo": "patrulha-canina/meninos/personagens/paw-patrol-ryder-1.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/paw-patrol-ryder-1.webp"
+        },
+        {
+          "id": "paw-patrol-ryder-5",
+          "nome": "Ryder 05",
+          "original": "Paw Patrol - Ryder   (5).png",
+          "arquivo": "patrulha-canina/meninos/personagens/paw-patrol-ryder-5.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/paw-patrol-ryder-5.webp"
+        },
+        {
+          "id": "zuma-1",
+          "nome": "Zuma 01",
+          "original": "ZUMA (1).png",
+          "arquivo": "patrulha-canina/meninos/personagens/zuma-1.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/zuma-1.webp"
+        },
+        {
+          "id": "zuma-2",
+          "nome": "Zuma 02",
+          "original": "ZUMA (2).png",
+          "arquivo": "patrulha-canina/meninos/personagens/zuma-2.png",
+          "miniatura": "patrulha-canina/meninos/personagens/miniaturas/zuma-2.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-PATRULHA-CANINA",
+  "variantePadrao": "patrulha-canina-meninos"
+}

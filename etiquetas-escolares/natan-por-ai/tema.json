@@ -1,0 +1,90 @@
+{
+  "id": "natan-por-ai",
+  "nome": "Natan por Aí",
+  "variantes": [
+    {
+      "id": "natan-por-ai-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Boogaloo",
+        "peso": 400,
+        "arquivo": "natan-por-ai/meninos/fonte/boogaloo.ttf"
+      },
+      "personagem": "natan-por-ai/meninos/personagem.png",
+      "fundos": {
+        "60x40": "natan-por-ai/meninos/fundos/01/60x40.png",
+        "45x30": "natan-por-ai/meninos/fundos/01/45x30.png",
+        "30x11": "natan-por-ai/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (50).png",
+          "fundos": {
+            "60x40": "natan-por-ai/meninos/fundos/01/60x40.png",
+            "45x30": "natan-por-ai/meninos/fundos/01/45x30.png",
+            "30x11": "natan-por-ai/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (26).png",
+          "fundos": {
+            "60x40": "natan-por-ai/meninos/fundos/02/60x40.png",
+            "45x30": "natan-por-ai/meninos/fundos/02/45x30.png",
+            "30x11": "natan-por-ai/meninos/fundos/02/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "18.png",
+      "personagemPadrao": "18",
+      "opcoesPersonagens": [
+        {
+          "id": "18",
+          "nome": "Natan por Aí 18",
+          "original": "18.png",
+          "arquivo": "natan-por-ai/meninos/personagens/18.png",
+          "miniatura": "natan-por-ai/meninos/personagens/miniaturas/18.webp"
+        },
+        {
+          "id": "17",
+          "nome": "Natan por Aí 17",
+          "original": "17.png",
+          "arquivo": "natan-por-ai/meninos/personagens/17.png",
+          "miniatura": "natan-por-ai/meninos/personagens/miniaturas/17.webp"
+        },
+        {
+          "id": "19",
+          "nome": "Natan por Aí 19",
+          "original": "19.png",
+          "arquivo": "natan-por-ai/meninos/personagens/19.png",
+          "miniatura": "natan-por-ai/meninos/personagens/miniaturas/19.webp"
+        },
+        {
+          "id": "20",
+          "nome": "Natan por Aí 20",
+          "original": "20.png",
+          "arquivo": "natan-por-ai/meninos/personagens/20.png",
+          "miniatura": "natan-por-ai/meninos/personagens/miniaturas/20.webp"
+        },
+        {
+          "id": "21",
+          "nome": "Natan por Aí 21",
+          "original": "21.png",
+          "arquivo": "natan-por-ai/meninos/personagens/21.png",
+          "miniatura": "natan-por-ai/meninos/personagens/miniaturas/21.webp"
+        },
+        {
+          "id": "22",
+          "nome": "Natan por Aí 22",
+          "original": "22.png",
+          "arquivo": "natan-por-ai/meninos/personagens/22.png",
+          "miniatura": "natan-por-ai/meninos/personagens/miniaturas/22.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-NATAN-POR-AI",
+  "variantePadrao": "natan-por-ai-meninos"
+}

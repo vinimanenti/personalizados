@@ -1,0 +1,207 @@
+{
+  "id": "pokemon",
+  "nome": "Pokémon",
+  "variantes": [
+    {
+      "id": "pokemon-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Lilita One",
+        "peso": 400,
+        "arquivo": "pokemon/meninos/fonte/lilitaone.ttf"
+      },
+      "personagem": "pokemon/meninos/personagem.png",
+      "fundos": {
+        "60x40": "pokemon/meninos/fundos/01/60x40.png",
+        "45x30": "pokemon/meninos/fundos/01/45x30.png",
+        "30x11": "pokemon/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (35).png",
+          "fundos": {
+            "60x40": "pokemon/meninos/fundos/01/60x40.png",
+            "45x30": "pokemon/meninos/fundos/01/45x30.png",
+            "30x11": "pokemon/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (20).png",
+          "fundos": {
+            "60x40": "pokemon/meninos/fundos/02/60x40.png",
+            "45x30": "pokemon/meninos/fundos/02/45x30.png",
+            "30x11": "pokemon/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (26).png",
+          "fundos": {
+            "60x40": "pokemon/meninos/fundos/03/60x40.png",
+            "45x30": "pokemon/meninos/fundos/03/45x30.png",
+            "30x11": "pokemon/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (31).png",
+          "fundos": {
+            "60x40": "pokemon/meninos/fundos/04/60x40.png",
+            "45x30": "pokemon/meninos/fundos/04/45x30.png",
+            "30x11": "pokemon/meninos/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS-MENINOS (33).png",
+          "fundos": {
+            "60x40": "pokemon/meninos/fundos/05/60x40.png",
+            "45x30": "pokemon/meninos/fundos/05/45x30.png",
+            "30x11": "pokemon/meninos/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS-MENINOS (34).png",
+          "fundos": {
+            "60x40": "pokemon/meninos/fundos/06/60x40.png",
+            "45x30": "pokemon/meninos/fundos/06/45x30.png",
+            "30x11": "pokemon/meninos/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS-MENINOS (36).png",
+          "fundos": {
+            "60x40": "pokemon/meninos/fundos/07/60x40.png",
+            "45x30": "pokemon/meninos/fundos/07/45x30.png",
+            "30x11": "pokemon/meninos/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS-MENINOS (38).png",
+          "fundos": {
+            "60x40": "pokemon/meninos/fundos/08/60x40.png",
+            "45x30": "pokemon/meninos/fundos/08/45x30.png",
+            "30x11": "pokemon/meninos/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "POKEMON (1).png",
+      "personagemPadrao": "pokemon-1",
+      "opcoesPersonagens": [
+        {
+          "id": "pokemon-1",
+          "nome": "Pokémon 01",
+          "original": "POKEMON (1).png",
+          "arquivo": "pokemon/meninos/personagens/pokemon-1.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pokemon-1.webp"
+        },
+        {
+          "id": "pok-1",
+          "nome": "Pokémon • série B 01",
+          "original": "POK (1).png",
+          "arquivo": "pokemon/meninos/personagens/pok-1.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pok-1.webp"
+        },
+        {
+          "id": "pok-2",
+          "nome": "Pokémon • série B 02",
+          "original": "POK (2).png",
+          "arquivo": "pokemon/meninos/personagens/pok-2.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pok-2.webp"
+        },
+        {
+          "id": "pok-3",
+          "nome": "Pokémon • série B 03",
+          "original": "POK (3).png",
+          "arquivo": "pokemon/meninos/personagens/pok-3.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pok-3.webp"
+        },
+        {
+          "id": "pok-4",
+          "nome": "Pokémon • série B 04",
+          "original": "POK (4).png",
+          "arquivo": "pokemon/meninos/personagens/pok-4.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pok-4.webp"
+        },
+        {
+          "id": "pok-5",
+          "nome": "Pokémon • série B 05",
+          "original": "POK (5).png",
+          "arquivo": "pokemon/meninos/personagens/pok-5.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pok-5.webp"
+        },
+        {
+          "id": "pok-6",
+          "nome": "Pokémon • série B 06",
+          "original": "POK (6).png",
+          "arquivo": "pokemon/meninos/personagens/pok-6.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pok-6.webp"
+        },
+        {
+          "id": "pok-7",
+          "nome": "Pokémon • série B 07",
+          "original": "POK (7).png",
+          "arquivo": "pokemon/meninos/personagens/pok-7.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pok-7.webp"
+        },
+        {
+          "id": "pokemon-2",
+          "nome": "Pokémon 02",
+          "original": "POKEMON (2).png",
+          "arquivo": "pokemon/meninos/personagens/pokemon-2.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pokemon-2.webp"
+        },
+        {
+          "id": "pokemon-3",
+          "nome": "Pokémon 03",
+          "original": "POKEMON (3).png",
+          "arquivo": "pokemon/meninos/personagens/pokemon-3.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pokemon-3.webp"
+        },
+        {
+          "id": "pokemon-4",
+          "nome": "Pokémon 04",
+          "original": "POKEMON (4).png",
+          "arquivo": "pokemon/meninos/personagens/pokemon-4.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pokemon-4.webp"
+        },
+        {
+          "id": "pokemon-5",
+          "nome": "Pokémon 05",
+          "original": "POKEMON (5).png",
+          "arquivo": "pokemon/meninos/personagens/pokemon-5.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pokemon-5.webp"
+        },
+        {
+          "id": "pokemon-6",
+          "nome": "Pokémon 06",
+          "original": "POKEMON (6).png",
+          "arquivo": "pokemon/meninos/personagens/pokemon-6.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pokemon-6.webp"
+        },
+        {
+          "id": "pokemon-7",
+          "nome": "Pokémon 07",
+          "original": "POKEMON (7).png",
+          "arquivo": "pokemon/meninos/personagens/pokemon-7.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pokemon-7.webp"
+        },
+        {
+          "id": "pokemon-8",
+          "nome": "Pokémon 08",
+          "original": "POKEMON (8).png",
+          "arquivo": "pokemon/meninos/personagens/pokemon-8.png",
+          "miniatura": "pokemon/meninos/personagens/miniaturas/pokemon-8.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-POKEMON",
+  "variantePadrao": "pokemon-meninos"
+}

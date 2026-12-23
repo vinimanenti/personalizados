@@ -1,0 +1,505 @@
+{
+  "id": "bts-bt21",
+  "nome": "BTS - BT21",
+  "variantes": [
+    {
+      "id": "bts-bt21-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Coiny",
+        "peso": 400,
+        "arquivo": "bts-bt21/meninas/fonte/coiny.ttf"
+      },
+      "personagem": "bts-bt21/meninas/personagem.png",
+      "fundos": {
+        "60x40": "bts-bt21/meninas/fundos/01/60x40.png",
+        "45x30": "bts-bt21/meninas/fundos/01/45x30.png",
+        "30x11": "bts-bt21/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (48).png",
+          "fundos": {
+            "60x40": "bts-bt21/meninas/fundos/01/60x40.png",
+            "45x30": "bts-bt21/meninas/fundos/01/45x30.png",
+            "30x11": "bts-bt21/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (44).png",
+          "fundos": {
+            "60x40": "bts-bt21/meninas/fundos/02/60x40.png",
+            "45x30": "bts-bt21/meninas/fundos/02/45x30.png",
+            "30x11": "bts-bt21/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (45).png",
+          "fundos": {
+            "60x40": "bts-bt21/meninas/fundos/03/60x40.png",
+            "45x30": "bts-bt21/meninas/fundos/03/45x30.png",
+            "30x11": "bts-bt21/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (47).png",
+          "fundos": {
+            "60x40": "bts-bt21/meninas/fundos/04/60x40.png",
+            "45x30": "bts-bt21/meninas/fundos/04/45x30.png",
+            "30x11": "bts-bt21/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (25).png",
+          "fundos": {
+            "60x40": "bts-bt21/meninas/fundos/05/60x40.png",
+            "45x30": "bts-bt21/meninas/fundos/05/45x30.png",
+            "30x11": "bts-bt21/meninas/fundos/05/30x11.png"
+          }
+        },
+        {
+          "id": "06",
+          "original": "FUNDOS MENINAS (37).png",
+          "fundos": {
+            "60x40": "bts-bt21/meninas/fundos/06/60x40.png",
+            "45x30": "bts-bt21/meninas/fundos/06/45x30.png",
+            "30x11": "bts-bt21/meninas/fundos/06/30x11.png"
+          }
+        },
+        {
+          "id": "07",
+          "original": "FUNDOS MENINAS (38).png",
+          "fundos": {
+            "60x40": "bts-bt21/meninas/fundos/07/60x40.png",
+            "45x30": "bts-bt21/meninas/fundos/07/45x30.png",
+            "30x11": "bts-bt21/meninas/fundos/07/30x11.png"
+          }
+        },
+        {
+          "id": "08",
+          "original": "FUNDOS MENINAS (39).png",
+          "fundos": {
+            "60x40": "bts-bt21/meninas/fundos/08/60x40.png",
+            "45x30": "bts-bt21/meninas/fundos/08/45x30.png",
+            "30x11": "bts-bt21/meninas/fundos/08/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "BT21 (1).png",
+      "personagemPadrao": "bt21-1",
+      "opcoesPersonagens": [
+        {
+          "id": "bt21-1",
+          "nome": "BT21 01",
+          "original": "BT21 (1).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-1.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-1.webp"
+        },
+        {
+          "id": "army-1",
+          "nome": "ARMY 01",
+          "original": "ARMY (1).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-1.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-1.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-2",
+          "nome": "ARMY 02",
+          "original": "ARMY (2).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-2.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-2.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-3",
+          "nome": "ARMY 03",
+          "original": "ARMY (3).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-3.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-3.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-4",
+          "nome": "ARMY 04",
+          "original": "ARMY (4).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-4.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-4.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-5",
+          "nome": "ARMY 05",
+          "original": "ARMY (5).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-5.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-5.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-6",
+          "nome": "ARMY 06",
+          "original": "ARMY (6).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-6.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-6.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-7",
+          "nome": "ARMY 07",
+          "original": "ARMY (7).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-7.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-7.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-8",
+          "nome": "ARMY 08",
+          "original": "ARMY (8).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-8.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-8.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-9",
+          "nome": "ARMY 09",
+          "original": "ARMY (9).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-9.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-9.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-10",
+          "nome": "ARMY 10",
+          "original": "ARMY (10).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-10.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-10.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "army-11",
+          "nome": "ARMY 11",
+          "original": "ARMY (11).png",
+          "arquivo": "bts-bt21/meninas/personagens/army-11.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/army-11.webp",
+          "grupo": "ARMY"
+        },
+        {
+          "id": "bt21-2",
+          "nome": "BT21 02",
+          "original": "BT21 (2).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-2.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-2.webp"
+        },
+        {
+          "id": "bt21-3",
+          "nome": "BT21 03",
+          "original": "BT21 (3).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-3.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-3.webp"
+        },
+        {
+          "id": "bt21-4",
+          "nome": "BT21 04",
+          "original": "BT21 (4).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-4.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-4.webp"
+        },
+        {
+          "id": "bt21-5",
+          "nome": "BT21 05",
+          "original": "BT21 (5).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-5.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-5.webp"
+        },
+        {
+          "id": "bt21-6",
+          "nome": "BT21 06",
+          "original": "BT21 (6).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-6.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-6.webp"
+        },
+        {
+          "id": "bt21-7",
+          "nome": "BT21 07",
+          "original": "BT21 (7).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-7.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-7.webp"
+        },
+        {
+          "id": "bt21-8",
+          "nome": "BT21 08",
+          "original": "BT21 (8).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-8.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-8.webp"
+        },
+        {
+          "id": "bt21-9",
+          "nome": "BT21 09",
+          "original": "BT21 (9).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-9.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-9.webp"
+        },
+        {
+          "id": "bt21-10",
+          "nome": "BT21 10",
+          "original": "BT21 (10).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-10.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-10.webp"
+        },
+        {
+          "id": "bt21-11",
+          "nome": "BT21 11",
+          "original": "BT21 (11).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-11.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-11.webp"
+        },
+        {
+          "id": "bt21-12",
+          "nome": "BT21 12",
+          "original": "BT21 (12).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-12.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-12.webp"
+        },
+        {
+          "id": "bt21-13",
+          "nome": "BT21 13",
+          "original": "BT21 (13).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-13.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-13.webp"
+        },
+        {
+          "id": "bt21-14",
+          "nome": "BT21 14",
+          "original": "BT21 (14).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-14.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-14.webp"
+        },
+        {
+          "id": "bt21-15",
+          "nome": "BT21 15",
+          "original": "BT21 (15).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-15.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-15.webp"
+        },
+        {
+          "id": "bt21-16",
+          "nome": "BT21 16",
+          "original": "BT21 (16).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-16.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-16.webp"
+        },
+        {
+          "id": "bt21-17",
+          "nome": "BT21 17",
+          "original": "BT21 (17).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-17.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-17.webp"
+        },
+        {
+          "id": "bt21-18",
+          "nome": "BT21 18",
+          "original": "BT21 (18).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-18.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-18.webp"
+        },
+        {
+          "id": "bt21-19",
+          "nome": "BT21 19",
+          "original": "BT21 (19).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-19.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-19.webp"
+        },
+        {
+          "id": "bt21-20",
+          "nome": "BT21 20",
+          "original": "BT21 (20).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-20.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-20.webp"
+        },
+        {
+          "id": "bt21-21",
+          "nome": "BT21 21",
+          "original": "BT21 (21).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-21.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-21.webp"
+        },
+        {
+          "id": "bt21-22",
+          "nome": "BT21 22",
+          "original": "BT21 (22).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-22.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-22.webp"
+        },
+        {
+          "id": "bt21-23",
+          "nome": "BT21 23",
+          "original": "BT21 (23).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-23.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-23.webp"
+        },
+        {
+          "id": "bt21-24",
+          "nome": "BT21 24",
+          "original": "BT21 (24).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-24.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-24.webp"
+        },
+        {
+          "id": "bt21-25",
+          "nome": "BT21 25",
+          "original": "BT21 (25).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-25.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-25.webp"
+        },
+        {
+          "id": "bt21-26",
+          "nome": "BT21 26",
+          "original": "BT21 (26).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-26.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-26.webp"
+        },
+        {
+          "id": "bt21-27",
+          "nome": "BT21 27",
+          "original": "BT21 (27).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-27.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-27.webp"
+        },
+        {
+          "id": "bt21-28",
+          "nome": "BT21 28",
+          "original": "BT21 (28).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-28.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-28.webp"
+        },
+        {
+          "id": "bt21-29",
+          "nome": "BT21 29",
+          "original": "BT21 (29).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-29.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-29.webp"
+        },
+        {
+          "id": "bt21-30",
+          "nome": "BT21 30",
+          "original": "BT21 (30).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-30.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-30.webp"
+        },
+        {
+          "id": "bt21-31",
+          "nome": "BT21 31",
+          "original": "BT21 (31).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-31.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-31.webp"
+        },
+        {
+          "id": "bt21-32",
+          "nome": "BT21 32",
+          "original": "BT21 (32).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-32.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-32.webp"
+        },
+        {
+          "id": "bt21-33",
+          "nome": "BT21 33",
+          "original": "BT21 (33).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-33.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-33.webp"
+        },
+        {
+          "id": "bt21-34",
+          "nome": "BT21 34",
+          "original": "BT21 (34).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-34.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-34.webp"
+        },
+        {
+          "id": "bt21-35",
+          "nome": "BT21 35",
+          "original": "BT21 (35).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-35.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-35.webp"
+        },
+        {
+          "id": "bt21-36",
+          "nome": "BT21 36",
+          "original": "BT21 (36).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-36.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-36.webp"
+        },
+        {
+          "id": "bt21-37",
+          "nome": "BT21 37",
+          "original": "BT21 (37).png",
+          "arquivo": "bts-bt21/meninas/personagens/bt21-37.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bt21-37.webp"
+        },
+        {
+          "id": "bts-1",
+          "nome": "BTS 01",
+          "original": "BTS (1).png",
+          "arquivo": "bts-bt21/meninas/personagens/bts-1.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bts-1.webp"
+        },
+        {
+          "id": "bts-2",
+          "nome": "BTS 02",
+          "original": "BTS (2).png",
+          "arquivo": "bts-bt21/meninas/personagens/bts-2.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bts-2.webp"
+        },
+        {
+          "id": "bts-3",
+          "nome": "BTS 03",
+          "original": "BTS (3).png",
+          "arquivo": "bts-bt21/meninas/personagens/bts-3.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bts-3.webp"
+        },
+        {
+          "id": "bts-4",
+          "nome": "BTS 04",
+          "original": "BTS (4).png",
+          "arquivo": "bts-bt21/meninas/personagens/bts-4.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bts-4.webp"
+        },
+        {
+          "id": "bts-5",
+          "nome": "BTS 05",
+          "original": "BTS (5).png",
+          "arquivo": "bts-bt21/meninas/personagens/bts-5.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bts-5.webp"
+        },
+        {
+          "id": "bts-6",
+          "nome": "BTS 06",
+          "original": "BTS (6).png",
+          "arquivo": "bts-bt21/meninas/personagens/bts-6.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/bts-6.webp"
+        },
+        {
+          "id": "logo-1",
+          "nome": "Logo 01",
+          "original": "LOGO (1).png",
+          "arquivo": "bts-bt21/meninas/personagens/logo-1.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/logo-1.webp"
+        },
+        {
+          "id": "logo-2",
+          "nome": "Logo 02",
+          "original": "LOGO (2).png",
+          "arquivo": "bts-bt21/meninas/personagens/logo-2.png",
+          "miniatura": "bts-bt21/meninas/personagens/miniaturas/logo-2.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BTS-BT21",
+  "variantePadrao": "bts-bt21-meninas"
+}

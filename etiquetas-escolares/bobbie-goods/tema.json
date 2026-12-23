@@ -1,0 +1,83 @@
+{
+  "id": "bobbie-goods",
+  "nome": "Bobbie Goods",
+  "variantes": [
+    {
+      "id": "bobbie-goods-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "Chewy",
+        "peso": 400,
+        "arquivo": "bobbie-goods/meninas/fonte/chewy.ttf"
+      },
+      "personagem": "bobbie-goods/meninas/personagem.png",
+      "fundos": {
+        "60x40": "bobbie-goods/meninas/fundos/01/60x40.png",
+        "45x30": "bobbie-goods/meninas/fundos/01/45x30.png",
+        "30x11": "bobbie-goods/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (18).png",
+          "fundos": {
+            "60x40": "bobbie-goods/meninas/fundos/01/60x40.png",
+            "45x30": "bobbie-goods/meninas/fundos/01/45x30.png",
+            "30x11": "bobbie-goods/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (19).png",
+          "fundos": {
+            "60x40": "bobbie-goods/meninas/fundos/02/60x40.png",
+            "45x30": "bobbie-goods/meninas/fundos/02/45x30.png",
+            "30x11": "bobbie-goods/meninas/fundos/02/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "BOBBIE (1).png",
+      "personagemPadrao": "bobbie-1",
+      "opcoesPersonagens": [
+        {
+          "id": "bobbie-1",
+          "nome": "Bobbie Goods 01",
+          "original": "BOBBIE (1).png",
+          "arquivo": "bobbie-goods/meninas/personagens/bobbie-1.png",
+          "miniatura": "bobbie-goods/meninas/personagens/miniaturas/bobbie-1.webp"
+        },
+        {
+          "id": "bobbie-2",
+          "nome": "Bobbie Goods 02",
+          "original": "BOBBIE (2).png",
+          "arquivo": "bobbie-goods/meninas/personagens/bobbie-2.png",
+          "miniatura": "bobbie-goods/meninas/personagens/miniaturas/bobbie-2.webp"
+        },
+        {
+          "id": "bobbie-3",
+          "nome": "Bobbie Goods 03",
+          "original": "BOBBIE (3).png",
+          "arquivo": "bobbie-goods/meninas/personagens/bobbie-3.png",
+          "miniatura": "bobbie-goods/meninas/personagens/miniaturas/bobbie-3.webp"
+        },
+        {
+          "id": "bobbie-4",
+          "nome": "Bobbie Goods 04",
+          "original": "BOBBIE (4).png",
+          "arquivo": "bobbie-goods/meninas/personagens/bobbie-4.png",
+          "miniatura": "bobbie-goods/meninas/personagens/miniaturas/bobbie-4.webp"
+        },
+        {
+          "id": "bobbie-5",
+          "nome": "Bobbie Goods 05",
+          "original": "BOBBIE (5).png",
+          "arquivo": "bobbie-goods/meninas/personagens/bobbie-5.png",
+          "miniatura": "bobbie-goods/meninas/personagens/miniaturas/bobbie-5.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-BOBBIE-GOODS",
+  "variantePadrao": "bobbie-goods-meninas"
+}

@@ -1,0 +1,147 @@
+{
+  "id": "67-six-seven",
+  "nome": "67 Six Seven",
+  "variantes": [
+    {
+      "id": "67-six-seven-meninas",
+      "categoria": "meninas",
+      "fonte": {
+        "familia": "DynaPuff",
+        "peso": 600,
+        "arquivo": "67-six-seven/meninas/fonte/dynapuff-600.ttf"
+      },
+      "personagem": "67-six-seven/meninas/personagem.png",
+      "fundos": {
+        "60x40": "67-six-seven/meninas/fundos/01/60x40.png",
+        "45x30": "67-six-seven/meninas/fundos/01/45x30.png",
+        "30x11": "67-six-seven/meninas/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS MENINAS (50).png",
+          "fundos": {
+            "60x40": "67-six-seven/meninas/fundos/01/60x40.png",
+            "45x30": "67-six-seven/meninas/fundos/01/45x30.png",
+            "30x11": "67-six-seven/meninas/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS MENINAS (44).png",
+          "fundos": {
+            "60x40": "67-six-seven/meninas/fundos/02/60x40.png",
+            "45x30": "67-six-seven/meninas/fundos/02/45x30.png",
+            "30x11": "67-six-seven/meninas/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS MENINAS (45).png",
+          "fundos": {
+            "60x40": "67-six-seven/meninas/fundos/03/60x40.png",
+            "45x30": "67-six-seven/meninas/fundos/03/45x30.png",
+            "30x11": "67-six-seven/meninas/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS MENINAS (47).png",
+          "fundos": {
+            "60x40": "67-six-seven/meninas/fundos/04/60x40.png",
+            "45x30": "67-six-seven/meninas/fundos/04/45x30.png",
+            "30x11": "67-six-seven/meninas/fundos/04/30x11.png"
+          }
+        },
+        {
+          "id": "05",
+          "original": "FUNDOS MENINAS (37).png",
+          "fundos": {
+            "60x40": "67-six-seven/meninas/fundos/05/60x40.png",
+            "45x30": "67-six-seven/meninas/fundos/05/45x30.png",
+            "30x11": "67-six-seven/meninas/fundos/05/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "SIX-SEVEN (2).png",
+      "personagemPadrao": "six-seven-2",
+      "opcoesPersonagens": [
+        {
+          "id": "six-seven-2",
+          "nome": "67 Six Seven 02",
+          "original": "SIX-SEVEN (2).png",
+          "arquivo": "67-six-seven/meninas/personagens/six-seven-2.png",
+          "miniatura": "67-six-seven/meninas/personagens/miniaturas/six-seven-2.webp"
+        }
+      ]
+    },
+    {
+      "id": "67-six-seven-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "DynaPuff",
+        "peso": 600,
+        "arquivo": "67-six-seven/meninos/fonte/dynapuff-600.ttf"
+      },
+      "personagem": "67-six-seven/meninos/personagem.png",
+      "fundos": {
+        "60x40": "67-six-seven/meninos/fundos/01/60x40.png",
+        "45x30": "67-six-seven/meninos/fundos/01/45x30.png",
+        "30x11": "67-six-seven/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (1).png",
+          "fundos": {
+            "60x40": "67-six-seven/meninos/fundos/01/60x40.png",
+            "45x30": "67-six-seven/meninos/fundos/01/45x30.png",
+            "30x11": "67-six-seven/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (20).png",
+          "fundos": {
+            "60x40": "67-six-seven/meninos/fundos/02/60x40.png",
+            "45x30": "67-six-seven/meninos/fundos/02/45x30.png",
+            "30x11": "67-six-seven/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (49).png",
+          "fundos": {
+            "60x40": "67-six-seven/meninos/fundos/03/60x40.png",
+            "45x30": "67-six-seven/meninos/fundos/03/45x30.png",
+            "30x11": "67-six-seven/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDO (2).png",
+          "fundos": {
+            "60x40": "67-six-seven/meninos/fundos/04/60x40.png",
+            "45x30": "67-six-seven/meninos/fundos/04/45x30.png",
+            "30x11": "67-six-seven/meninos/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "SIX-SEVEN (1).png",
+      "personagemPadrao": "six-seven-1",
+      "opcoesPersonagens": [
+        {
+          "id": "six-seven-1",
+          "nome": "67 Six Seven 01",
+          "original": "SIX-SEVEN (1).png",
+          "arquivo": "67-six-seven/meninos/personagens/six-seven-1.png",
+          "miniatura": "67-six-seven/meninos/personagens/miniaturas/six-seven-1.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-67-SIX-SEVEN",
+  "variantePadrao": "67-six-seven-meninos"
+}

@@ -1,0 +1,129 @@
+{
+  "id": "enaldinho",
+  "nome": "Enaldinho",
+  "variantes": [
+    {
+      "id": "enaldinho-meninos",
+      "categoria": "meninos",
+      "fonte": {
+        "familia": "Boogaloo",
+        "peso": 400,
+        "arquivo": "enaldinho/meninos/fonte/boogaloo.ttf"
+      },
+      "personagem": "enaldinho/meninos/personagem.png",
+      "fundos": {
+        "60x40": "enaldinho/meninos/fundos/01/60x40.png",
+        "45x30": "enaldinho/meninos/fundos/01/45x30.png",
+        "30x11": "enaldinho/meninos/fundos/01/30x11.png"
+      },
+      "fundoPadrao": "01",
+      "opcoesFundos": [
+        {
+          "id": "01",
+          "original": "FUNDOS-MENINOS (25).png",
+          "fundos": {
+            "60x40": "enaldinho/meninos/fundos/01/60x40.png",
+            "45x30": "enaldinho/meninos/fundos/01/45x30.png",
+            "30x11": "enaldinho/meninos/fundos/01/30x11.png"
+          }
+        },
+        {
+          "id": "02",
+          "original": "FUNDOS-MENINOS (22).png",
+          "fundos": {
+            "60x40": "enaldinho/meninos/fundos/02/60x40.png",
+            "45x30": "enaldinho/meninos/fundos/02/45x30.png",
+            "30x11": "enaldinho/meninos/fundos/02/30x11.png"
+          }
+        },
+        {
+          "id": "03",
+          "original": "FUNDOS-MENINOS (23).png",
+          "fundos": {
+            "60x40": "enaldinho/meninos/fundos/03/60x40.png",
+            "45x30": "enaldinho/meninos/fundos/03/45x30.png",
+            "30x11": "enaldinho/meninos/fundos/03/30x11.png"
+          }
+        },
+        {
+          "id": "04",
+          "original": "FUNDOS-MENINOS (24).png",
+          "fundos": {
+            "60x40": "enaldinho/meninos/fundos/04/60x40.png",
+            "45x30": "enaldinho/meninos/fundos/04/45x30.png",
+            "30x11": "enaldinho/meninos/fundos/04/30x11.png"
+          }
+        }
+      ],
+      "origemPersonagem": "ENALDINHO (1).png",
+      "personagemPadrao": "enaldinho-1",
+      "opcoesPersonagens": [
+        {
+          "id": "enaldinho-1",
+          "nome": "Enaldinho 01",
+          "original": "ENALDINHO (1).png",
+          "arquivo": "enaldinho/meninos/personagens/enaldinho-1.png",
+          "miniatura": "enaldinho/meninos/personagens/miniaturas/enaldinho-1.webp"
+        },
+        {
+          "id": "enaldinho-2",
+          "nome": "Enaldinho 02",
+          "original": "ENALDINHO (2).png",
+          "arquivo": "enaldinho/meninos/personagens/enaldinho-2.png",
+          "miniatura": "enaldinho/meninos/personagens/miniaturas/enaldinho-2.webp"
+        },
+        {
+          "id": "enaldinho-3",
+          "nome": "Enaldinho 03",
+          "original": "ENALDINHO (3).png",
+          "arquivo": "enaldinho/meninos/personagens/enaldinho-3.png",
+          "miniatura": "enaldinho/meninos/personagens/miniaturas/enaldinho-3.webp"
+        },
+        {
+          "id": "enaldinho-4",
+          "nome": "Enaldinho 04",
+          "original": "ENALDINHO (4).png",
+          "arquivo": "enaldinho/meninos/personagens/enaldinho-4.png",
+          "miniatura": "enaldinho/meninos/personagens/miniaturas/enaldinho-4.webp"
+        },
+        {
+          "id": "enaldinho-5",
+          "nome": "Enaldinho 05",
+          "original": "ENALDINHO (5).png",
+          "arquivo": "enaldinho/meninos/personagens/enaldinho-5.png",
+          "miniatura": "enaldinho/meninos/personagens/miniaturas/enaldinho-5.webp"
+        },
+        {
+          "id": "enaldinho-6",
+          "nome": "Enaldinho 06",
+          "original": "ENALDINHO (6).png",
+          "arquivo": "enaldinho/meninos/personagens/enaldinho-6.png",
+          "miniatura": "enaldinho/meninos/personagens/miniaturas/enaldinho-6.webp"
+        },
+        {
+          "id": "enaldinho-7",
+          "nome": "Enaldinho 07",
+          "original": "ENALDINHO (7).png",
+          "arquivo": "enaldinho/meninos/personagens/enaldinho-7.png",
+          "miniatura": "enaldinho/meninos/personagens/miniaturas/enaldinho-7.webp"
+        },
+        {
+          "id": "enaldinho-8",
+          "nome": "Enaldinho 08",
+          "original": "ENALDINHO (8).png",
+          "arquivo": "enaldinho/meninos/personagens/enaldinho-8.png",
+          "miniatura": "enaldinho/meninos/personagens/miniaturas/enaldinho-8.webp"
+        },
+        {
+          "id": "enaldinho-9",
+          "nome": "Enaldinho 09",
+          "original": "ENALDINHO (9).png",
+          "arquivo": "enaldinho/meninos/personagens/enaldinho-9.png",
+          "miniatura": "enaldinho/meninos/personagens/miniaturas/enaldinho-9.webp"
+        }
+      ]
+    }
+  ],
+  "sku": "KIT-ESCOLAR-ENALDINHO",
+  "variantePadrao": "enaldinho-meninos"
+}
