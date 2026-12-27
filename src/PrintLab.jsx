@@ -1,5 +1,9 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, lazy, Suspense } from "react";
 import LapisImport from "./components/LapisImport";
+import CampoReais from "./components/CampoReais";
+import { definirPreco, recalcular, temPreco } from "./lib/lapis-lucro.mjs";
+import { KITS_MESA, lancar, precoSugerido, vendaDaCartela } from "./lib/lapis-mesa-vendas.mjs";
+import { gravarVendasMesa, lancarVendasMesa, lerVendasMesa } from "./lib/lapis-historico-db.js";
 import { parseNamesCsv, toLabelFields } from "../shared/lapis.mjs";
 import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-queue.mjs";
 import { itemPlan } from "../shared/lapis-cartelas.mjs";
@@ -7,7 +11,16 @@ import { barcodeText, code128Bars, QUIET } from "../shared/barcode.mjs";
 import { QR_ESCOLAR, qrRetangulos } from "../shared/qr-escolar.mjs";
 import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace, mesaBarcodeBox, fitLines, packKits, MESA_LAYOUTS_PER_PDF, mesaLayoutY, mesaPageHeight } from "./lib/lapis-mesa.mjs";
 
+const LucroLapis = lazy(() => import("./components/LucroLapis"));
+
 /* ─── Constants ─── */
+// Lucro da mesa: preços e custo da cartela são desta aba; as taxas da loja são as mesmas do Lápis DTF UV.
+const PRECOS_MESA = "pencil_mesa_precos_v1", CUSTOS_MESA = "pencil_mesa_custos_v1", TAXAS_KEY = "pencil_dtf_taxas_v1";
+const lerJson = k => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch { return {}; } };
+const gravarJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem storage */ } };
+const novoVid = () => `M${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+const TEXTOS_MESA = { data: "PDF baixado", material: "Material", faltaCusto: "Informe o custo da cartela: sem ele, o material entra como zero.", semSku: "Preço de venda da cartela", vazio: "Nenhuma cartela neste período. Elas entram aqui quando você baixa o PDF da mesa de corte.",
+  regra: "Mudanças aqui valem para os próximos PDFs. As taxas são as mesmas do Lápis DTF UV.", csv: "lucro-lapis-mesa.csv" };
 const COLS = 6, ROWS = 25, LPP = COLS * ROWS, PPP = 12;
 const PW = 328, PH = 497, LW = 50, LH = 18, MM = 2.8346;
 const GW = COLS * LW, GH = ROWS * LH, ML = (PW - GW) / 2, MT = (PH - GH) / 2;
@@ -212,6 +225,30 @@ export default function PrintLab({ variant = "classic" }) {
     setLinks([]);
   };
   const [ajustesOpen, setAjustesOpen] = useState(false);
+  // Lucro (só na mesa): preço por cartela na fila; a venda é lançada quando o PDF é baixado.
+  const [verLucro, setVerLucro] = useState(false);
+  const [vendas, setVendas] = useState([]);
+  const [precoForm, setPrecoForm] = useState(null);
+  const [precos, setPrecos] = useState(() => lerJson(PRECOS_MESA));
+  const [custos, setCustos] = useState(() => lerJson(CUSTOS_MESA));
+  const [taxas, setTaxas] = useState(() => ({ pct: 0, fixa: 0, outros: 0, ...lerJson(TAXAS_KEY) }));
+  useEffect(() => { if (mesa) { gravarJson(PRECOS_MESA, precos); gravarJson(CUSTOS_MESA, custos); gravarJson(TAXAS_KEY, taxas); } }, [mesa, precos, custos, taxas]);
+  const atual = useMemo(() => ({ precos, skus: {}, taxas, custoDe: l => custos[l.material] || 0 }), [precos, taxas, custos]);
+  useEffect(() => { if (mesa && pages.some(p => !p.vid)) setPages(ps => ps.map(p => p.vid ? p : { ...p, vid: novoVid() })); }, [mesa, pages]);
+  const comVendas = async fn => {
+    try { const r = await fn(); setVendas(await lerVendasMesa()); return r; }
+    catch (e) { show(`Não foi possível gravar no Lucro: ${e?.message || e}`, "error"); return null; }
+  };
+  const mudarVendas = (ids, fn) => comVendas(() => gravarVendasMesa({ mudar: ids.map(id => [id, fn]) }));
+  const lancarPdf = async cartelas => {
+    if (!mesa) return;
+    const em = new Date().toLocaleString("sv-SE").replace(" ", "T"), hoje = new Map(pages.map(p => [p.vid, p.preco]));
+    const novas = cartelas.map(c => vendaDaCartela(hoje.has(c.vid) ? { ...c, preco: hoje.get(c.vid) } : c, { em, material, precos, custos, taxas }));
+    const r = await comVendas(() => lancarVendasMesa(antes => lancar(antes, novas)));
+    if (r) show(r.novas ? `${r.novas} cartela${r.novas > 1 ? "s lançadas" : " lançada"} no Lucro` : "Estas cartelas já estavam no Lucro");
+  };
+  // Mudar o preço na fila não pede outro PDF; se a venda já foi lançada, ela acompanha.
+  const mudarPreco = (p, v) => { setPages(ps => ps.map(x => x.vid === p.vid ? { ...x, preco: v ?? undefined } : x)); mudarVendas([p.vid], l => definirPreco(l, p.vid, v)); };
   const alturaDe = fk => alturas[fk] ?? ALTURA_PADRAO[fk] ?? 7;
   // Nomes do pedido que, na mesa, ficam com letra menor que NOME_MIN (nomes longos encolhem para caber).
   const _pequenos = useRef(new Map());
@@ -312,7 +349,7 @@ export default function PrintLab({ variant = "classic" }) {
     });
     if (!isEd) setPvIdx(-1); setLinks([]);
   };
-  const addPage = () => { if (!hasC) return; setPages(p => [...p, { pedido, dataEnvio, labels: curL, fields: [...fields], names: fields.filter(f => f.nome.trim()).map(f => f.nome.trim()) }]); setFields(emptyFields()); setPvIdx(-1); setLinks([]); show("Pagina adicionada"); };
+  const addPage = () => { if (!hasC) return; setPages(p => [...p, { ...(mesa && { vid: novoVid(), ...(temPreco(precoForm) ? { preco: precoForm } : {}) }), pedido, dataEnvio, labels: curL, fields: [...fields], names: fields.filter(f => f.nome.trim()).map(f => f.nome.trim()) }]); setFields(emptyFields()); setPrecoForm(null); setPvIdx(-1); setLinks([]); show("Pagina adicionada"); };
   const addReviewedOrders = orders => {
     // Validate the whole selection before changing the print queue.
     const existing = new Set(pages.map(page => page.importRevision).filter(Boolean));
@@ -564,7 +601,7 @@ export default function PrintLab({ variant = "classic" }) {
         const bytes = await doc.save();
         const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
         const d = new Date();
-        lk.push({ url, name: `${mesa ? "Mesa_" : ""}${material}_${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}_${String(gi + 1).padStart(4, "0")}.pdf`, ct: mesa ? groups[gi].flat().length : groups[gi].length });
+        lk.push({ url, name: `${mesa ? "Mesa_" : ""}${material}_${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}_${String(gi + 1).padStart(4, "0")}.pdf`, ct: mesa ? groups[gi].flat().length : groups[gi].length, cartelas: groups[gi].flat() });
       }
       setLinks(lk); setProg("");
       show(`${lk.length} PDF${lk.length > 1 ? "s" : ""} gerado${lk.length > 1 ? "s" : ""}!`);
@@ -710,6 +747,18 @@ export default function PrintLab({ variant = "classic" }) {
 
   return (
     <>
+    {mesa && <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div><button className="bs" aria-expanded={verLucro} onClick={() => { if (!verLucro) comVendas(() => null); setVerLucro(v => !v); }}>Lucro</button></div>
+      {verLucro && <Suspense fallback={<p style={{ fontSize: 13, color: t2 }}>Carregando…</p>}>
+        <LucroLapis lotes={vendas} atual={atual} setPrecos={setPrecos} setTaxas={setTaxas} comSku={false} kits={KITS_MESA} textos={TEXTOS_MESA}
+          custos={["Branco", "Transparente"].map(m => [`Cartela ${m} (R$)`, custos[m], v => setCustos(c => ({ ...c, [m]: v }))])}
+          onPreco={(id, v) => { setPages(ps => ps.map(p => p.vid === id ? { ...p, preco: v ?? undefined } : p)); mudarVendas([id], l => definirPreco(l, id, v)); }}
+          onRecalcular={ids => mudarVendas(ids, l => recalcular(l, ids, { ...atual, custoMetro: atual.custoDe(l) }))}
+          onRemover={ids => comVendas(() => gravarVendasMesa({ apagar: ids }))}
+          baixarTexto={(t, nome) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }}
+          onFechar={() => setVerLucro(false)} />
+      </Suspense>}
+    </div>}
     <LapisImport onAddOrders={addReviewedOrders} queuedRevisions={pages.map(page => page.importRevision).filter(Boolean)} />
     {!queueSaved && pages.length > 0 && <p role="alert" style={{ color: "#9b3131", padding: "8px 16px" }}>Não foi possível salvar a fila nesta sessão. Gere os PDFs antes de trocar de aba ou recarregar.</p>}
     <div style={{ display: "flex", gap: 24, animation: "fadeIn .3s" }}>
@@ -847,6 +896,10 @@ export default function PrintLab({ variant = "classic" }) {
         {/* Add to queue button — always visible when manual is open */}
         {manualOpen && (
           <div style={{ padding: "8px 20px", borderBottom: `1px solid ${brd}` }}>
+            {mesa && <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, fontSize: 12, color: t2 }}>
+              <span style={{ flex: 1 }}>Preço de venda (R$)</span>
+              <CampoReais rotulo="Preço de venda" valor={precoForm ?? undefined} dica={(v => (v === null ? "0,00" : v.toFixed(2).replace(".", ",")))(precoSugerido({ fields }, precos))} onMudar={setPrecoForm} />
+            </div>}
             <button onClick={addPage} disabled={!hasC} style={{ width: "100%", padding: "10px", borderRadius: 8, border: "none", background: hasC ? accent : brd, color: hasC ? "#fff" : t3, fontSize: 13, fontWeight: 600, cursor: hasC ? "pointer" : "not-allowed", fontFamily: "inherit" }}>Adicionar a fila</button>
           </div>
         )}
@@ -870,6 +923,7 @@ export default function PrintLab({ variant = "classic" }) {
                       {limpaObs(p.obs) && <div style={{ fontSize: 10, color: "#e8a33d", marginTop: 1, fontWeight: 600 }}>⚠ {limpaObs(p.obs)}</div>}
                       {avisoPequeno(p)}
                     </div>
+                    {mesa && <span onClick={ev => ev.stopPropagation()}><CampoReais rotulo={`Preço de venda de ${p.pedido || "pedido sem código"}`} dica="Preço R$" valor={(temPreco(p.preco) ? p.preco : precoSugerido(p, precos)) ?? undefined} onMudar={v => mudarPreco(p, v)} style={{ width: 72, fontSize: 12 }} /></span>}
                     <button onClick={ev => { ev.stopPropagation(); rmPage(i); }} style={{ background: "none", border: "none", color: "#ef4444", fontSize: 13, opacity: 0.5, cursor: "pointer" }}>X</button>
                   </div>
                 </div>
@@ -888,7 +942,7 @@ export default function PrintLab({ variant = "classic" }) {
           {links.length > 0 && (
             <div style={{ marginBottom: 8, display: "flex", flexDirection: "column", gap: 3 }}>
               {links.map((l, i) => (
-                <a key={i} href={l.url} download={l.name} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 8, background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)", color: t1, textDecoration: "none", fontSize: 13, fontWeight: 500 }}>
+                <a key={i} href={l.url} download={l.name} onClick={() => lancarPdf(l.cartelas)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 8, background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)", color: t1, textDecoration: "none", fontSize: 13, fontWeight: 500 }}>
                   <span style={{ color: "#10b981" }}>DL</span>
                   <span style={{ flex: 1 }}>{l.name}</span>
                   <span style={{ color: "#10b981", fontSize: 11, fontFamily: "monospace" }}>{l.ct}pg</span>

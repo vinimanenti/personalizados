@@ -5,11 +5,15 @@ import { ART_KINDS, fitArtBoxes } from "../lib/art-upload.mjs";
 import { gruposDoPedido, montagemNormal, otimizarMontagem, alturaTotal, aproveitamento, contarGirados, gapDaFonte, nomesReduzidos, sugerirReducao, FAIXA_GAP, TAMANHO_PADRAO, AVISO_PT } from "../lib/lapis-otimizador.mjs";
 import { assinatura, jaGerado, lerCodigo } from "../lib/lapis-planilha.mjs";
 import { baseDe, consumo, foiImpresso, impressoEm, jaImpressas, juntarPendentes, mapaDeComponentes, marcasDeFaixa, montarLote, mudarEstado, substituidos, vinculo } from "../lib/lapis-historico.mjs";
+import { definirPreco, precoDaTabela, recalcular, temPreco } from "../lib/lapis-lucro.mjs";
+import CampoReais from "./CampoReais";
 import { gravar, lerLotes } from "../lib/lapis-historico-db.js";
 import { saveArtFile, loadArtFile, deleteArtFile } from "../lib/art-store.js";
 
 const ImportarPedidos = lazy(() => import("./ImportarPedidos"));
+const LucroLapis = lazy(() => import("./LucroLapis"));
 const HistoricoLapis = lazy(() => import("./HistoricoLapis"));
+const PRECOS_KEY = "pencil_dtf_precos_v1", TAXAS_KEY = "pencil_dtf_taxas_v1", SKUS_KEY = "pencil_dtf_skus_v1";
 const CUSTO_KEY = "pencil_dtf_custo_v1", PENDENTES_KEY = "pencil_dtf_pendentes_v1";
 // Data e hora locais em formato ISO, para o histórico mostrar o horário da produção.
 const agora = () => new Date().toLocaleString("sv-SE").replace(" ", "T");
@@ -93,7 +97,7 @@ function layoutJob(text, opts, loaded) {
 // lapis-otimizador.mjs; o resultado é guardado, porque a fila inteira é remontada a cada mudança.
 const _pencil = new Map();
 function pencilJob(names, opts, loaded) {
-  const { rotaSobra, imp, pdfDe, reimp, ...o } = opts; // eslint-disable-line no-unused-vars
+  const { rotaSobra, imp, pdfDe, reimp, preco, ...o } = opts; // eslint-disable-line no-unused-vars
   const key = JSON.stringify([names, o]);
   let job = _pencil.get(key);
   if (!job) {
@@ -390,8 +394,12 @@ export default function NameLabels({ variant = "names" }) {
   const [verHistorico, setVerHistorico] = useState(false);
   const [filtroHist, setFiltroHist] = useState("todos");
   const [pendentes, setPendentes] = useState(() => (isDtf ? readJson(PENDENTES_KEY, []) : []));
+  // Preço de venda: por SKU ou quantidade (tabela) e, se for diferente, digitado no pedido.
+  const [verLucro, setVerLucro] = useState(false);
+  const [precos, setPrecos] = useState(() => (isDtf ? readJson(PRECOS_KEY, {}) : {}));
+  const [taxas, setTaxas] = useState(() => ({ pct: 0, fixa: 0, outros: 0, ...(isDtf ? readJson(TAXAS_KEY, {}) : {}) }));
   const [custoMetro, setCustoMetro] = useState(() => (isDtf ? +readJson(CUSTO_KEY, 0) || 0 : 0));
-  useEffect(() => { if (isDtf) try { localStorage.setItem(PENDENTES_KEY, JSON.stringify(pendentes)); localStorage.setItem(CUSTO_KEY, JSON.stringify(custoMetro)); } catch { /* sem storage */ } }, [isDtf, pendentes, custoMetro]);
+  useEffect(() => { if (isDtf) try { localStorage.setItem(PENDENTES_KEY, JSON.stringify(pendentes)); localStorage.setItem(CUSTO_KEY, JSON.stringify(custoMetro)); localStorage.setItem(PRECOS_KEY, JSON.stringify(precos)); localStorage.setItem(TAXAS_KEY, JSON.stringify(taxas)); } catch { /* sem storage */ } }, [isDtf, pendentes, custoMetro, precos, taxas]);
   const recarregar = async () => { const l = await lerLotes(); setLotes(l); return l; };
   useEffect(() => {
     if (!isDtf) return;
@@ -402,7 +410,7 @@ export default function NameLabels({ variant = "names" }) {
   }, [isDtf]);
   const feitos = useMemo(() => mapaDeComponentes(lotes), [lotes]);
   const contaEstado = e => lotes.reduce((n, l) => n + l.itens.filter(i => i.estado === e).length, 0);
-  const abrirHistorico = f => { setFiltroHist(f); setVerHistorico(true); setImportando(false); };
+  const abrirHistorico = f => { setFiltroHist(f); setVerHistorico(true); setVerLucro(false); setImportando(false); };
   const mudar = async (ids, estado, via = "manual") => {
     const em = agora();
     try {
@@ -414,6 +422,10 @@ export default function NameLabels({ variant = "names" }) {
       return true;
     } catch (e) { setErr(`Não foi possível gravar no histórico: ${e?.message || e}`); return false; }
   };
+  const alterarItens = async (ids, fn) => {
+    try { await gravar({ mudar: lotes.filter(l => l.itens.some(i => ids.includes(i.id))).map(l => [l.id, fn]) }); await recarregar(); }
+    catch (e) { setErr(`Não foi possível gravar no histórico: ${e?.message || e}`); }
+  };
   const reimprimir = (it, motivo) => {
     setQueue(q => (q.some(j => j.reimpressao?.item === it.id) ? q : [...q, { id: Date.now(), kind: "dtf", ...it.job, count: it.qtd, leva: it.leva, obs: it.obs, reimpressao: { motivo, item: it.id } }]));
   };
@@ -423,6 +435,13 @@ export default function NameLabels({ variant = "names" }) {
   const semMotivo = repetidas.length > 0 && !opts.reimp?.motivo?.trim();
   const jaNaFila = isDtf && !!baseDe(opts.orderCode) && queue.some(j => j.kind === "dtf" && baseDe(j.opts.orderCode) === baseDe(opts.orderCode));
   const [importando, setImportando] = useState(false);
+  const valoresAtuais = useMemo(() => ({ precos, skus: isDtf ? readJson(SKUS_KEY, {}) : {}, custoMetro, taxas }), [isDtf, precos, custoMetro, taxas, importando, verLucro, queue]); // eslint-disable-line react-hooks/exhaustive-deps
+  const precoDaFila = j => (j.reimpressao ? 0 : temPreco(j.preco) ? j.preco : precoDaTabela(j, precos, valoresAtuais.skus));
+  // Mudar o preço na fila não pede outro PDF; se ele já foi gerado, o histórico acompanha.
+  const mudarPreco = (job, v) => {
+    setQueue(q => q.map(j => { if (j.id !== job.id) return j; const { preco, ...o } = j; return v === null ? o : { ...o, preco: v }; })); // eslint-disable-line no-unused-vars
+    if (jaGerado(job)) alterarItens([job.pdf.item], l => definirPreco(l, job.pdf.item, v));
+  };
   // Pedido da planilha que está aberto para edição: a importação precisa saber que ele ainda existe.
   const emEdicao = useMemo(() => (isDtf && opts.imp ? { id: "edicao", kind: "dtf", opts: { orderCode: opts.imp.base }, imp: { ...opts.imp, manual: true } } : null), [isDtf, opts.imp]);
   const [marcados, setMarcados] = useState(() => new Set());
@@ -456,10 +475,16 @@ export default function NameLabels({ variant = "names" }) {
   const registrarPdf = async (jobs, arquivo, solto) => {
     const em = agora(), id = `L${em.slice(2).replace(/\D/g, "")}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
     const completos = jobs.map(j => {
-      const { imp, pdfDe, reimp, ...o } = j.opts, p = pencilJob(j.names, o, fonts); // eslint-disable-line no-unused-vars
+      const { imp, pdfDe, reimp, preco, ...o } = j.opts, p = pencilJob(j.names, o, fonts); // eslint-disable-line no-unused-vars
       return { ...j, opts: o, normalMm: alturaTotal(p.comparar().normal), girados: contarGirados(j.sheets), reduzidos: p.reduzidos.length, abaixo: p.reduzidos.filter(x => x.revisar).length };
     });
-    const lote = montarLote(completos, { id, em, arquivo, gap: stackGap, custoMetro });
+    const lote = { ...montarLote(completos, { id, em, arquivo, gap: stackGap, custoMetro }), ...(taxas.pct || taxas.fixa || taxas.outros ? { taxas } : {}) };
+    // Grava o preço do dia; sem preço, a tela Lucro usa a tabela ou pede para preencher.
+    lote.itens = lote.itens.map(it => {
+      if (it.reimpressao) return it;
+      const v = temPreco(it.preco) ? it.preco : precoDaTabela(it.job, precos, readJson(SKUS_KEY, {}));
+      return v === null ? it : { ...it, preco: v, ...(temPreco(it.preco) ? { precoManual: true } : {}) };
+    });
     const velhos = substituidos(completos, await lerLotes());
     await gravar({ novo: lote, mudar: velhos.map(v => [v.lote, l => mudarEstado(l, [v.item], "substituido", { em, via: "pdf", motivo: `substituído por ${id}` })]) });
     if (solto) setOpts(p => ({ ...p, pdfDe: vinculo(lote, 0, completos[0], true) }));
@@ -495,8 +520,9 @@ export default function NameLabels({ variant = "names" }) {
   const addToQueue = () => {
     if (isDtf) {
       // Pedido que veio da planilha e foi editado à mão continua ligado a ela, para não entrar duas vezes.
-      const { imp, pdfDe, reimp, ...o } = opts; // eslint-disable-line no-unused-vars
-      const historico = { ...(pdfLigado ? { pdf: pdfLigado } : {}), ...(repetidas.length ? { reimpressao: { ...reimp, motivo: reimp.motivo.trim() } } : {}) };
+      const { imp, pdfDe, reimp, preco, ...o } = opts; // eslint-disable-line no-unused-vars
+      if (temPreco(preco) && pdfLigado) alterarItens([pdfLigado.item], l => definirPreco(l, pdfLigado.item, preco));
+      const historico = { ...(temPreco(preco) ? { preco } : {}), ...(pdfLigado ? { pdf: pdfLigado } : {}), ...(repetidas.length ? { reimpressao: { ...reimp, motivo: reimp.motivo.trim() } } : {}) };
       const daPlanilha = imp && lerCodigo(o.orderCode)?.base === imp.base ? { imp: { base: imp.base, comps: imp.comps, manual: true }, obs: imp.obs, leva: imp.leva } : {};
       const job = { id: Date.now(), kind: "dtf", names: pencilEntries, opts: o, count: pencilCount, ...daPlanilha, ...historico };
       // Volta para junto dos outros itens do mesmo pedido da planilha.
@@ -510,10 +536,10 @@ export default function NameLabels({ variant = "names" }) {
       setQueue(q => [...q, { id: Date.now(), text, opts, count: entries.length }]);
       setText("");
     }
-    setOpts(p => ({ ...p, orderCode: "", ptNomes: undefined, imp: undefined, pdfDe: undefined, reimp: undefined, ...(p.antigo && { umaLinha: true, antigo: undefined }) }));
+    setOpts(p => ({ ...p, orderCode: "", ptNomes: undefined, imp: undefined, pdfDe: undefined, reimp: undefined, preco: undefined, ...(p.antigo && { umaLinha: true, antigo: undefined }) }));
   };
   const editJob = job => {
-    setOpts({ ...DEFAULT_OPTS, ...V.defaults, ...(isDtf ? pedidoAntigo(job.opts) : job.opts), imp: job.imp ? { ...job.imp, obs: job.obs, leva: job.leva } : undefined, ...(isDtf && { pdfDe: job.pdf, reimp: job.reimpressao }) });
+    setOpts({ ...DEFAULT_OPTS, ...V.defaults, ...(isDtf ? pedidoAntigo(job.opts) : job.opts), imp: job.imp ? { ...job.imp, obs: job.obs, leva: job.leva } : undefined, ...(isDtf && { pdfDe: job.pdf, reimp: job.reimpressao, preco: job.preco }) });
     if (job.kind === "dtf") {
       // Até 3 nomes diferentes volta para os campos (juntando as metades de cor); mais que isso, como lista.
       const groups = [];
@@ -718,6 +744,11 @@ export default function NameLabels({ variant = "names" }) {
         <input value={opts.store || ""} onChange={e => up("store", e.target.value)} list="lojas-cabecalho" placeholder="ex.: Casa do Condi"
           style={{ flex: 1, padding: "7px 9px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 13 }} />
       </label>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--t2)" }}>
+        <span style={{ width: 120, fontWeight: 600 }}>Preço de venda</span>
+        <CampoReais rotulo="Preço de venda" valor={opts.preco} dica={(v => (v === null ? "R$" : v.toFixed(2).replace(".", ",")))(precoDaTabela({ names: pencilEntries, imp: opts.imp }, precos, valoresAtuais.skus))} onMudar={v => up("preco", v ?? undefined)} />
+        <span style={{ fontSize: 11 }}>{pencilCount > 0 && !temPreco(opts.preco) && precoDaTabela({ names: pencilEntries, imp: opts.imp }, precos, valoresAtuais.skus) !== null ? "da tabela" : ""}</span>
+      </div>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <h3 style={{ fontSize: 15, flex: 1 }}>Nomes</h3>
         {Object.entries(PENCIL_FONTS).map(([k, f]) => (
@@ -814,7 +845,7 @@ export default function NameLabels({ variant = "names" }) {
       </label>
       {num("Código do pedido", "codeSize", "pt", 0.5)}
       {num("Emoji (× texto)", "emojiScale", "×", 0.05)}
-      <button className="bs" style={{ marginTop: 6, ...small }} onClick={() => setOpts({ ...DEFAULT_OPTS, ...V.defaults, orderCode: opts.orderCode, imp: opts.imp, pdfDe: opts.pdfDe, reimp: opts.reimp, store: opts.store, nameFont: opts.nameFont, gap: gapDaFonte(opts.nameFont), rotaSobra: opts.rotaSobra, maiusculas: opts.maiusculas, letter: opts.letter, cmyk: opts.cmyk, whiteSpot: opts.whiteSpot, varnishSpot: opts.varnishSpot })}>Restaurar padrão</button>
+      <button className="bs" style={{ marginTop: 6, ...small }} onClick={() => setOpts({ ...DEFAULT_OPTS, ...V.defaults, orderCode: opts.orderCode, imp: opts.imp, pdfDe: opts.pdfDe, reimp: opts.reimp, preco: opts.preco, store: opts.store, nameFont: opts.nameFont, gap: gapDaFonte(opts.nameFont), rotaSobra: opts.rotaSobra, maiusculas: opts.maiusculas, letter: opts.letter, cmyk: opts.cmyk, whiteSpot: opts.whiteSpot, varnishSpot: opts.varnishSpot })}>Restaurar padrão</button>
     </div>
   </>;
 
@@ -832,14 +863,19 @@ export default function NameLabels({ variant = "names" }) {
             <ImportarPedidos fila={queue} emEdicao={emEdicao} opts={opts} feitos={feitos} onImportar={(fila, pedidos, hoje) => { setQueue(fila); setPendentes(p => juntarPendentes(p, pedidos, hoje)); }} onFechar={() => setImportando(false)} />
           </Suspense>
         : <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <button className="bs" onClick={() => { setImportando(true); setVerHistorico(false); }}>Importar pedidos da planilha</button>
+            <button className="bs" onClick={() => { setImportando(true); setVerHistorico(false); setVerLucro(false); }}>Importar pedidos da planilha</button>
             <button className="bs" aria-expanded={verHistorico} onClick={() => (verHistorico ? setVerHistorico(false) : abrirHistorico("todos"))}>Histórico de PDFs</button>
+            <button className="bs" aria-expanded={verLucro} onClick={() => { setVerLucro(v => !v); setVerHistorico(false); }}>Lucro</button>
             <span style={{ flex: 1 }} />
             {[["Aguardando nome", pendentes.filter(p => p.estado === "nome").length, "todos"], ["Revisão", pendentes.filter(p => p.estado === "revisao").length, "todos"], ["Prontos para gerar", paraGerar.length],
               ["PDF gerado", contaEstado("pdf"), "pdf"], ["Impressos, falta separar", contaEstado("impresso"), "impresso"], ["Separados", contaEstado("separado"), "separado"]].map(([l, n, f]) => (
               f ? <button key={l} className="bs" style={{ padding: "5px 9px", fontSize: 12 }} onClick={() => abrirHistorico(f)}>{l}: <b>{n}</b></button> : <span key={l} style={{ fontSize: 12, color: "var(--t2)" }}>{l}: <b style={{ color: "var(--t1)" }}>{n}</b></span>
             ))}
           </div>)}
+      {isDtf && verLucro && !importando && <Suspense fallback={<p style={{ fontSize: 13, color: "var(--t2)" }}>Carregando…</p>}>
+        <LucroLapis lotes={lotes} atual={valoresAtuais} setPrecos={setPrecos} setCustoMetro={setCustoMetro} setTaxas={setTaxas} onPreco={(id, v) => alterarItens([id], l => definirPreco(l, id, v))}
+          onRecalcular={ids => alterarItens(ids, l => recalcular(l, ids, valoresAtuais))} baixarTexto={(t, nome) => download(new Blob([t], { type: "text/plain;charset=utf-8" }), nome)} onFechar={() => setVerLucro(false)} />
+      </Suspense>}
       {isDtf && verHistorico && !importando && <Suspense fallback={<p style={{ fontSize: 13, color: "var(--t2)" }}>Carregando…</p>}>
         <HistoricoLapis lotes={lotes} fila={queue} pendentes={pendentes} filtro={filtroHist} setFiltro={setFiltroHist} onEstado={mudar} onReimprimir={reimprimir} onBaixar={baixarDeNovo}
           onDispensar={base => setPendentes(p => p.filter(x => x.base !== base))} baixarTexto={(t, nome) => download(new Blob([t], { type: "text/plain;charset=utf-8" }), nome)} onFechar={() => setVerHistorico(false)} />
@@ -936,7 +972,7 @@ export default function NameLabels({ variant = "names" }) {
               {sheets.length > 0 && <span style={{ fontSize: 12, color: "var(--t2)", fontWeight: 400 }}> · {sheets.map(s => `${(s.w / 10).toFixed(1)} × ${(s.h / 10).toFixed(1)} cm`).join(" + ")}</span>}
             </h3>
             {mode !== "art" && <button className="bs" disabled={!sheets.length} onClick={exportSvg}>Baixar SVG</button>}
-            <button className="bs" disabled={!sheets.length || busy || semMotivo} onClick={() => exportPdf([mode === "art" ? { ...curArtJob, sheets } : isDtf ? { kind: "dtf", names: pencilEntries, count: pencilCount, sheets, opts, pdf: pdfLigado, imp: opts.imp, obs: opts.imp?.obs, leva: opts.imp?.leva, ...(repetidas.length ? { reimpressao: opts.reimp } : {}) } : { sheets, opts }], `${mode === "art" ? "arte" : isDtf ? "lapis-dtf-uv" : "etiquetas-nome"}-${opts.orderCode || stamp()}.pdf`, isDtf)}>Baixar PDF</button>
+            <button className="bs" disabled={!sheets.length || busy || semMotivo} onClick={() => exportPdf([mode === "art" ? { ...curArtJob, sheets } : isDtf ? { kind: "dtf", names: pencilEntries, count: pencilCount, sheets, opts, pdf: pdfLigado, preco: opts.preco, imp: opts.imp, obs: opts.imp?.obs, leva: opts.imp?.leva, ...(repetidas.length ? { reimpressao: opts.reimp } : {}) } : { sheets, opts }], `${mode === "art" ? "arte" : isDtf ? "lapis-dtf-uv" : "etiquetas-nome"}-${opts.orderCode || stamp()}.pdf`, isDtf)}>Baixar PDF</button>
             <button className="bp" disabled={!sheets.length || semMotivo} onClick={addToQueue}>+ Adicionar à fila</button>
           </div>
           {err && <p style={{ color: "#f87171", fontSize: 13, marginBottom: 10 }}>{err}</p>}
@@ -1057,6 +1093,7 @@ export default function NameLabels({ variant = "names" }) {
                 {comp && !jaGerado(job) && (comp.ganho > 0
                   ? <button className={job.opts.rotaSobra ? "bp" : "bs"} aria-pressed={!!job.opts.rotaSobra} style={small} title={job.opts.rotaSobra ? "Clique para voltar à montagem normal" : "Clique para usar a montagem otimizada"} onClick={() => usarRotacao(new Set([job.id]), !job.opts.rotaSobra)}>{job.opts.rotaSobra ? "Otimizado" : "Otimizar"} −{cm(comp.ganho)} cm</button>
                   : <span style={{ fontSize: 11, color: "var(--t3)" }} title={comp.motivo}>sem ganho</span>)}
+                {job.kind === "dtf" && isDtf && !job.reimpressao && <CampoReais rotulo={`Preço de venda de ${job.opts.orderCode || "pedido sem código"}`} dica="Preço R$" valor={precoDaFila(job) ?? undefined} onMudar={v => mudarPreco(job, v)} style={{ width: 80, background: "var(--card)", fontSize: 12 }} />}
                 <button className="bs" style={small} disabled={i === 0} onClick={() => moveJob(i, -1)} title="Subir">↑</button>
                 <button className="bs" style={small} disabled={i === queue.length - 1} onClick={() => moveJob(i, 1)} title="Descer">↓</button>
                 <button className="bs" style={small} onClick={() => editJob(job)}>Editar</button>

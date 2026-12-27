@@ -32,6 +32,9 @@ function compactPages(pages) {
     return { pedido: page.pedido, dataEnvio: page.dataEnvio, fields,
       ...(page.maisProdutos === true ? { maisProdutos: true } : {}),
       ...(short(page.obs, 500) && page.obs ? { obs: page.obs } : {}),
+      // Lucro da mesa de corte: identificação da cartela e preço digitado.
+      ...(page.vid && short(page.vid, 40) ? { vid: page.vid } : {}),
+      ...(Number.isFinite(page.preco) && page.preco >= 0 ? { preco: page.preco } : {}),
       ...(short(page.importRevision, 2000) ? { importRevision: page.importRevision } : {}) };
   });
 }

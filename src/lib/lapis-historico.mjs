@@ -49,6 +49,7 @@ export function montarLote(jobs, { id, em, arquivo, gap, custoMetro = 0 }) {
     partes: partesDe(j), nomes: j.names.map(({ name, qty, color }) => ({ name, qty, color: color || corPadrao(j.opts) })), qtd: j.names.reduce((t, x) => t + x.qty, 0),
     faixas: faixas[i], usadoMm: j.sheets.reduce((t, s) => t + s.h, 0), normalMm: j.normalMm, girados: j.girados || 0, reduzidos: j.reduzidos || 0, abaixo: j.abaixo || 0,
     leva: j.leva || "", obs: j.obs || "",
+    ...(typeof j.preco === "number" ? { preco: j.preco } : {}),
     estado: "pdf", eventos: [{ em, estado: "pdf", ...(j.reimpressao ? { motivo: `Reimpressão: ${j.reimpressao.motivo}` } : {}) }],
     ...(j.reimpressao ? { reimpressao: j.reimpressao } : {}),
     job: { names: j.names, opts: j.opts, ...(j.imp ? { imp: j.imp } : {}) }, // para baixar de novo ou reimprimir igual

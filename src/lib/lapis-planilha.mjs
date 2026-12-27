@@ -297,7 +297,7 @@ export function conferirPlanilha(linhas, mapa, cfg = {}) {
 const ordenado = v => (Array.isArray(v) ? v.map(ordenado) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => [k, ordenado(v[k])])) : v);
 /** Resumo do que sai impresso no pedido (nomes e configuração). Mudou, precisa de outro PDF. */
 export function assinatura({ names, opts }) {
-  const { imp, pdfDe, reimp, ...o } = opts; // eslint-disable-line no-unused-vars
+  const { imp, pdfDe, reimp, preco, ...o } = opts; // eslint-disable-line no-unused-vars
   return resumo(JSON.stringify([names.map(n => [n.name, n.qty, n.color || ""]), ordenado(o)]));
 }
 /** O pedido da fila já está num PDF gerado e não mudou desde então. */
@@ -383,7 +383,7 @@ export function importarParaFila(fila, registro, marcados, opts, hoje, idBase = 
       if (!guardado) {
         let j = nova.find(x => mesmo(x) && !x.reimpressao && !jaGerado(x)); // PDF pronto não recebe item novo
         if (!j) {
-          const { ptNomes, imp, antigo, pdfDe, reimp, ...o } = opts; // eslint-disable-line no-unused-vars
+          const { ptNomes, imp, antigo, pdfDe, reimp, preco, ...o } = opts; // eslint-disable-line no-unused-vars
           j = { id: id++, kind: "dtf", names: [], count: 0, imp: { base: p.base, comps: [] },
             opts: { ...o, orderCode: p.base, store: p.loja || o.store || "", nameFont: fonte, maiusculas, umaLinha: true, gap: o.gap === gapDaFonte(o.nameFont) ? gapDaFonte(fonte) : o.gap } };
           const ultimo = nova.findLastIndex(x => x.kind === "dtf" && lerCodigo(x.opts.orderCode)?.base === p.base);
