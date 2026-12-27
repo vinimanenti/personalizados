@@ -9,7 +9,9 @@ import { orderRevision, queueKey, restoreQueue, saveQueue } from "./lib/lapis-qu
 import { itemPlan } from "../shared/lapis-cartelas.mjs";
 import { barcodeText, code128Bars, QUIET } from "../shared/barcode.mjs";
 import { QR_ESCOLAR, qrRetangulos } from "../shared/qr-escolar.mjs";
-import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace, mesaBarcodeBox, fitLines, packKits, MESA_LAYOUTS_PER_PDF, mesaLayoutY, mesaPageHeight } from "./lib/lapis-mesa.mjs";
+import { MESA, MESA_SLOTS, mesaCell, mesaNameBox, mesaHeaderPlace, mesaBarcodeBox, fitLines, measureComEmoji, packKits, MESA_LAYOUTS_PER_PDF, mesaLayoutY, mesaPageHeight } from "./lib/lapis-mesa.mjs";
+import { emojisIn, splitEmoji } from "./lib/name-labels.mjs";
+import { hexToRgb, loadEmojiArt } from "./lib/emoji-art.mjs";
 
 const LucroLapis = lazy(() => import("./components/LucroLapis"));
 
@@ -112,6 +114,9 @@ const pdfMeasure = cf => t => {
   const a = cf.heightAtSize(1, { descender: false });
   return { left: 0, right: cf.widthOfTextAtSize(t, 1), ascent: a, descent: cf.heightAtSize(1) - a };
 };
+// Mesa: separa o nome em texto e emojis (os caracteres invisíveis dos emojis não vão para o texto).
+const trechos = t => splitEmoji(t).map(s => s.emoji ? s : { ...s, text: s.text.replace(/[\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, "") });
+const emojisDe = fields => (fields || []).filter(f => f.nome?.trim() && !SKIP.has(f.nome.trim().toUpperCase())).flatMap(f => emojisIn(nomeImpresso(f)));
 let _cv = null;
 const cssMeasure = css => t => {
   _cv = _cv || document.createElement("canvas").getContext("2d");
@@ -122,13 +127,14 @@ const cssMeasure = css => t => {
 
 function splitN(n) { return n.split("-").map(s => s.trim()).filter(s => s.length > 0); }
 
+const nomeImpresso = f => { const n = f.nome.trim(); return !f.emoji ? n : f.emojiPos === "after" ? `${n} ${f.emoji}` : `${f.emoji} ${n}`; };
+
 function buildLabels(fields) {
   const o = [];
   for (const f of fields) {
     const nm = f.nome.trim();
     if (!nm || SKIP.has(nm.toUpperCase())) continue;
-    let d = nm;
-    if (f.emoji) d = f.emojiPos === "after" ? `${nm} ${f.emoji}` : `${f.emoji} ${nm}`;
+    const d = nomeImpresso(f);
     for (let i = 0; i < f.qty; i++) o.push({ name: d, fs: f.fs || DFS, font: f.font || DF, margem: f.margem, altura: f.altura });
   }
   return o.slice(0, LPP);
@@ -141,6 +147,7 @@ function autoQty(names) {
 
 function parseCSV(text) {
   return parseNamesCsv(text).filter(order => order.names.length > 0).map(order => {
+    if (order.status === "review") throw new Error(`Pedido ${order.id}: ${order.reason}`);
     const fields = toLabelFields(order);
     return { pedido: order.id, dataEnvio: "", labels: buildLabels(fields), fields, names: fields.map(f => f.nome), obs: order.note || "", ...(order.maisProdutos ? { maisProdutos: true } : {}) };
   });
@@ -258,12 +265,13 @@ export default function PrintLab({ variant = "classic" }) {
     for (const f of p.fields || []) {
       const nome = f.nome?.trim();
       if (!nome || SKIP.has(nome.toUpperCase())) continue;
+      const impresso = nomeImpresso(f);
       const font = f.font || DF, mg = f.margem ?? margem, alt = f.altura ?? alturaDe(font), box = mesaNameBox(0, 0, mg);
-      const key = [nome, font, mg, alt, fontsTick].join("|");
+      const key = [impresso, font, mg, alt, fontsTick].join("|");
       let h = _pequenos.current.get(key);
       if (h === undefined) {
         // Altura de uma letra maiúscula (H) no tamanho em que o nome cabe na célula.
-        const ms = cssMeasure((FONTS[font] || FONTS[DF]).css), fit = fitLines(splitN(stripEmoji(shown(nome, font))), ms, box.w, box.h, 0.15, alt);
+        const ms = cssMeasure((FONTS[font] || FONTS[DF]).css), fit = fitLines(splitN(shown(impresso, font)), measureComEmoji(ms, trechos), box.w, box.h, 0.15, alt);
         h = fit.items.length ? fit.size * ms("H").ascent : Infinity;
         _pequenos.current.set(key, h);
       }
@@ -292,7 +300,9 @@ export default function PrintLab({ variant = "classic" }) {
       const qtd = nomes.reduce((t, f) => t + (Number(f.qty) || 0), 0);
       if (nomes.length && qtd > LPP) add("Etiquetas demais", `${qtd} etiquetas para ${LPP} espaços — ${qtd - LPP} não saem`, vermelho);
       else if (nomes.length && qtd < LPP) add("Cartela incompleta", `${qtd} de ${LPP} etiquetas — ${LPP - qtd} espaços em branco`);
-      if (nomes.some(f => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(f.nome) || f.emoji)) add("Emoji", "Emoji não sai na impressão");
+      if (!mesa) { if (nomes.some(f => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(f.nome) || f.emoji)) add("Emoji", "Emoji não sai na impressão"); }
+      else { const sem = [...new Set(emojisDe(nomes))].filter(e => artes[e] === null); if (sem.length) add("Emoji sem desenho", `${sem.join(" ")} não carregou: troque o emoji ou confira a internet`, vermelho); }
+      for (const f of nomes) if (!(Number(f.qty) > 0)) add("Nome sem etiquetas", `${f.nome.trim()} está com quantidade 0`, vermelho);
       if (id && porPedido.get(id).length > 1 && porPedido.get(id)[0] === i) add("Pedido repetido", `${id} está ${porPedido.get(id).length}× na fila`, vermelho);
       const kit = /kit\s*(\d+)\s*de\s*(\d+)/i.exec(p.obs || "");
       if (kit && base && porBase.get(base).length < Number(kit[2]) && porBase.get(base)[0] === i) add("Kit incompleto", `${porBase.get(base).length} de ${kit[2]} partes do kit na fila`, vermelho);
@@ -310,6 +320,16 @@ export default function PrintLab({ variant = "classic" }) {
     document.fonts.ready.then(up); document.fonts.addEventListener?.("loadingdone", up);
     return () => document.fonts.removeEventListener?.("loadingdone", up);
   }, [mesa]);
+
+  // Desenhos dos emojis usados na fila e no formulário (só na mesa): { emoji: formas | null se não carregou }.
+  const [artes, setArtes] = useState({});
+  const emojisUsados = mesa ? [...new Set([...pages.flatMap(p => emojisDe(p.fields)), ...emojisDe(fields)])].join("\n") : "";
+  useEffect(() => {
+    if (!emojisUsados) return;
+    let vivo = true;
+    Promise.all(emojisUsados.split("\n").map(async e => [e, await loadEmojiArt(e)])).then(l => { if (vivo) setArtes(a => ({ ...a, ...Object.fromEntries(l) })); });
+    return () => { vivo = false; };
+  }, [emojisUsados]);
 
   const total = pages.length;
   const curL = buildLabels(fields);
@@ -339,17 +359,24 @@ export default function PrintLab({ variant = "classic" }) {
     }
   }, []);
 
-  const upF = (i, k, v) => { setFields(p => { const n = [...p]; n[i] = { ...n[i], [k]: k === "qty" || k === "fs" ? Number(v) : v }; return n; }); if (!isEd) setPvIdx(-1); setLinks([]); };
+  const upF = (i, k, v) => { setFields(p => { const n = [...p]; n[i] = { ...n[i], [k]: k === "qty" ? Math.max(0, Math.min(LPP, Math.round(Number(v) || 0))) : k === "fs" ? Number(v) : v, ...(k === "qty" ? { qtyManual: true } : {}) }; return n; }); if (!isEd) setPvIdx(-1); setLinks([]); };
   const upN = (i, v) => {
     setFields(p => {
       const n = [...p]; n[i] = { ...n[i], nome: v };
       const an = n.map((f, j) => j === i ? v.trim() : f.nome.trim());
+      // Quantidade escolhida à mão não muda mais; o que sobra das 150 é dividido entre os outros nomes.
+      const manual = j => p[j].qtyManual && an[j], livres = an.map((nm, j) => j).filter(j => an[j] && !manual(j));
+      if (livres.length < an.filter(Boolean).length) {
+        const sobra = Math.max(0, LPP - an.reduce((t, _, j) => t + (manual(j) ? p[j].qty : 0), 0));
+        return n.map((f, j) => { const k = livres.indexOf(j); return k < 0 ? (an[j] ? f : { ...f, qtyManual: false }) : { ...f, qty: Math.floor(sobra / livres.length) + (k < sobra % livres.length ? 1 : 0) }; });
+      }
       const q = autoQty(an);
-      return n.map((f, j) => ({ ...f, nome: j === i ? v : f.nome, qty: (j === i ? v : f.nome).trim() ? q : f.qty }));
+      return n.map((f, j) => ({ ...f, nome: j === i ? v : f.nome, qtyManual: false, qty: (j === i ? v : f.nome).trim() ? q : f.qty }));
     });
     if (!isEd) setPvIdx(-1); setLinks([]);
   };
-  const addPage = () => { if (!hasC) return; setPages(p => [...p, { ...(mesa && { vid: novoVid(), ...(temPreco(precoForm) ? { preco: precoForm } : {}) }), pedido, dataEnvio, labels: curL, fields: [...fields], names: fields.filter(f => f.nome.trim()).map(f => f.nome.trim()) }]); setFields(emptyFields()); setPrecoForm(null); setPvIdx(-1); setLinks([]); show("Pagina adicionada"); };
+  const totalForm = fields.filter(f => f.nome.trim()).reduce((t, f) => t + (Number(f.qty) || 0), 0), podeAdd = hasC && totalForm <= LPP;
+  const addPage = () => { if (!podeAdd) return; setPages(p => [...p, { ...(mesa && { vid: novoVid(), ...(temPreco(precoForm) ? { preco: precoForm } : {}) }), pedido, dataEnvio, labels: curL, fields: fields.map(({ qtyManual, ...f }) => f), names: fields.filter(f => f.nome.trim()).map(f => f.nome.trim()) }]); setFields(emptyFields()); setPrecoForm(null); setPvIdx(-1); setLinks([]); show("Pagina adicionada"); };
   const addReviewedOrders = orders => {
     // Validate the whole selection before changing the print queue.
     const existing = new Set(pages.map(page => page.importRevision).filter(Boolean));
@@ -391,11 +418,15 @@ export default function PrintLab({ variant = "classic" }) {
       const n = [...prev]; const pg = { ...n[pi] }; const fl = [...pg.fields];
       fl[fi] = { ...fl[fi], [k]: k === "fs" ? Number(v) : k === "qty" ? Math.max(0, Math.min(LPP, Math.round(Number(v) || 0))) : (k === "margem" || k === "altura") ? (v == null ? undefined : Math.round(Number(v) * 10) / 10) : v };
       if (k === "nome" || k === "qty") delete pg.importRevision;
+      // Nome novo entra com as etiquetas que ainda sobram na cartela.
+      if (k === "nome" && String(v).trim() && !pg.fields[fi].nome.trim()) fl[fi].qty = Math.max(0, LPP - fl.reduce((t, f, j) => t + (j !== fi && f.nome.trim() ? Number(f.qty) || 0 : 0), 0));
       pg.fields = fl; pg.labels = buildLabels(fl);
       pg.names = fl.filter(f => f.nome.trim()).map(f => f.nome.trim());
       n[pi] = pg; return n;
     }); setLinks([]);
   };
+  const mudarCodigo = (i, v) => { setPages(ps => ps.map((p, j) => j === i ? { ...p, pedido: v.slice(0, 200) } : p)); setLinks([]); };
+  const novoNome = i => { setPages(ps => ps.map((p, j) => j === i && p.fields.length < 3 ? { ...p, fields: [...p.fields, { ...emptyFields()[0], font: p.fields[0]?.font || DF }] } : p)); };
   const clearAll = () => { if (pages.length && confirm("Limpar toda a fila?")) { setPages([]); setPvIdx(-1); setExpQ(null); setLinks([]); } };
 
   /* ─── PDF Generation ─── */
@@ -544,8 +575,12 @@ export default function PrintLab({ variant = "classic" }) {
       const fits = {};
       pd.labels.slice(0, 150).forEach((lb, i) => {
         const b = mesaNameBox(slot, i, lb.margem ?? margem), cf = fm[lb.font] || fm[DF], key = `${lb.font}|${lb.name}|${lb.margem}|${lb.altura}`;
-        const fit = fits[key] || (fits[key] = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), pdfMeasure(cf), b.w * MM, b.h * MM, 0.15, (lb.altura ?? alturaDe(lb.font)) * MM));
-        for (const it of fit.items) pg.drawText(it.text, { x: b.x * MM + it.x, y: pageH - (b.y + oy) * MM - it.baseline, size: fit.size, font: cf, color: hdr.rgb(0.216, 0.204, 0.208) });
+        const fit = fits[key] || (fits[key] = fitLines(splitN(shown(lb.name, lb.font)), measureComEmoji(pdfMeasure(cf), trechos), b.w * MM, b.h * MM, 0.15, (lb.altura ?? alturaDe(lb.font)) * MM));
+        for (const it of fit.items) for (const q of it.parts || [{ text: it.text, x: 0 }]) {
+          const x = b.x * MM + it.x + q.x * fit.size, y = pageH - (b.y + oy) * MM - it.baseline, lado = q.side * fit.size;
+          if (q.emoji) pg.drawPage(hdr.emojis[q.emoji], { x, y: y + q.top * fit.size - lado, width: lado, height: lado });
+          else pg.drawText(q.text, { x, y, size: fit.size, font: cf, color: hdr.rgb(0.216, 0.204, 0.208) });
+        }
       });
     });
   };
@@ -564,6 +599,13 @@ export default function PrintLab({ variant = "classic" }) {
       const usadas = new Set(pages.flatMap(p => (p.labels || []).map(l => l.font || DF)));
       const faltando = [...usadas].filter(k => !fb[k]).map(k => FONTS[k]?.label || k);
       if (faltando.length) throw new Error(`A fonte ${faltando.join(" e ")} não carregou. O PDF não foi gerado para não sair com a fonte errada — recarregue a página (Ctrl+F5) e tente de novo.`);
+      // Emojis (só na mesa): sem o desenho, não gera, para nenhum nome sair faltando o emoji.
+      const desenhos = {};
+      if (mesa) {
+        for (const e of new Set(pages.flatMap(p => emojisDe(p.fields)))) desenhos[e] = await loadEmojiArt(e);
+        const sem = Object.keys(desenhos).filter(e => !desenhos[e]?.length);
+        if (sem.length) throw new Error(`O emoji ${sem.join(" ")} não carregou. Confira a internet ou troque o emoji; o PDF não foi gerado.`);
+      }
       const ha = await loadHeaderAssets();
       const allP = pages.map(p => ({ ...p, pedido: p.pedido || pedido, dataEnvio: p.dataEnvio || dataEnvio, kit: kitDe(p, pages) }));
       // Mesa: kits do mesmo pedido (_1, _2…) ficam juntos no mesmo layout; até 10 layouts por PDF.
@@ -592,6 +634,13 @@ export default function PrintLab({ variant = "classic" }) {
         const hdr = { parts, ink: PL.cmyk(0, 0, 0, 1), red: PL.cmyk(0, 1, 1, 0), yellow: PL.cmyk(0, 0.1, 1, 0), white: PL.cmyk(0, 0, 0, 0), fonts: {
           regular: await doc.embedFont(ha.regular, { subset: true }), black: await doc.embedFont(ha.black, { subset: true }), arial: await doc.embedFont(ha.arial, { subset: true }) } };
         if (mesa) {
+          // Cada emoji vira um desenho reaproveitado em todas as etiquetas (o PDF não cresce por etiqueta).
+          hdr.emojis = {};
+          for (const e of new Set(groups[gi].flat().flatMap(p => emojisDe(p.fields)))) {
+            const d1 = await PDFDocument.create(), pe = d1.addPage([100, 100]);
+            for (const { d, fill } of desenhos[e]) { const c = hexToRgb(fill); if (c.every(Number.isFinite)) pe.drawSvgPath(d, { x: 0, y: 100, scale: 100, color: rgb(...c) }); }
+            [hdr.emojis[e]] = await doc.embedPdf(await d1.save());
+          }
           // Uma página só: a cada 10 pedidos outro layout, 4 cm abaixo do anterior.
           const layouts = groups[gi], pageH = mesaPageHeight(layouts.length) * MM;
           const pg = doc.addPage([MESA.page.w * MM, pageH]);
@@ -677,7 +726,6 @@ export default function PrintLab({ variant = "classic" }) {
   const pageEditor = (i, p) => (
     <>
       {p.fields.map((f, fi) => {
-        if (!f.nome.trim() && fi > 0) return null;
         return (
           <div key={fi} style={{ marginBottom: fi < p.fields.length - 1 ? 10 : 0 }}>
             <div style={{ display: "flex", gap: 6, marginBottom: 5 }} onClick={ev => ev.stopPropagation()}>
@@ -692,13 +740,13 @@ export default function PrintLab({ variant = "classic" }) {
               <input type="number" min="0" max={LPP} value={f.qty} onChange={ev => upQF(i, fi, "qty", ev.target.value)} title="Outra quantidade"
                 style={{ width: 54, padding: "4px 6px", borderRadius: 6, border: `1px solid ${QO.includes(f.qty) ? brd : accent}`, background: cardBg, color: t1, fontSize: 12, fontFamily: "monospace", outline: "none" }} />
             </div>}
-            <div style={{ display: "flex", gap: 4, alignItems: "center", marginBottom: 4 }} onClick={ev => ev.stopPropagation()}>
+            {f.nome.trim() && <div style={{ display: "flex", gap: 4, alignItems: "center", marginBottom: 4 }} onClick={ev => ev.stopPropagation()}>
               <span style={{ fontSize: 9, color: t3, fontWeight: 600 }}>FONTE</span>
               {FK.map(k => (
                 <button key={k} onClick={() => upQF(i, fi, "font", k)} style={{ padding: "3px 10px", borderRadius: 8, border: `1px solid ${f.font === k ? accent : brd}`, background: f.font === k ? accentBg : "transparent", color: f.font === k ? accent : t3, fontSize: 10, fontWeight: 600, fontFamily: FONTS[k].css, cursor: "pointer" }}>{FONTS[k].label}</button>
               ))}
-            </div>
-            {!mesa && <div style={{ display: "flex", gap: 4, alignItems: "center" }} onClick={ev => ev.stopPropagation()}>
+            </div>}
+            {!mesa && f.nome.trim() && <div style={{ display: "flex", gap: 4, alignItems: "center" }} onClick={ev => ev.stopPropagation()}>
               <span style={{ fontSize: 9, color: t3, fontWeight: 600 }}>TAM</span>
               <input type="range" min="8" max="120" step="1" value={f.fs} onChange={ev => upQF(i, fi, "fs", ev.target.value)} style={{ flex: 1 }} />
               <span style={{ fontSize: 12, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 30, textAlign: "right" }}>{f.fs}pt</span>
@@ -724,6 +772,7 @@ export default function PrintLab({ variant = "classic" }) {
           </div>
         );
       })}
+      {p.fields.length < 3 && <button onClick={() => novoNome(i)} style={{ marginTop: 10, padding: "6px 12px", borderRadius: 8, border: `1px dashed ${brd}`, background: "transparent", color: accent, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>+ Nome</button>}
       <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12, fontSize: 12, color: p.maisProdutos ? "#f5c400" : t2, fontWeight: 600, cursor: "pointer" }} onClick={ev => ev.stopPropagation()}>
         <input type="checkbox" checked={!!p.maisProdutos} onChange={ev => { const on = ev.target.checked; setPages(ps => ps.map((x, j) => j === i ? { ...x, maisProdutos: on } : x)); setLinks([]); }} />
         Mais produto no pedido (aviso amarelo no cabeçalho)
@@ -855,6 +904,8 @@ export default function PrintLab({ variant = "classic" }) {
                   {QO.map(q => (
                     <button key={q} onClick={() => upF(idx, "qty", q)} style={{ flex: 1, padding: "5px", borderRadius: 6, border: `1px solid ${f.qty === q ? accent : brd}`, background: f.qty === q ? accentBg : "transparent", color: f.qty === q ? accent : t3, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{q}</button>
                   ))}
+                  <input type="number" min="0" max={LPP} value={f.qty} onChange={e => upF(idx, "qty", e.target.value)} title="Outra quantidade" aria-label={`Quantidade do nome ${idx + 1}`}
+                    style={{ width: 58, padding: "4px 6px", borderRadius: 6, border: `1px solid ${QO.includes(f.qty) ? brd : accent}`, background: cardBg, color: t1, fontSize: 12, fontFamily: "monospace", outline: "none" }} />
                 </div>
 
                 {/* Font selection */}
@@ -900,7 +951,10 @@ export default function PrintLab({ variant = "classic" }) {
               <span style={{ flex: 1 }}>Preço de venda (R$)</span>
               <CampoReais rotulo="Preço de venda" valor={precoForm ?? undefined} dica={(v => (v === null ? "0,00" : v.toFixed(2).replace(".", ",")))(precoSugerido({ fields }, precos))} onMudar={setPrecoForm} />
             </div>}
-            <button onClick={addPage} disabled={!hasC} style={{ width: "100%", padding: "10px", borderRadius: 8, border: "none", background: hasC ? accent : brd, color: hasC ? "#fff" : t3, fontSize: 13, fontWeight: 600, cursor: hasC ? "pointer" : "not-allowed", fontFamily: "inherit" }}>Adicionar a fila</button>
+            {hasC && <div style={{ marginBottom: 8, fontSize: 11, fontWeight: 600, color: totalForm === LPP ? "#10b981" : totalForm > LPP ? "#ef4444" : "#e8a33d" }}>
+              Total: {totalForm} de {LPP} etiquetas{totalForm > LPP ? ` — diminua ${totalForm - LPP} para adicionar` : totalForm < LPP ? ` — ${LPP - totalForm} espaços em branco` : ""}
+            </div>}
+            <button onClick={addPage} disabled={!podeAdd} style={{ width: "100%", padding: "10px", borderRadius: 8, border: "none", background: podeAdd ? accent : brd, color: podeAdd ? "#fff" : t3, fontSize: 13, fontWeight: 600, cursor: podeAdd ? "pointer" : "not-allowed", fontFamily: "inherit" }}>Adicionar a fila</button>
           </div>
         )}
 
@@ -918,7 +972,7 @@ export default function PrintLab({ variant = "classic" }) {
                   <div onClick={() => setPvIdx(i)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", cursor: "pointer", minHeight: 38 }}>
                     <span style={{ fontSize: 11, color: t3, fontWeight: 600, fontFamily: "monospace", minWidth: 22 }}>{String(i + 1).padStart(2, "0")}</span>
                     <div style={{ flex: 1, overflow: "hidden" }}>
-                      <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: t1 }}>{(p.names || []).join(" | ") || "(vazio)"}</div>
+                      <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: t1 }}>{(p.fields || []).filter(f => f.nome.trim()).map((f, _, l) => l.length > 1 ? `${f.nome.trim()} (${f.qty})` : f.nome.trim()).join(" | ") || "(vazio)"}</div>
                       {p.pedido && <div style={{ fontSize: 10, color: t3, marginTop: 1 }}>{p.pedido}</div>}
                       {limpaObs(p.obs) && <div style={{ fontSize: 10, color: "#e8a33d", marginTop: 1, fontWeight: 600 }}>⚠ {limpaObs(p.obs)}</div>}
                       {avisoPequeno(p)}
@@ -985,10 +1039,12 @@ export default function PrintLab({ variant = "classic" }) {
                   <div key={i} style={{ position: "absolute", left: X(c.x), top: Y(c.y), width: c.w * S, height: c.h * S, boxSizing: "border-box", border: `1px solid ${pink}40`, overflow: "hidden" }}>
                     {lb && (() => {
                       const nb = mesaNameBox(0, i, lb.margem ?? margem), W = nb.w * S, H = nb.h * S, css = (FONTS[lb.font] || FONTS[DF]).css;
-                      const fit = fitLines(splitN(stripEmoji(shown(lb.name, lb.font))), cssMeasure(css), W, H, 0.15, (lb.altura ?? alturaDe(lb.font)) * S);
+                      const fit = fitLines(splitN(shown(lb.name, lb.font)), measureComEmoji(cssMeasure(css), trechos), W, H, 0.15, (lb.altura ?? alturaDe(lb.font)) * S);
                       return <svg width={W} height={H} style={{ position: "absolute", left: (nb.x - c.x) * S, top: (nb.y - c.y) * S, overflow: "visible" }} data-f={fontsTick}>
                         {(lb.margem ?? margem) > 0 && <rect x={0} y={0} width={W} height={H} fill="none" stroke="#4361ee" strokeOpacity={0.35} strokeDasharray="2 2" strokeWidth={0.6} />}
-                        {fit.items.map((it, j) => <text key={j} x={it.x} y={it.baseline} fontSize={fit.size} fontFamily={css} fill="#373435">{it.text}</text>)}
+                        {fit.items.map((it, j) => (it.parts || [{ text: it.text, x: 0 }]).map((q, k) => q.emoji
+                          ? <g key={`${j}-${k}`} transform={`translate(${it.x + q.x * fit.size} ${it.baseline - q.top * fit.size}) scale(${q.side * fit.size})`}>{(artes[q.emoji] || []).map((s, n) => <path key={n} d={s.d} fill={s.fill} />)}</g>
+                          : <text key={`${j}-${k}`} x={it.x + q.x * fit.size} y={it.baseline} fontSize={fit.size} fontFamily={css} fill="#373435">{q.text}</text>))}
                       </svg>;
                     })()}
                   </div>
@@ -1051,7 +1107,10 @@ export default function PrintLab({ variant = "classic" }) {
               <span style={{ fontSize: 10, fontWeight: 600, color: t3, textTransform: "uppercase", letterSpacing: 1 }}>Editar pedido {pvIdx + 1}/{total}</span>
               <button onClick={() => setPvIdx(-1)} style={{ background: "none", border: "none", color: t3, fontSize: 13, cursor: "pointer" }} title="Fechar">X</button>
             </div>
-            {p.pedido && <div style={{ fontSize: 15, fontWeight: 700, color: t1, marginTop: 6, fontFamily: "monospace" }}>{p.pedido}</div>}
+            <label style={{ display: "block", marginTop: 8, fontSize: 10, fontWeight: 600, color: t3 }}>Código do pedido
+              <input value={p.pedido || ""} onChange={ev => mudarCodigo(pvIdx, ev.target.value)} onBlur={ev => mudarCodigo(pvIdx, ev.target.value.trim())} placeholder="Sem código"
+                style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: `1px solid ${p.pedido?.trim() ? brd : "#ef4444"}`, background: "var(--bg, #12121a)", color: t1, fontSize: 15, fontWeight: 700, fontFamily: "monospace", outline: "none" }} />
+            </label>
             {limpaObs(p.obs) && <div style={{ fontSize: 11, color: "#e8a33d", marginTop: 4, fontWeight: 600 }}>⚠ {limpaObs(p.obs)}</div>}
             {avisoPequeno(p, 11)}
           </div>

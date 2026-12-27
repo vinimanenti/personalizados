@@ -329,7 +329,7 @@ export default function LapisImport({ onAddOrders, queuedRevisions = NO_REVISION
       </div>
       <div className="lapis-input-panel">
         <div className="lapis-section-title"><span>02</span><h3>Importar nomes (CSV)</h3></div>
-        <label className={`lapis-upload${busy ? ' is-disabled' : ''}`}><span aria-hidden="true">↥</span><strong>Carregar CSV</strong><small>Colunas lidas: ID, Nome_1, Nome_2, Nome_3 e Mais produtos no pedido (Sim) · as demais são ignoradas · até 24 MB</small><input type="file" accept=".csv,text/csv" disabled={busy} onChange={uploadCsv} /></label>
+        <label className={`lapis-upload${busy ? ' is-disabled' : ''}`}><span aria-hidden="true">↥</span><strong>Carregar CSV</strong><small>Colunas lidas: ID, Nome_1, Nome_2, Nome_3, Observação (ex.: "130 de Ana, 10 de Bia, 10 de Caio") e Mais produtos no pedido (Sim) · até 24 MB</small><input type="file" accept=".csv,text/csv" disabled={busy} onChange={uploadCsv} /></label>
       </div>
     </div>
     {error ? <p className="lapis-alert lapis-error" role="alert">{error}</p> : null}

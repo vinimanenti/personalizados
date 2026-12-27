@@ -251,6 +251,43 @@ export function readCsv(text, rowLines = null) {
   return rows;
 }
 const unprotectCsv = value => /^'[\s\uFEFF]*[=+@-]/u.test(value) || /^'[\t\r\n]/u.test(value) ? value.slice(1) : value;
+// Quantidade escrita junto do nome: "Ana x130" ou "130x Ana". Número solto ("Turma 2") faz parte do nome.
+function splitNameQty(raw) {
+  const m = /^(.*\S)\s+x\s*(\d{1,3})$/iu.exec(raw) || /^(\d{1,3})\s*x\s+(\S.*)$/iu.exec(raw);
+  if (!m) return { name: raw, quantity: null };
+  const [name, qty] = /^\d+$/u.test(m[1]) && raw.startsWith(m[1]) && /^\d+\s*x\s/iu.test(raw) ? [m[2], m[1]] : [m[1], m[2]];
+  return { name, quantity: Number(qty) };
+}
+// Divisão escrita na observação: "100 de Ana e 50 de Bia", "Ana 100, Bia 50" ou "130, 10, 10".
+// Só vale quando todos os nomes recebem quantidade e a soma dá exatamente 150; senão devolve null.
+export function quantitiesFromNote(note, names) {
+  if (!note || names.length < 2) return null;
+  const plain = value => fold(value).normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}\s,;:/+=().-]/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const text = plain(note), full = names.map(name => plain(name).replace(/[-.]/gu, ' ').replace(/\s+/gu, ' ').trim());
+  const first = full.map(name => name.split(' ')[0]);
+  const esc = value => value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&').replace(/ /gu, '[\\s.-]+');
+  const good = list => list.every(n => n >= 1 && n <= 150) && list.reduce((a, b) => a + b, 0) === 150 ? list : null;
+  const search = build => {
+    const out = full.map((name, i) => {
+      // O nome inteiro ou, se nenhum outro começa igual, só o primeiro nome.
+      const options = first.filter(f => f === first[i]).length === 1 ? [name, first[i]] : [name];
+      for (const option of options) {
+        if (!option) continue;
+        const found = [...text.matchAll(build(esc(option)))].map(m => Number(m[1]));
+        if (new Set(found).size === 1) return found[0];
+        if (found.length) return 0;
+      }
+      return 0;
+    });
+    return good(out);
+  };
+  const before = search(n => new RegExp(`(?<!\\d)(\\d{1,3})\\s*(?:x|un|unid|unidades?|etiquetas?|adesivos?|nomes?)?\\.?\\s*(?:-|:)?\\s*(?:d[aeo]s?|para|com|p/)?\\s*(?:o nome )?${n}(?![\\p{L}\\p{N}])`, 'gu'));
+  if (before) return before;
+  const after = search(n => new RegExp(`(?<![\\p{L}\\p{N}])${n}\\s*[-:=(]*\\s*x?\\s*(\\d{1,3})(?!\\d)`, 'gu'));
+  if (after) return after;
+  const run = [...text.matchAll(/(?<![\d/])\d{1,3}(?:\s*(?:[,;/+-]|\be\b)\s*\d{1,3})+(?![\d/])/gu)].map(m => m[0].match(/\d+/gu).map(Number)).filter(l => l.length === names.length && good(l));
+  return run.length === 1 ? run[0] : null;
+}
 export function parseNamesCsv(text) {
   if (typeof text !== 'string') throw new Error('Arquivo CSV inválido.');
   const rows = readCsv(text);
@@ -260,6 +297,8 @@ export function parseNamesCsv(text) {
   const nameIndexes = headers.includes('NOME1') ? ['NOME1', 'NOME2', 'NOME3'].map(value => headers.indexOf(value)).filter(i => i >= 0) : [headers.indexOf('NOME')];
   if (idIndex < 0 || nameIndexes[0] < 0 || new Set(headers).size !== headers.length) throw new Error('CSV deve conter ID,Nome ou ID,Nome1,Nome2,Nome3.');
   const noteIndex = headers.findIndex(h => h.startsWith('OBS'));
+  // Quantidade por nome (opcional): Qtd1, Qtd2, Qtd3 ou, com um nome por linha, Qtd.
+  const qtyIndexes = nameIndexes.map(i => headers.findIndex(h => new RegExp(`^(QTD|QTDE|QUANTIDADE)${headers[i].slice(4)}$`, 'u').test(h)));
   // Coluna "Mais produtos no pedido": Sim → aviso amarelo "Atenção! Mais produto no pedido." no cabeçalho.
   const maisIndex = headers.findIndex(h => h.startsWith('MAISPRODUTO'));
   const entries = rows.map(row => {
@@ -267,7 +306,12 @@ export function parseNamesCsv(text) {
     const { id, note } = splitCsvId(unprotectCsv(row[idIndex]));
     const obs = noteIndex >= 0 ? unprotectCsv(row[noteIndex]).trim() : '';
     const mais = maisIndex >= 0 && /^(sim|s|yes|y|x|1|true|verdadeiro)$/iu.test(unprotectCsv(row[maisIndex]).trim());
-    return { id, note: [note, obs].filter(Boolean).join(' · ').slice(0, 200), mais, names: nameIndexes.map(i => unprotectCsv(row[i]).trim()).filter(Boolean) };
+    return { id, note: [note, obs].filter(Boolean).join(' · ').slice(0, 200), mais, names: nameIndexes.map((i, k) => {
+      const item = splitNameQty(unprotectCsv(row[i]).trim()), cell = qtyIndexes[k] >= 0 ? row[qtyIndexes[k]].trim() : '';
+      if (!cell) return item;
+      if (!/^\d{1,3}$/u.test(cell)) throw new Error(`Pedido ${id}: quantidade "${cell.slice(0, 20)}" inválida no CSV.`);
+      return { ...item, quantity: Number(cell) };
+    }).filter(item => item.name) };
   });
   const seen = new Set();
   for (const entry of entries) { if (seen.has(entry.id)) throw new Error('ID duplicado no CSV.'); seen.add(entry.id); }
@@ -278,21 +322,31 @@ export function parseNamesCsv(text) {
       if (match) { const list = siblings.get(match[1]) || []; list.push(Number(match[2])); siblings.set(match[1], list); }
     }
   }
+  // Partes com quantidade que passam de 150 no total são cartelas separadas, não nomes de uma só.
+  const totals = new Map();
+  for (const entry of entries) {
+    const base = /^(.*)_[1-9][0-9]*$/u.exec(entry.id)?.[1];
+    if (base) totals.set(base, (totals.get(base) || 0) + entry.names.reduce((sum, item) => sum + (item.quantity ?? 0), 0));
+  }
   const groups = new Map();
   for (const entry of entries) {
     const match = /^(.*)_([1-9][0-9]*)$/u.exec(entry.id);
     const numbers = match ? siblings.get(match[1]) : null;
-    const isSibling = numbers && numbers.length > 1 && !seen.has(match[1]) && numbers.slice().sort((a,b) => a-b).every((n,i) => n === i + 1);
+    const isSibling = numbers && numbers.length > 1 && totals.get(match[1]) <= 150 && !seen.has(match[1]) && numbers.slice().sort((a,b) => a-b).every((n,i) => n === i + 1);
     const id = isSibling ? match[1] : entry.id;
     const order = groups.get(id) || { id, names: [], status: 'not_found', reason: '', text: '' };
     if (entry.note) order.note = [order.note, entry.note].filter(Boolean).join(' · ');
     if (entry.mais) order.maisProdutos = true;
-    for (const name of entry.names) if (!missingName(name)) order.names.push({ name: validName(name), quantity: null, evidence: '', sequence: isSibling ? Number(match[2]) : 0 });
+    for (const { name, quantity } of entry.names) if (!missingName(name)) order.names.push({ name: validName(name), quantity, evidence: '', sequence: isSibling ? Number(match[2]) : 0 });
     if (order.names.length) order.status = 'found';
     groups.set(id, order);
   }
   return [...groups.values()].map(order => {
     order.names = order.names.sort((a, b) => a.sequence - b.sequence).map(({ sequence, ...name }) => name);
+    if (order.names.every(item => item.quantity === null)) {
+      const split = quantitiesFromNote(order.note, order.names.map(item => item.name));
+      if (split) order.names.forEach((item, i) => { item.quantity = split[i]; });
+    }
     if (order.names.length) { try { toLabelFields(order); } catch (error) { order.status = 'review'; order.reason = error.message; } }
     return order;
   });

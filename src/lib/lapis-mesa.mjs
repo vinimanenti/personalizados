@@ -68,6 +68,28 @@ export function mesaBarcodeBox(pl, width, artH) {
   return { x: (left + right) / 2 - (width * m) / 2, y: pl.y + B.margin, m, h: artH * k - 2 * B.margin, slot: { left, right } };
 }
 
+// Medida de uma linha com emoji: cada emoji é um quadrado um pouco mais alto que a maiúscula.
+// `split(texto)` separa em trechos { text, emoji }. Devolve também `parts`, com a posição de cada trecho
+// (tamanho 1): x = origem do texto ou lado esquerdo do emoji; top = altura do topo acima da linha de base.
+export const measureComEmoji = (measure, split) => t => {
+  const segs = split(t);
+  if (!segs.some(s => s.emoji)) return measure(segs.map(s => s.text).join(""));
+  const cap = measure("H").ascent, side = cap * 1.2, top = cap * 1.1, gap = cap * 0.22;
+  let pen = 0, ascent = 0, descent = 0;
+  const parts = [];
+  for (const s of segs) {
+    const text = s.text.trim();
+    if (!text) continue;
+    const m = s.emoji ? { left: 0, right: side, ascent: top, descent: side - top } : measure(text);
+    if (!(m.right > m.left)) continue;
+    if (parts.length) pen += gap;
+    parts.push(s.emoji ? { emoji: s.text, x: pen, top, side } : { text, x: pen - m.left });
+    pen += m.right - m.left;
+    ascent = Math.max(ascent, m.ascent); descent = Math.max(descent, m.descent);
+  }
+  return { left: 0, right: pen, ascent, descent, parts };
+};
+
 // Encaixa o nome (1 ou mais linhas) para ocupar a área W × H o máximo possível, pelo contorno real
 // das letras. `measure(texto)` devolve { left, right, ascent, descent } para tamanho 1.
 // Devolve o tamanho e, para cada linha, x e a linha de base a partir do canto de cima à esquerda.
@@ -82,7 +104,7 @@ export function fitLines(lines, measure, W, H, gap = 0.15, maxH = Infinity) {
   const items = ms.map(m => {
     const baseline = y + m.ascent * size;
     y = baseline + (m.descent + gap) * size;
-    return { text: m.t, x: (W - (m.right - m.left) * size) / 2 - m.left * size, baseline, h: (m.ascent + m.descent) * size };
+    return { text: m.t, x: (W - (m.right - m.left) * size) / 2 - m.left * size, baseline, h: (m.ascent + m.descent) * size, ...(m.parts ? { parts: m.parts } : {}) };
   });
   return { size, items };
 }
