@@ -240,15 +240,20 @@ export function pencilLines(text, measure, maxW) {
 
 // Etiqueta do lápis: linhas centralizadas, a 1ª com linha de base em y = 0. Se ainda passar de
 // `maxWidth` (ou um nome sem espaço for comprido), a fonte diminui até caber (mínimo `minSize`).
+// Com `umaLinha`, o nome nunca quebra (o "-" sai escrito) e a fonte diminui só o necessário, de 0,1 em 0,1 pt.
 export function buildPencilLabel(text, font, opts) {
   const o = { nameSize: 24, maxWidth: 50, lineGap: 1.1, minSize: 8, emojiScale: DEFAULT_OPTS.emojiScale, upper: false, ...opts };
   const src = o.upper ? String(text).toLocaleUpperCase("pt-BR") : String(text);
   const shape = (t, size, base = 0) => textShape(font, t, size, base, o.emojiScale);
   const width = (t, size) => { const s = shape(t, size); return s ? s.maxX - s.minX : 0; };
   let size = o.nameSize;
-  const lines = pencilLines(src, t => width(t, size), o.maxWidth);
+  const inteiro = src.trim().replace(/\s+/g, " ");
+  const lines = o.umaLinha ? (inteiro ? [inteiro] : []) : pencilLines(src, t => width(t, size), o.maxWidth);
   if (!lines.length) return null;
-  while (size > o.minSize && o.maxWidth > 0 && Math.max(...lines.map(l => width(l, size))) > o.maxWidth) size -= 0.5;
+  if (o.umaLinha && o.maxWidth > 0) {
+    const w = width(inteiro, size); // a largura é proporcional ao tamanho
+    if (w > o.maxWidth) size = Math.min(size, Math.max(o.minSize, Math.floor((size * o.maxWidth * 10) / w + 1e-6) / 10));
+  } else while (size > o.minSize && o.maxWidth > 0 && Math.max(...lines.map(l => width(l, size))) > o.maxWidth) size -= 0.5;
   const step = size * PT_TO_MM * o.lineGap;
   const parts = lines.map((l, i) => shape(l, size, i * step)).filter(Boolean);
   if (!parts.length) return null;
@@ -380,7 +385,7 @@ export function packLabels(boxes, opts, code = null) {
   }
 
   const limit = o.maxSheetH > 0 ? o.maxSheetH - 2 * o.margin : Infinity;
-  const top = code ? code.maxY - code.minY + o.gap : 0;
+  const top = code ? code.maxY - code.minY + (o.orderGap ?? o.gap) : 0; // orderGap: só o Lápis DTF UV separa os dois
   const sheets = [];
   let sheet = null, y = 0;
   for (const r of rows) {
