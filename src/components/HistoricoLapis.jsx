@@ -43,7 +43,7 @@ function Item({ it, onEstado, onReimprimir, naFila }) {
 }
 
 /** Histórico de PDFs do Lápis DTF UV: estados, leitura na bancada, reimpressão e listas. */
-export default function HistoricoLapis({ lotes, fila, pendentes, filtro, setFiltro, onEstado, onReimprimir, onBaixar, onDispensar, baixarTexto, onFechar }) {
+export default function HistoricoLapis({ lotes, fila, pendentes, filtro, setFiltro, onEstado, onReimprimir, onBaixar, onGuias, onDispensar, baixarTexto, onFechar }) {
   const [busca, setBusca] = useState("");
   const [acao, setAcao] = useState("impresso"); // o que a leitura do código faz
   const [lido, setLido] = useState("");
@@ -144,6 +144,7 @@ export default function HistoricoLapis({ lotes, fila, pendentes, filtro, setFilt
               {abertos.length > 1 && <button className="bp" style={mini} onClick={() => { if (confirm(`Marcar ${abertos.length} faixas como impressas?`)) onEstado(abertos.map(x => x.id), "impresso"); }}>Marcar {abertos.length} como impressas</button>}
               {impressos.length > 1 && <button className="bp" style={mini} onClick={() => { if (confirm(`Marcar ${impressos.length} faixas como separadas/embaladas?`)) onEstado(impressos.map(x => x.id), "separado"); }}>Marcar {impressos.length} como separadas</button>}
               {l.itens.every(x => x.estado === "pdf") && <button className="bs" style={mini} onClick={() => onBaixar(l)}>Baixar o PDF de novo</button>}
+              <button className="bs" style={mini} title="Só as linhas de corte, em arquivo separado, na mesma medida deste PDF" onClick={() => onGuias(l)}>Guias de corte</button>
               <button className="bs" style={mini} onClick={() => baixarTexto(csvDosLotes([l]), `${l.id}.csv`)}>Lista deste PDF</button>
               <span>{l.arquivo}</span>
             </div>

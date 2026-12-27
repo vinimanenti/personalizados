@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_OPTS, parseEntries, buildLabel, buildCode, buildHeader, laneWidth, packLabels, optimizeLabels, sheetToSvg, pdfLayers, sheetContent, stackSheets, letterCmyk, cmykToHex, emojisIn, stripIcons, setIcon, mapListNames, PART_SEP, nameIndex, COLOR_PRESETS, PENCIL_COLORS, pencilInk, expandPencilRows, parsePencilList } from "../lib/name-labels.mjs";
 import { loadEmojiArt } from "../lib/emoji-art.mjs";
 import { ART_KINDS, fitArtBoxes } from "../lib/art-upload.mjs";
-import { gruposDoPedido, montagemNormal, otimizarMontagem, alturaTotal, aproveitamento, contarGirados, gapDaFonte, nomesReduzidos, sugerirReducao, FAIXA_GAP, TAMANHO_PADRAO, AVISO_PT } from "../lib/lapis-otimizador.mjs";
+import { gruposDoPedido, montagemNormal, otimizarMontagem, alturaTotal, aproveitamento, contarGirados, montagemAlinhada, comCorteFacil, soIniciais, gapDaFonte, GAP_PADRAO, GAP_MIN, GAP_MAX, nomesReduzidos, FAIXA_GAP, TAMANHO_PADRAO, AVISO_PT } from "../lib/lapis-otimizador.mjs";
+import { cortesRetos, pdfDeGuias, TIPOS_DE_GUIA } from "../lib/lapis-guias.mjs";
 import { assinatura, jaGerado, lerCodigo } from "../lib/lapis-planilha.mjs";
 import { baseDe, consumo, foiImpresso, impressoEm, jaImpressas, juntarPendentes, mapaDeComponentes, marcasDeFaixa, montarLote, mudarEstado, substituidos, vinculo } from "../lib/lapis-historico.mjs";
 import { definirPreco, precoDaTabela, recalcular, temPreco } from "../lib/lapis-lucro.mjs";
@@ -41,7 +42,7 @@ const emptyPencil = () => Array.from({ length: 3 }, () => ({ name: "", qty: 150,
 // Cada aba tem a sua configuração, rascunho e fila (o Lápis DTF UV é outro material).
 const VARIANTS = {
   names: { storeKey: STORE_KEY, queueKey: QUEUE_KEY, fonts: NAME_FONTS, defaults: {}, file: "fila-etiquetas-nome" },
-  dtf: { storeKey: "pencil_dtf_v1", queueKey: "pencil_dtf_queue_v1", fonts: PENCIL_FONTS, defaults: { nameFont: "cookie", nameSize: TAMANHO_PADRAO, maxWidth: 50, umaLinha: true, avisoPt: AVISO_PT, autoRotate: true, gap: gapDaFonte("cookie"), orderGap: FAIXA_GAP }, file: "fila-lapis-dtf-uv" },
+  dtf: { storeKey: "pencil_dtf_v1", queueKey: "pencil_dtf_queue_v1", fonts: PENCIL_FONTS, defaults: { nameFont: "cookie", nameSize: TAMANHO_PADRAO, maxWidth: 50, umaLinha: true, avisoPt: AVISO_PT, autoRotate: true, gap: gapDaFonte("cookie"), orderGap: FAIXA_GAP, corteFacil: true, iniciais: true }, file: "fila-lapis-dtf-uv" },
 };
 // Cores prontas para repintar um SVG enviado (as mesmas da letra, mais preto e branco).
 // Configuração ou pedido salvo antes da "distância entre pedidos" (orderGap): continua usando a mesma
@@ -49,6 +50,17 @@ const VARIANTS = {
 const comOrderGap = o => (o && o.orderGap === undefined && o.gap !== undefined ? { ...o, orderGap: o.gap } : o);
 // Pedido da fila de antes da regra de uma linha: ao editar, continua podendo quebrar em 2.
 // `antigo` faz o próximo pedido novo voltar para uma linha.
+// Configuração salva antes das regras de recorte passa para 2 mm. Pedido antigo que estava aberto para edição (já com
+// PDF) fica como estava: mudar sozinho pediria outro PDF.
+const configSalva = o => (!o || o.corteFacil ? o || {} : o.pdfDe || o.antigo ? { ...o, corteFacil: undefined, iniciais: undefined } : comCorteFacil(o));
+// Montagens que o operador escolhe antes de exportar.
+const MONTAGENS = [
+  ["regular", "Regular", "Linhas seguidas, como sempre foi."],
+  ["alinhada", "Alinhado", "Linhas e colunas retas: o mais fácil de recortar com tesoura."],
+  ["otimizada", "Otimizado com giro", "Nomes girados na sobra do meio, a pelo menos 2 mm e só com cortes retos."],
+];
+const modoDe = o => (o.alinhar ? "alinhada" : o.rotaSobra ? "otimizada" : "regular");
+const comModo = (o, modo) => ({ ...o, rotaSobra: modo === "otimizada", alinhar: modo === "alinhada" || undefined });
 const pedidoAntigo = o => (o.umaLinha === undefined ? { ...comOrderGap(o), umaLinha: false, antigo: true } : o);
 const SVG_COLORS = [["Preto", "#000000"], ["Branco", "#ffffff"], ...COLOR_PRESETS.map(([label, cmyk]) => [label, cmykToHex(cmyk.map(v => v / 100)).toLowerCase()])];
 const EXAMPLE = "Ana Paula - Madrinha\nCarlos Eduardo - Padrinho\nMaria Clara - Dama de Honra";
@@ -97,7 +109,7 @@ function layoutJob(text, opts, loaded) {
 // lapis-otimizador.mjs; o resultado é guardado, porque a fila inteira é remontada a cada mudança.
 const _pencil = new Map();
 function pencilJob(names, opts, loaded) {
-  const { rotaSobra, imp, pdfDe, reimp, preco, ...o } = opts; // eslint-disable-line no-unused-vars
+  const { rotaSobra, alinhar, imp, pdfDe, reimp, preco, ...o } = opts; // eslint-disable-line no-unused-vars
   const key = JSON.stringify([names, o]);
   let job = _pencil.get(key);
   if (!job) {
@@ -106,10 +118,11 @@ function pencilJob(names, opts, loaded) {
     const full = { ...DEFAULT_OPTS, ...o };
     const grupos = gruposDoPedido(names, font, full, full.maiusculas ?? !!f.upper);
     const header = buildHeader({ role: loaded.role, header: loaded.header }, full);
-    let normal = null, comparado = null;
+    let normal = null, comparado = null, alinhada;
     job = {
       normal: () => comparado?.normal || (normal ||= montagemNormal(grupos, full, header)),
       comparar: () => comparado ||= otimizarMontagem(grupos, full, header),
+      alinhada: () => (alinhada === undefined ? (alinhada = montagemAlinhada(grupos, full, header)) : alinhada), // null = não cabe
       pronto: () => !!comparado,
       grupos, reduzidos: nomesReduzidos(grupos, full),
     };
@@ -120,7 +133,7 @@ function pencilJob(names, opts, loaded) {
 }
 const layoutPencilJob = (names, opts, loaded) => {
   const job = pencilJob(names, opts, loaded);
-  return opts.rotaSobra ? job.comparar().otimizada : job.normal();
+  return opts.alinhar ? job.alinhada() || job.normal() : opts.rotaSobra ? job.comparar().otimizada : job.normal();
 };
 
 // Pedido em mais de uma faixa ou folha: o cabeçalho leva "1/2", "2/2" depois do código (o código de barras não muda).
@@ -213,7 +226,7 @@ export default function NameLabels({ variant = "names" }) {
   const STORE_KEY = V.storeKey, QUEUE_KEY = V.queueKey; // eslint-disable-line no-shadow
   const isDtf = variant === "dtf";
   const [text, setText] = useState(() => readJson(STORE_KEY, {}).text ?? (isDtf ? "" : EXAMPLE));
-  const [opts, setOpts] = useState(() => ({ ...DEFAULT_OPTS, ...V.defaults, ...(isDtf ? comOrderGap(readJson(STORE_KEY, {}).opts) : readJson(STORE_KEY, {}).opts) }));
+  const [opts, setOpts] = useState(() => ({ ...DEFAULT_OPTS, ...V.defaults, ...(isDtf ? configSalva(comOrderGap(readJson(STORE_KEY, {}).opts)) : readJson(STORE_KEY, {}).opts) }));
   const [queue, setQueue] = useState(() => readJson(QUEUE_KEY, []));
   const [fonts, setFonts] = useState(null);
   const [err, setErr] = useState("");
@@ -362,17 +375,13 @@ export default function NameLabels({ variant = "names" }) {
   const comparacao = useMemo(() => fonts && isDtf && pencilEntries.length ? pencilJob(pencilEntries, opts, fonts).comparar() : null, [fonts, isDtf, pencilEntries, opts]);
   const reduzidos = useMemo(() => fonts && isDtf ? pencilJob(pencilEntries, opts, fonts).reduzidos : [], [fonts, isDtf, pencilEntries, opts]);
   const revisar = reduzidos.filter(r => r.revisar);
-  // Sugestão de reduzir um pouco a letra: só quando o operador pede. Vale para o pedido como estava na hora.
-  const [sugestao, setSugestao] = useState(null);
-  const chaveSugestao = JSON.stringify([pencilEntries, opts]);
-  const procurarReducao = () => {
-    const montar = ptNomes => {
-      const o = { ...opts, ptNomes }, job = pencilJob(pencilEntries, o, fonts);
-      return { grupos: job.grupos, altura: alturaTotal(opts.rotaSobra ? job.comparar().otimizada : job.normal()) };
-    };
-    setSugestao({ chave: chaveSugestao, r: sugerirReducao({ ...DEFAULT_OPTS, ...opts }, montar) });
-  };
-  const sugerida = sugestao?.chave === chaveSugestao ? sugestao : null;
+  const modo = modoDe(opts);
+  const montagens = comparacao ? { regular: comparacao.normal, alinhada: pencilJob(pencilEntries, opts, fonts).alinhada(), otimizada: comparacao.otimizada } : {};
+  const montagemMudou = !!montagens[modo] && montagens[modo] !== comparacao.normal;
+  const caixaAjustada = isDtf && opts.iniciais && opts.nameFont === "cookie" && !opts.maiusculas ? [...new Set(pencilEntries.map(n => n.name))].map(n => [n, soIniciais(n)]).filter(([a, b]) => a !== b) : [];
+  // Guias de corte: sempre em arquivo separado. As medidas do picote são só para teste e não ficam salvas.
+  const [verGuias, setVerGuias] = useState(false);
+  const [picote, setPicote] = useState({ corte: 2, ponte: 1 });
   const temReducaoAceita = pencilEntries.some(n => opts.ptNomes?.[n.name.trim()]);
   const [, setCalculados] = useState(0);
   const comparacaoDa = j => { const p = fonts && j.kind === "dtf" ? pencilJob(j.names, j.opts, fonts) : null; return p?.pronto() ? p.comparar() : null; };
@@ -446,12 +455,16 @@ export default function NameLabels({ variant = "names" }) {
   const emEdicao = useMemo(() => (isDtf && opts.imp ? { id: "edicao", kind: "dtf", opts: { orderCode: opts.imp.base }, imp: { ...opts.imp, manual: true } } : null), [isDtf, opts.imp]);
   const [marcados, setMarcados] = useState(() => new Set());
   const marcar = (id, on) => setMarcados(m => { const n = new Set(m); if (on) n.add(id); else n.delete(id); return n; });
-  const usarRotacao = (ids, on) => setQueue(q => q.map(j => (ids.has(j.id) && !jaGerado(j) ? { ...j, opts: { ...j.opts, rotaSobra: on } } : j)));
+  const usarMontagem = (ids, m) => setQueue(q => q.map(j => (ids.has(j.id) && !jaGerado(j) ? { ...j, opts: comModo(j.opts, m) } : j)));
+  // Pedidos de antes da regra de 2 mm só mudam quando o operador manda; os nomes continuam como foram digitados.
+  const atualizarEspaco = () => setQueue(q => q.map(j => (semCorteFacil.some(x => x.id === j.id) ? { ...j, opts: comCorteFacil({ ...j.opts, iniciais: false }) } : j)));
   const naFila = queue.filter(j => marcados.has(j.id));
-  const comparadas = queue.filter(j => !isDtf || !jaGerado(j)).map(j => [j, comparacaoDa(j)]).filter(([, c]) => c);
-  const economizado = comparadas.reduce((t, [j, c]) => t + (j.opts.rotaSobra ? c.ganho : 0), 0);
-  const aindaDa = comparadas.reduce((t, [j, c]) => t + (j.opts.rotaSobra ? 0 : c.ganho), 0);
+  // Diferença de cada pedido para a montagem regular (pode ser negativa) e o que ainda dá para ganhar otimizando.
+  const comparadas = queueJobs.filter(j => !isDtf || !jaGerado(j)).map(j => [j, comparacaoDa(j), alturaTotal(j.sheets)]).filter(([, c]) => c);
+  const economizado = comparadas.reduce((t, [, c, h]) => t + alturaTotal(c.normal) - h, 0);
+  const aindaDa = comparadas.reduce((t, [j, c, h]) => t + (modoDe(j.opts) === "otimizada" ? 0 : Math.max(0, h - alturaTotal(c.otimizada))), 0);
   const usoFila = { atual: consumo(queueH + economizado, queueH, opts.sheetW, custoMetro), tudo: consumo(queueH + economizado, queueH - aindaDa, opts.sheetW, custoMetro) };
+  const semCorteFacil = queue.filter(j => j.kind === "dtf" && !j.opts.corteFacil && !jaGerado(j));
   const contasFila = isDtf && fonts ? paraGerar.reduce((t, j) => {
     const red = pencilJob(j.names, j.opts, fonts).reduzidos;
     return { etiquetas: t.etiquetas + j.count, pe: t.pe + contarGirados(j.sheets), red: t.red + red.length, abaixo: t.abaixo + red.filter(x => x.revisar).length };
@@ -506,11 +519,27 @@ export default function NameLabels({ variant = "names" }) {
     catch (e) { setErr(`Erro ao gerar PDF: ${e.message}`); }
     setBusy(false);
   };
+  const exportGuias = async (folhas, gap, nome, tipo = "guia") => {
+    setBusy(true); setErr("");
+    try {
+      const [PDFLib] = await loadLibs();
+      const { bytes, semCorte } = await pdfDeGuias(PDFLib, folhas, gap, tipo, picote);
+      download(new Blob([bytes], { type: "application/pdf" }), `${TIPOS_DE_GUIA[tipo].arquivo}-${nome}.pdf`);
+      if (semCorte) setErr(`${semCorte} faixa(s) têm nomes que não saem só com cortes retos. Use a montagem Alinhado.`);
+    } catch (e) { setErr(`Erro ao gerar as guias: ${e.message}`); }
+    setBusy(false);
+  };
+  // Remonta um lote do histórico e confere se ainda é igual ao PDF que foi gerado.
+  const remontar = lote => {
+    const jobs = lote.itens.map(i => ({ kind: "dtf", ...i.job, sheets: layoutPencilJob(i.job.names, i.job.opts, fonts) }));
+    if (jobs.some((j, k) => Math.abs(alturaTotal(j.sheets) - lote.itens[k].usadoMm) > 0.05)) throw new Error("a montagem mudou desde que este PDF foi gerado; edite os pedidos na fila e gere outro");
+    return jobs;
+  };
+  const guiasDoLote = lote => { try { exportGuias(remontar(lote).flatMap(j => j.sheets), lote.gap, lote.arquivo.replace(/\.pdf$/i, "")); } catch (e) { setErr(`Não foi possível gerar as guias: ${e.message}`); } };
   const baixarDeNovo = async lote => {
     setBusy(true); setErr("");
     try {
-      const jobs = lote.itens.map(i => ({ kind: "dtf", ...i.job, sheets: layoutPencilJob(i.job.names, i.job.opts, fonts) }));
-      if (jobs.some((j, k) => Math.abs(alturaTotal(j.sheets) - lote.itens[k].usadoMm) > 0.05)) throw new Error("a montagem mudou desde que este PDF foi gerado; edite os pedidos na fila e gere outro");
+      const jobs = remontar(lote);
       download(await pdfBytes(jobs, lote.gap), lote.arquivo);
     } catch (e) { setErr(`Não foi possível baixar de novo: ${e.message}`); }
     setBusy(false);
@@ -537,9 +566,10 @@ export default function NameLabels({ variant = "names" }) {
       setText("");
     }
     setOpts(p => ({ ...p, orderCode: "", ptNomes: undefined, imp: undefined, pdfDe: undefined, reimp: undefined, preco: undefined, ...(p.antigo && { umaLinha: true, antigo: undefined }) }));
+    if (isDtf) setOpts(comCorteFacil); // depois de editar um pedido antigo, o próximo volta às regras novas
   };
   const editJob = job => {
-    setOpts({ ...DEFAULT_OPTS, ...V.defaults, ...(isDtf ? pedidoAntigo(job.opts) : job.opts), imp: job.imp ? { ...job.imp, obs: job.obs, leva: job.leva } : undefined, ...(isDtf && { pdfDe: job.pdf, reimp: job.reimpressao, preco: job.preco }) });
+    setOpts({ ...DEFAULT_OPTS, ...V.defaults, ...(isDtf ? pedidoAntigo(job.opts) : job.opts), imp: job.imp ? { ...job.imp, obs: job.obs, leva: job.leva } : undefined, ...(isDtf && { corteFacil: job.opts.corteFacil, iniciais: job.opts.iniciais, pdfDe: job.pdf, reimp: job.reimpressao, preco: job.preco }) });
     if (job.kind === "dtf") {
       // Até 3 nomes diferentes volta para os campos (juntando as metades de cor); mais que isso, como lista.
       const groups = [];
@@ -588,9 +618,9 @@ export default function NameLabels({ variant = "names" }) {
   const cm = mm => (mm / 10).toFixed(1).replace(".", ",");
   const reais = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const pct = (parte, todo) => `${(todo ? (100 * parte) / todo : 0).toFixed(1).replace(".", ",")}%`;
-  const folhaDtf = (s, i) => (
+  const folhaDtf = (s, i, guias = verGuias) => (
     <div key={i} style={{ background: opts.letter === "white" ? "#3a3d45" : pencilEntries.some(e => e.color === "branca") ? "#9aa0aa" : "#fff", borderRadius: 4, boxShadow: "0 1px 6px rgba(0,0,0,.3)" }}
-      dangerouslySetInnerHTML={{ __html: sheetToSvg(s, { fill: letterFill(opts), codeFill: "#000", art, guides: true }).replace(/width="[^"]+" height="[^"]+"/, 'width="100%" style="display:block"') }} />
+      dangerouslySetInnerHTML={{ __html: sheetToSvg(s, { fill: letterFill(opts), codeFill: "#000", art, guides: true, linhas: guias ? cortesRetos(s).linhas : [] }).replace(/width="[^"]+" height="[^"]+"/, 'width="100%" style="display:block"') }} />
   );
 
   const layerControls = <>
@@ -827,8 +857,13 @@ export default function NameLabels({ variant = "names" }) {
       {num("Altura máx.", "maxSheetH", "mm (0 = rolo)")}
       {num("Faixa de corte", "centerGap", "mm no meio (0 = sem)")}
       {num("Margem", "margin", "mm", 0.5)}
-      {num("Espaço entre nomes", "gap", "mm", 0.5)}
-      {opts.gap !== gapDaFonte(opts.nameFont) && <button className="bs" style={{ ...small, alignSelf: "flex-start" }} onClick={() => up("gap", gapDaFonte(opts.nameFont))}>Usar {gapDaFonte(opts.nameFont)} mm (padrão da {PENCIL_FONTS[opts.nameFont]?.label || "Cookie"})</button>}
+      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--t2)" }} title="Distância mínima entre a tinta de um nome e a do vizinho, na horizontal e na vertical">
+        <span style={{ width: 120 }}>Espaço entre nomes</span>
+        <input type="range" min={GAP_MIN} max={GAP_MAX} step={0.5} value={opts.gap} onChange={e => up("gap", parseFloat(e.target.value))} style={{ width: 80 }} />
+        <span style={{ fontSize: 13, color: "var(--t1)" }}>{ptBr(opts.gap)} mm</span>
+        {opts.gap < GAP_PADRAO && <span style={{ fontSize: 11, color: "#fbbf24" }}>difícil de recortar</span>}
+      </label>
+      {opts.gap !== gapDaFonte(opts.nameFont) && <button className="bs" style={{ ...small, alignSelf: "flex-start" }} onClick={() => setOpts(p => ({ ...comCorteFacil(p), gap: GAP_PADRAO }))}>Usar {GAP_PADRAO} mm (padrão)</button>}
       {num("Entre pedidos", "orderGap", "mm", 0.5)}
       {num("Tamanho da fonte", "nameSize", "pt", 0.5)}
       {opts.nameSize !== TAMANHO_PADRAO && <button className="bs" style={{ ...small, alignSelf: "flex-start" }} onClick={() => up("nameSize", TAMANHO_PADRAO)}>Usar {TAMANHO_PADRAO} pt (padrão)</button>}
@@ -837,6 +872,9 @@ export default function NameLabels({ variant = "names" }) {
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--t2)" }}>
         <input type="checkbox" checked={!!opts.umaLinha} onChange={e => up("umaLinha", e.target.checked)} /> Sempre em uma linha
       </label>
+      {opts.nameFont === "cookie" && <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--t2)" }}>
+        <input type="checkbox" checked={!!opts.iniciais && !opts.maiusculas} disabled={!!opts.maiusculas} onChange={e => up("iniciais", e.target.checked)} /> Só a primeira letra maiúscula (MARIA → Maria)
+      </label>}
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "var(--t2)" }}>
         <input type="checkbox" checked={opts.maiusculas ?? !!PENCIL_FONTS[opts.nameFont]?.upper} onChange={e => up("maiusculas", e.target.checked)} /> Escrever tudo em MAIÚSCULAS
       </label>
@@ -845,7 +883,7 @@ export default function NameLabels({ variant = "names" }) {
       </label>
       {num("Código do pedido", "codeSize", "pt", 0.5)}
       {num("Emoji (× texto)", "emojiScale", "×", 0.05)}
-      <button className="bs" style={{ marginTop: 6, ...small }} onClick={() => setOpts({ ...DEFAULT_OPTS, ...V.defaults, orderCode: opts.orderCode, imp: opts.imp, pdfDe: opts.pdfDe, reimp: opts.reimp, preco: opts.preco, store: opts.store, nameFont: opts.nameFont, gap: gapDaFonte(opts.nameFont), rotaSobra: opts.rotaSobra, maiusculas: opts.maiusculas, letter: opts.letter, cmyk: opts.cmyk, whiteSpot: opts.whiteSpot, varnishSpot: opts.varnishSpot })}>Restaurar padrão</button>
+      <button className="bs" style={{ marginTop: 6, ...small }} onClick={() => setOpts({ ...DEFAULT_OPTS, ...V.defaults, orderCode: opts.orderCode, imp: opts.imp, pdfDe: opts.pdfDe, reimp: opts.reimp, preco: opts.preco, store: opts.store, nameFont: opts.nameFont, gap: GAP_PADRAO, rotaSobra: opts.rotaSobra, alinhar: opts.alinhar, maiusculas: opts.maiusculas, letter: opts.letter, cmyk: opts.cmyk, whiteSpot: opts.whiteSpot, varnishSpot: opts.varnishSpot })}>Restaurar padrão</button>
     </div>
   </>;
 
@@ -860,7 +898,7 @@ export default function NameLabels({ variant = "names" }) {
       </div>}
       {isDtf && (importando
         ? <Suspense fallback={<p style={{ fontSize: 13, color: "var(--t2)" }}>Carregando…</p>}>
-            <ImportarPedidos fila={queue} emEdicao={emEdicao} opts={opts} feitos={feitos} onImportar={(fila, pedidos, hoje) => { setQueue(fila); setPendentes(p => juntarPendentes(p, pedidos, hoje)); }} onFechar={() => setImportando(false)} />
+            <ImportarPedidos fila={queue} emEdicao={emEdicao} opts={comCorteFacil(opts)} feitos={feitos} onImportar={(fila, pedidos, hoje) => { setQueue(fila); setPendentes(p => juntarPendentes(p, pedidos, hoje)); }} onFechar={() => setImportando(false)} />
           </Suspense>
         : <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <button className="bs" onClick={() => { setImportando(true); setVerHistorico(false); setVerLucro(false); }}>Importar pedidos da planilha</button>
@@ -877,7 +915,7 @@ export default function NameLabels({ variant = "names" }) {
           onRecalcular={ids => alterarItens(ids, l => recalcular(l, ids, valoresAtuais))} baixarTexto={(t, nome) => download(new Blob([t], { type: "text/plain;charset=utf-8" }), nome)} onFechar={() => setVerLucro(false)} />
       </Suspense>}
       {isDtf && verHistorico && !importando && <Suspense fallback={<p style={{ fontSize: 13, color: "var(--t2)" }}>Carregando…</p>}>
-        <HistoricoLapis lotes={lotes} fila={queue} pendentes={pendentes} filtro={filtroHist} setFiltro={setFiltroHist} onEstado={mudar} onReimprimir={reimprimir} onBaixar={baixarDeNovo}
+        <HistoricoLapis lotes={lotes} fila={queue} pendentes={pendentes} filtro={filtroHist} setFiltro={setFiltroHist} onEstado={mudar} onReimprimir={reimprimir} onBaixar={baixarDeNovo} onGuias={guiasDoLote}
           onDispensar={base => setPendentes(p => p.filter(x => x.base !== base))} baixarTexto={(t, nome) => download(new Blob([t], { type: "text/plain;charset=utf-8" }), nome)} onFechar={() => setVerHistorico(false)} />
       </Suspense>}
       <div style={{ display: "grid", gridTemplateColumns: "minmax(300px, 380px) 1fr", gap: 20 }}>
@@ -986,16 +1024,38 @@ export default function NameLabels({ variant = "names" }) {
           {mode === "art" && !curArt && !loadingArt && <p style={{ color: "var(--t2)", fontSize: 13 }}>Envie um arquivo para ver as cópias na folha.</p>}
           {mode === "names" && tooWide && <p style={{ color: "#fbbf24", fontSize: 13, marginBottom: 10 }}>{opts.optimize !== false ? "Algum nome não cabe na folha nem em pé — diminua o tamanho da fonte." : "Algum nome é mais largo que a folha — diminua o tamanho da fonte ou ligue Otimizar espaço."}</p>}
           {!fonts && !err && <p style={{ color: "var(--t2)", fontSize: 13 }}>Carregando fontes…</p>}
-          {comparacao && <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 12, padding: "10px 12px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 10, fontSize: 13 }}>
-            {[[false, "Montagem normal"], [true, "Otimizar com rotação"]].map(([on, l]) => (
-              <button key={l} aria-pressed={!!opts.rotaSobra === on} className={!!opts.rotaSobra === on ? "bp" : "bs"} style={{ padding: "7px 12px", fontSize: 12 }} onClick={() => up("rotaSobra", on)}>{l}</button>
-            ))}
-            <span style={{ flex: 1, minWidth: 200, color: "var(--t2)" }}>
-              {comparacao.ganho > 0
-                ? <>{opts.rotaSobra ? "Economia" : "Girando na sobra, dá para economizar"}: <b style={{ color: "var(--t1)" }}>{cm(comparacao.ganho)} cm ({pct(comparacao.ganho, alturaTotal(comparacao.normal))}){custoMetro > 0 && `, ${reais((comparacao.ganho / 1000) * custoMetro)}`}</b></>
-                : comparacao.motivo}
-            </span>
+          {comparacao && <div style={{ marginBottom: 12, padding: "10px 12px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 10, fontSize: 13 }}>
+            <div role="group" aria-label="Montagem" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 8 }}>
+              {MONTAGENS.map(([m, l, dica]) => {
+                const ss = montagens[m], h = ss ? alturaTotal(ss) : 0, dif = ss ? alturaTotal(comparacao.normal) - h : 0;
+                return (
+                  <button key={m} aria-pressed={modo === m} disabled={!ss} title={dica} className={modo === m ? "bp" : "bs"} style={{ padding: "8px 12px", fontSize: 12, textAlign: "left", lineHeight: 1.5 }} onClick={() => setOpts(p => comModo(p, m))}>
+                    <b>{l}</b><br />
+                    {ss ? <><span style={{ fontSize: 15, fontWeight: 600 }}>{cm(h)} cm{custoMetro > 0 && ` · ${reais((h / 1000) * custoMetro)}`}</span><br />
+                      {m === "regular" ? "base da comparação" : Math.abs(dif) < 0.05 ? "igual à regular" : `${dif > 0 ? "−" : "+"}${cm(Math.abs(dif))} cm (${pct(Math.abs(dif), alturaTotal(comparacao.normal))})`}</> : "não cabe em meia folha"}
+                  </button>
+                );
+              })}
+            </div>
+            <p style={{ fontSize: 12, color: "var(--t2)", marginTop: 8 }}>
+              {MONTAGENS.find(([m]) => m === modo)[2]}{modo === "otimizada" && comparacao.motivo && ` ${comparacao.motivo}`}{!custoMetro && " Informe o custo do metro na fila para ver em reais."}
+            </p>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 8, fontSize: 12, color: "var(--t2)" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 6 }}><input type="checkbox" checked={verGuias} onChange={e => setVerGuias(e.target.checked)} /> Ver guias de corte na prévia</label>
+              <button className="bs" style={small} disabled={busy} onClick={() => exportGuias(sheets, stackGap, opts.orderCode || stamp())}>Baixar guias (PDF separado)</button>
+              <details>
+                <summary style={{ cursor: "pointer" }}>Teste de picote ou pré-corte</summary>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+                  <label>Corta <input type="number" aria-label="Trecho cortado do picote (mm)" min={0.2} step={0.1} value={picote.corte} onChange={e => setPicote(p => ({ ...p, corte: Math.max(0.2, parseFloat(e.target.value) || 0.2) }))} style={{ ...field, width: 60 }} /> mm</label>
+                  <label>pula <input type="number" aria-label="Ponte do picote (mm)" min={0.2} step={0.1} value={picote.ponte} onChange={e => setPicote(p => ({ ...p, ponte: Math.max(0.2, parseFloat(e.target.value) || 0.2) }))} style={{ ...field, width: 60 }} /> mm</label>
+                  <button className="bs" style={small} disabled={busy} onClick={() => exportGuias(sheets, stackGap, opts.orderCode || stamp(), "picote")}>Baixar picote</button>
+                  <button className="bs" style={small} disabled={busy} onClick={() => exportGuias(sheets, stackGap, opts.orderCode || stamp(), "precorte")}>Baixar pré-corte</button>
+                  <span>Só para testar no material. Nunca entra no PDF de impressão.</span>
+                </div>
+              </details>
+            </div>
           </div>}
+          {caixaAjustada.length > 0 && <p style={{ fontSize: 12, color: "var(--t2)", marginBottom: 12 }}>Maiúsculas ajustadas: {caixaAjustada.slice(0, 6).map(([a, b]) => `${a} → ${b}`).join("; ")}{caixaAjustada.length > 6 && ` e mais ${caixaAjustada.length - 6}`}. Para sair como digitado, desligue em Folha e texto.</p>}
           {revisar.length > 0 && <div role="status" style={{ marginBottom: 12, padding: "10px 12px", border: "1px solid #fbbf24", borderRadius: 10, fontSize: 13 }}>
             <b style={{ color: "#fbbf24" }}>Revisar {revisar.length === 1 ? "1 nome" : `${revisar.length} nomes`}: letra abaixo de {ptBr(opts.avisoPt ?? AVISO_PT)} pt</b>
             <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
@@ -1005,29 +1065,17 @@ export default function NameLabels({ variant = "names" }) {
           {reduzidos.length > revisar.length && <p style={{ fontSize: 12, color: "var(--t2)", marginBottom: 12 }}>
             Letra reduzida: {reduzidos.filter(r => !r.revisar).map(r => `${r.nome} (${ptBr(r.pt)} pt)`).join(", ")}
           </p>}
-          {isDtf && sheets.length > 0 && <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 12, fontSize: 13, color: "var(--t2)" }}>
-            {!sugerida && <button className="bs" style={small} onClick={procurarReducao}>Ver se reduzir um pouco a letra economiza</button>}
-            {sugerida && !sugerida.r && <span>Reduzir a letra não compensa neste pedido.</span>}
-            {sugerida?.r && !opts.rotaSobra && comparacao?.ganho >= sugerida.r.ganho && <span>A rotação economiza mais ({cm(comparacao.ganho)} cm) sem mexer na letra. Use <b>Otimizar com rotação</b>.</span>}
-            {sugerida?.r && !(!opts.rotaSobra && comparacao?.ganho >= sugerida.r.ganho) && <>
-              <span style={{ flex: 1, minWidth: 200 }}>
-                Economiza mais <b style={{ color: "var(--t1)" }}>{cm(sugerida.r.ganho)} cm</b> com {sugerida.r.nomes.slice(0, 6).map(n => `${n.nome}: ${ptBr(n.de)} → ${ptBr(n.para)} pt`).join("; ")}{sugerida.r.nomes.length > 6 && ` e mais ${sugerida.r.nomes.length - 6}`}
-              </span>
-              <button className="bp" style={small} onClick={() => up("ptNomes", sugerida.r.ptNomes)}>Usar letra menor</button>
-              <button className="bs" style={small} onClick={() => setSugestao({ chave: chaveSugestao, r: null })}>Manter a letra</button>
-            </>}
-            {temReducaoAceita && <button className="bs" style={small} onClick={() => up("ptNomes", undefined)}>Voltar ao tamanho normal</button>}
-          </div>}
-          {comparacao && opts.rotaSobra && comparacao.ganho > 0 && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, maxHeight: "75vh", overflow: "auto" }}>
-            {[["Normal", comparacao.normal], ["Otimizada (vai para o PDF)", comparacao.otimizada]].map(([titulo, ss]) => (
+          {temReducaoAceita && <p style={{ fontSize: 12, color: "var(--t2)", marginBottom: 12 }}>Este pedido usa letra reduzida para economizar. <button className="bs" style={small} onClick={() => up("ptNomes", undefined)}>Voltar ao tamanho normal</button></p>}
+          {comparacao && montagemMudou && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, maxHeight: "75vh", overflow: "auto" }}>
+            {[["Regular", comparacao.normal], [`${MONTAGENS.find(([m]) => m === modo)[1]} (vai para o PDF)`, montagens[modo]]].map(([titulo, ss]) => (
               <div key={titulo} style={{ minWidth: 0 }}>
                 <p style={{ fontSize: 13, fontWeight: 600 }}>{titulo}</p>
                 <p style={{ fontSize: 12, color: "var(--t2)", marginBottom: 8 }}>{cm(alturaTotal(ss))} cm · {ss.reduce((n, s) => n + s.placed.length, 0)} etiquetas · {contarGirados(ss)} em pé · {Math.round(aproveitamento(ss))}% aproveitado</p>
-                {ss.map((s, i) => folhaDtf(s, i))}
+                {ss.map((s, i) => folhaDtf(s, i, verGuias && ss !== comparacao.normal))}
               </div>
             ))}
           </div>}
-          {!(comparacao && opts.rotaSobra && comparacao.ganho > 0) && <div style={{ display: "flex", flexDirection: "column", gap: 16, maxHeight: "75vh", overflow: "auto" }}>
+          {!(comparacao && montagemMudou) && <div style={{ display: "flex", flexDirection: "column", gap: 16, maxHeight: "75vh", overflow: "auto" }}>
             {sheets.map((s, i) => isDtf ? folhaDtf(s, i) : (
               <div key={i} style={{ background: mode === "art" ? "repeating-conic-gradient(#d6d6d6 0 25%, #f4f4f4 0 50%) 0 0/16px 16px" : opts.letter === "white" ? "#3a3d45" : "#fff", borderRadius: 4, boxShadow: "0 1px 6px rgba(0,0,0,.3)" }}
                 dangerouslySetInnerHTML={{ __html: sheetToSvg(s, { fill: letterFill(opts), codeFill: "#000", art, guides: true }).replace(/width="[^"]+" height="[^"]+"/, 'width="100%" style="display:block"') }} />
@@ -1040,15 +1088,16 @@ export default function NameLabels({ variant = "names" }) {
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: queue.length ? 14 : 0 }}>
           <h3 style={{ fontSize: 15, flex: 1 }}>
             Fila de impressão ({queue.length})
-            {queueH > 0 && <span style={{ fontSize: 12, color: "var(--t2)", fontWeight: 400 }}> · PDF único com {(opts.sheetW / 10).toFixed(1)} × {(queueH / 10).toFixed(1)} cm{economizado > 0 && ` (sem a rotação: ${cm(queueH + economizado)} cm; economia de ${cm(economizado)} cm)`}</span>}
+            {queueH > 0 && <span style={{ fontSize: 12, color: "var(--t2)", fontWeight: 400 }}> · PDF único com {(opts.sheetW / 10).toFixed(1)} × {(queueH / 10).toFixed(1)} cm{economizado > 0 && ` (na montagem regular: ${cm(queueH + economizado)} cm; economia de ${cm(economizado)} cm)`}</span>}
           </h3>
           {queue.length > 0 && <button className="bs" onClick={() => { if (confirm("Limpar a fila de impressão?")) clearQueue(); }}>Limpar fila</button>}
+          {isDtf && <button className="bs" disabled={!paraGerar.length || busy} title="Arquivo separado, na mesma medida do PDF único. Depois de gerar o PDF, as guias também ficam no Histórico." onClick={() => exportGuias(paraGerar.flatMap(j => j.sheets), stackGap, `${V.file}-${stamp()}`)}>Guias de corte</button>}
           <button className="bp" disabled={!paraGerar.length || busy} onClick={() => exportPdf(paraGerar, `${V.file}-${stamp()}.pdf`)}>{busy ? "Gerando…" : isDtf && paraGerar.length < queue.length ? `Gerar PDF único (${paraGerar.length})` : "Gerar PDF único"}</button>
         </div>
         {isDtf && queue.length > 0 && !paraGerar.length && fonts && <p style={{ fontSize: 13, color: "var(--t2)", marginBottom: 10 }}>Todos já estão num PDF gerado. Depois de imprimir, marque no Histórico e eles saem da fila.</p>}
         {contasFila && paraGerar.length > 0 && <div style={{ marginBottom: 12, padding: "10px 12px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 10, fontSize: 12, color: "var(--t2)" }}>
           <div style={{ display: "flex", gap: 24, flexWrap: "wrap", alignItems: "flex-end" }}>
-            {[["Montagem normal", queueH + economizado, usoFila.atual.custoNormal], ["Como está na fila", queueH, usoFila.atual.custo, usoFila.atual], ...(aindaDa > 0.05 ? [["Otimizando todos", queueH - aindaDa, usoFila.tudo.custo, usoFila.tudo]] : [])].map(([l, mm, custo, c]) => (
+            {[["Montagem regular", queueH + economizado, usoFila.atual.custoNormal], ["Como está na fila", queueH, usoFila.atual.custo, usoFila.atual], ...(aindaDa > 0.05 ? [["Otimizando todos", queueH - aindaDa, usoFila.tudo.custo, usoFila.tudo]] : [])].map(([l, mm, custo, c]) => (
               <div key={l}>{l}<br /><b style={{ fontSize: 15, color: "var(--t1)" }}>{(mm / 1000).toFixed(2).replace(".", ",")} m{custoMetro > 0 && ` · ${reais(custo)}`}</b>
                 {c?.mm > 0.05 && <><br /><span style={{ color: "#4ade80" }}>−{cm(c.mm)} cm ({pct(c.mm, queueH + economizado)}), {c.m2.toFixed(3).replace(".", ",")} m²{custoMetro > 0 && `, ${reais(c.reais)}`}</span></>}
               </div>
@@ -1063,9 +1112,9 @@ export default function NameLabels({ variant = "names" }) {
           <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <input type="checkbox" checked={naFila.length === queue.length} onChange={e => setMarcados(new Set(e.target.checked ? queue.map(j => j.id) : []))} /> Selecionar todos
           </label>
-          <button className="bs" style={small} disabled={!naFila.length} onClick={() => usarRotacao(marcados, true)}>Otimizar com rotação ({naFila.length})</button>
-          <button className="bs" style={small} disabled={!naFila.length} onClick={() => usarRotacao(marcados, false)}>Voltar ao normal</button>
-          {aindaDa > 0 && <span>Ainda dá para economizar {cm(aindaDa)} cm{comparadas.length < paraGerar.length ? " (calculando…)" : ""}</span>}
+          {MONTAGENS.map(([m, l]) => <button key={m} className="bs" style={small} disabled={!naFila.length} onClick={() => usarMontagem(marcados, m)}>{l} ({naFila.length})</button>)}
+          {semCorteFacil.length > 0 && <button className="bs" style={small} title="Pedidos que já estavam na fila antes da regra de 2 mm. Só o espaço muda." onClick={atualizarEspaco}>Usar 2 mm nos pedidos antigos ({semCorteFacil.length})</button>}
+          {aindaDa > 0.05 && <span>O giro na sobra ainda economizaria {cm(aindaDa)} cm{comparadas.length < paraGerar.length ? " (calculando…)" : ""}</span>}
         </div>}
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {queue.map((job, i) => {
@@ -1090,9 +1139,13 @@ export default function NameLabels({ variant = "names" }) {
                 {job.kind === "dtf" && fonts && (n => n > 0 && <span style={{ fontSize: 11, color: "#fbbf24", whiteSpace: "nowrap" }} title={pencilJob(job.names, job.opts, fonts).reduzidos.filter(r => r.revisar).map(r => `${r.nome}: ${ptBr(r.pt)} pt`).join(", ")}>Revisar letra ({n})</span>)(pencilJob(job.names, job.opts, fonts).reduzidos.filter(r => r.revisar).length)}
                 {job.reimpressao && <span style={{ fontSize: 11, color: "#fbbf24", maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={job.reimpressao.motivo}>Reimpressão: {job.reimpressao.motivo}</span>}
                 {isDtf && jaGerado(job) && <span style={{ fontSize: 11, color: "#4ade80", whiteSpace: "nowrap" }} title={`Lote ${job.pdf.lote}. Editar o pedido faz ele voltar para o próximo PDF.`}>PDF gerado</span>}
-                {comp && !jaGerado(job) && (comp.ganho > 0
-                  ? <button className={job.opts.rotaSobra ? "bp" : "bs"} aria-pressed={!!job.opts.rotaSobra} style={small} title={job.opts.rotaSobra ? "Clique para voltar à montagem normal" : "Clique para usar a montagem otimizada"} onClick={() => usarRotacao(new Set([job.id]), !job.opts.rotaSobra)}>{job.opts.rotaSobra ? "Otimizado" : "Otimizar"} −{cm(comp.ganho)} cm</button>
-                  : <span style={{ fontSize: 11, color: "var(--t3)" }} title={comp.motivo}>sem ganho</span>)}
+                {comp && !jaGerado(job) && (dif => <>
+                  {Math.abs(dif) > 0.05 && <span style={{ fontSize: 11, color: dif > 0 ? "#4ade80" : "var(--t2)", whiteSpace: "nowrap" }} title="Diferença para a montagem regular">{dif > 0 ? "−" : "+"}{cm(Math.abs(dif))} cm</span>}
+                  <select aria-label={`Montagem de ${job.opts.orderCode || "pedido sem código"}`} value={modoDe(job.opts)} onChange={e => usarMontagem(new Set([job.id]), e.target.value)}
+                    style={{ padding: "5px 6px", background: "var(--card)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 12 }}>
+                    {MONTAGENS.map(([m, l]) => <option key={m} value={m}>{l}{m === "otimizada" && comp.ganho > 0 ? ` (−${cm(comp.ganho)} cm)` : ""}</option>)}
+                  </select>
+                </>)(alturaTotal(comp.normal) - h)}
                 {job.kind === "dtf" && isDtf && !job.reimpressao && <CampoReais rotulo={`Preço de venda de ${job.opts.orderCode || "pedido sem código"}`} dica="Preço R$" valor={precoDaFila(job) ?? undefined} onMudar={v => mudarPreco(job, v)} style={{ width: 80, background: "var(--card)", fontSize: 12 }} />}
                 <button className="bs" style={small} disabled={i === 0} onClick={() => moveJob(i, -1)} title="Subir">↑</button>
                 <button className="bs" style={small} disabled={i === queue.length - 1} onClick={() => moveJob(i, 1)} title="Descer">↓</button>

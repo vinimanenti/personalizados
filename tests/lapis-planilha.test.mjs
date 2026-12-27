@@ -110,7 +110,7 @@ const T = 'ID\tSKU\tNome\tQtd\tFonte\nA1_1\tLAPIS-150\tAna\t75\t\nB1\tLAPIS-150\
 test('importa agrupado por pedido; repetir o arquivo não cria cópias nem mexe no resto', () => {
   const manual = { id: 1, kind: 'dtf', names: [{ name: 'Manual', qty: 5, color: '' }], opts: { ...OPTS, orderCode: 'M1' }, count: 5 };
   const a = rodar(T, [manual], {});
-  assert.deepEqual(a.fila.map(j => [j.opts.orderCode, j.count, j.opts.nameFont, j.opts.gap, j.opts.maiusculas]), [['M1', 5, 'cookie', 1, undefined], ['A1', 150, 'cookie', 1, false], ['B1', 150, 'arialbd', 2, false]]);
+  assert.deepEqual(a.fila.map(j => [j.opts.orderCode, j.count, j.opts.nameFont, j.opts.gap, j.opts.maiusculas]), [['M1', 5, 'cookie', 1, undefined], ['A1', 150, 'cookie', 1, false], ['B1', 150, 'arialbd', 1, false]]);
   assert.equal(a.fila[0], manual);
   assert.equal(a.fila[1].opts.ptNomes, undefined);
   const b = rodar(T, a.fila, a.registro);

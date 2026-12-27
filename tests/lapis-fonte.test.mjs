@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPencilLabel } from '../src/lib/name-labels.mjs';
-import { gruposDoPedido, montagemNormal, nomesReduzidos, sugerirReducao, alturaTotal } from '../src/lib/lapis-otimizador.mjs';
+import { gruposDoPedido, nomesReduzidos, soIniciais } from '../src/lib/lapis-otimizador.mjs';
 import { DEFAULT_OPTS } from '../src/lib/name-labels.mjs';
 
 // Fonte fictícia: cada caractere é um retângulo de 0,5 × 0,7 do corpo, sem espaço entre eles.
@@ -35,23 +35,17 @@ test('avisos: abaixo do limite pede revisão; o limite é configurável', () => 
   assert.ok(r.naoCabe && r.revisar && r.pt === 8);
 });
 
-const montador = (nomes, opts) => ptNomes => {
-  const grupos = gruposDoPedido(nomes, font, { ...opts, ptNomes });
-  return { grupos, altura: alturaTotal(montagemNormal(grupos, opts)) };
-};
-
-test('sugestão: redução discreta que faz caber mais um por linha, igual em todas as cópias', () => {
-  const opts = o({ autoRotate: false, maxWidth: 0 }), nomes = [{ name: 'Joana Pires', qty: 75, color: 'preta' }, { name: 'Joana Pires', qty: 75, color: 'rosa' }]; // 42,7 mm → 3; 4 pedem 35,1 (−18%)
-  assert.equal(sugerirReducao(opts, montador(nomes, opts)), null); // passaria de 10%
-  const perto = [{ name: 'Joana Lima', qty: 75, color: 'preta' }, { name: 'Joana Lima', qty: 75, color: 'rosa' }]; // 38,8 mm → 35,1 mm (−9,5%)
-  const r = sugerirReducao(opts, montador(perto, opts));
-  assert.deepEqual(r.nomes, [{ nome: 'Joana Lima', de: 22, para: 19.9 }]);
-  assert.ok(r.ganho > 3);
-  const g = gruposDoPedido(perto, font, { ...opts, ptNomes: r.ptNomes });
-  assert.deepEqual(g.map(x => x.box.size), [19.9, 19.9]);
+test('pedido antigo com letra reduzida para economizar continua igual', () => {
+  const [g] = gruposDoPedido([{ name: 'Joana Lima', qty: 75 }], font, o({ ptNomes: { 'Joana Lima': 19.9 } }));
+  assert.equal(g.box.size, 19.9);
 });
 
-test('sugestão nunca passa do limite de leitura', () => {
-  const opts = o({ autoRotate: false, maxWidth: 0, avisoPt: 21 });
-  assert.equal(sugerirReducao(opts, montador([{ name: 'Joana Lima', qty: 150 }], opts)), null);
+test('só a primeira letra maiúscula, sem estragar grafia própria, siglas e numerais', () => {
+  const casos = { 'MARIA DA SILVA': 'Maria da Silva', 'maria clara': 'Maria Clara', 'JOÃO': 'João', 'ágata conceição': 'Ágata Conceição', 'Ana JP': 'Ana JP', McLaren: 'McLaren', "D'ÁVILA": "D'Ávila", 'ANNA-CLARA': 'Anna-Clara', 'PEDRO II': 'Pedro II', 'ANA E': 'Ana E', '2º ANO B': '2º Ano B', 'LÍVIA ⭐': 'Lívia ⭐', Theo: 'Theo' };
+  for (const [a, b] of Object.entries(casos)) assert.equal(soIniciais(a), b);
+  const linha = x => gruposDoPedido([{ name: 'MARIA DA SILVA', qty: 1 }], font, o(x), !!x.up)[0].box.lines[0];
+  assert.equal(linha({ nameFont: 'cookie', iniciais: true }), 'Maria da Silva');
+  assert.equal(linha({ nameFont: 'cookie' }), 'MARIA DA SILVA'); // pedido antigo
+  assert.equal(linha({ nameFont: 'arialbd', iniciais: true }), 'MARIA DA SILVA');
+  assert.equal(linha({ nameFont: 'cookie', iniciais: true, up: true }), 'MARIA DA SILVA');
 });

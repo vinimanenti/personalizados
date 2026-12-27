@@ -359,6 +359,7 @@ export function packLabels(boxes, opts, code = null) {
   const slot = w => row && !row.full ? row.lanes.find(l => (l.n ? l.used + o.gap + w : w) <= l.w + 1e-6) : null;
   for (const box of boxes) {
     const w = box.maxX - box.minX;
+    if (box.novaLinha && row?.items.length) newRow(); // montagem alinhada: cada bloco começa numa linha nova
     let lane = slot(w);
     if (!lane) {
       if (!row || row.items.length) newRow();
@@ -486,7 +487,7 @@ export function rotateBox(box) {
 const emojiShapeD = (e, s) => (e.rot ? mapPath(s.d, (u, v) => [v, 1 - u]) : s.d);
 
 // `art`: Map emoji → [{ d, fill }] (coordenadas 0–1), de emoji-art.mjs. Emoji ainda não carregado não aparece.
-export function sheetToSvg(sheet, { fill = "#000", codeFill = "#000", art = null, guides = false } = {}) {
+export function sheetToSvg(sheet, { fill = "#000", codeFill = "#000", art = null, guides = false, linhas = [] } = {}) {
   const bars = sheet.code?.box.bars ? `<g transform="translate(${fmt(sheet.code.x)} ${fmt(sheet.code.y)})">${sheet.code.box.bars.map(b => `<rect x="${fmt(b.x)}" y="${fmt(b.y)}" width="${fmt(b.w)}" height="${fmt(b.h)}" fill="${cmykToHex(b.cmyk)}"/>`).join("")}</g>` : "";
   const code = sheet.code ? `<g fill="${codeFill}">${svgPath(sheet.code)}</g>${bars}` : "";
   const emojis = sheetEmojis(sheet).map(e => {
@@ -505,7 +506,9 @@ export function sheetToSvg(sheet, { fill = "#000", codeFill = "#000", art = null
   }).join("");
   // Linha de corte (só na prévia): tracejada no meio da faixa sem impressão.
   const cut = guides && sheet.cutX ? `<line x1="${fmt(sheet.cutX)}" y1="0" x2="${fmt(sheet.cutX)}" y2="${sheet.h}" stroke="#e5484d" stroke-width="0.35" stroke-dasharray="2 1.5"/>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sheet.w}mm" height="${sheet.h}mm" viewBox="0 0 ${sheet.w} ${sheet.h}">${code}<g fill="${fill}">${texts}</g>${emojis}${arts}${cut}</svg>`;
+  // Guias de corte (só na prévia; no arquivo saem separadas, ver lapis-guias.mjs).
+  const guias = linhas.length ? `<path d="${linhas.map(l => `M${fmt(l.x1)} ${fmt(l.y1)}L${fmt(l.x2)} ${fmt(l.y2)}`).join("")}" fill="none" stroke="#e5489d" stroke-width="0.25"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sheet.w}mm" height="${sheet.h}mm" viewBox="0 0 ${sheet.w} ${sheet.h}">${code}<g fill="${fill}">${texts}</g>${emojis}${arts}${cut}${guias}</svg>`;
 }
 
 // Camadas do RIP, na ordem em que são impressas: CMYK > Branco > Verniz.

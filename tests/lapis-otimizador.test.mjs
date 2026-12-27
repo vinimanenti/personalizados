@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conferirMontagem, contarGirados, gapDaFonte, montagemNormal, otimizarMontagem, alturaTotal } from '../src/lib/lapis-otimizador.mjs';
+import { comCorteFacil, MAX_PASSOS, montagemAlinhada, conferirMontagem, contarGirados, gapDaFonte, montagemNormal, otimizarMontagem, alturaTotal } from '../src/lib/lapis-otimizador.mjs';
+import { cortesRetos } from '../src/lib/lapis-guias.mjs';
 import { DEFAULT_OPTS, sheetContent, svgPathToPdf, pdfLayers } from '../src/lib/name-labels.mjs';
 
 // Nome fictício de w × h mm; `desce` = parte abaixo da linha de base (g, j, ç…).
@@ -87,10 +88,45 @@ test('nome girado sai igual na tinta, no branco e no verniz', () => {
 });
 
 test('com o espaço entre pedidos separado, o cabeçalho não encosta nos nomes', () => {
-  assert.equal(gapDaFonte('cookie'), 1);
+  assert.equal(gapDaFonte('cookie'), 2);
   assert.equal(gapDaFonte('arialbd'), 2);
   const g = [{ box: nome(20, 6), qty: 3 }];
   const y0 = o => Math.min(...montagemNormal(g, o, header)[0].placed.map(p => p.y + p.box.minY));
   assert.equal(y0(opts()), 13.75);
   assert.equal(y0({ ...opts({ gap: 4 }), orderGap: undefined }), 11.75); // pedido antigo: igual a antes
+});
+
+test('recorte fácil: giro na sobra respeita 2 mm, só cortes retos, mesmo com espaço de 1 mm nos nomes', () => {
+  const g = [{ box: nome(44, 5, 1), qty: 150 }], o = opts({ gap: 1, corteFacil: true, autoRotate: false });
+  const { otimizada, ganho } = otimizarMontagem(g, o, header);
+  if (ganho) assert.deepEqual(conferirMontagem(otimizada, g, { ...o, gap: 2 }), []);
+  const g2 = opts({ gap: 2, corteFacil: true, autoRotate: false }), r = otimizarMontagem(g, g2, header);
+  assert.ok(r.ganho > 5 && contarGirados(r.otimizada) > 0);
+  assert.deepEqual(conferirMontagem(r.otimizada, g, g2), []);
+  const c = cortesRetos(r.otimizada[0]);
+  assert.ok(c.ok && c.passos <= MAX_PASSOS);
+});
+
+test('alinhada: linhas e colunas retas, total exato e nada mais perto que o espaço configurado', () => {
+  const b = nome(28.3, 8.1, 2.4), preto = { ...b, ink: { letter: 'black' } }, branco = { ...b, ink: { letter: 'white' } };
+  const kits = [150, 300, 450].flatMap(q => [[[nome(9, 7), q]], [[nome(49.8, 5.2, 1.4), q]]]);
+  kits.push([[branco, 100], [preto, 50]], [[nome(9, 7), 50], [nome(28, 8, 2), 50], [nome(49, 9, 3), 50]], Array.from({ length: 14 }, (_, i) => [nome(12 + i * 2.3, 6 + (i % 4), i % 3), 11]));
+  for (const k of kits) for (const gap of [1, 2, 4]) for (const autoRotate of [true, false]) {
+    const g = k.map(([box, qty]) => ({ box, qty })), o = opts({ gap, autoRotate, corteFacil: true }), ss = montagemAlinhada(g, o, header);
+    assert.deepEqual(conferirMontagem(ss, g, o), []);
+    const c = cortesRetos(ss[0]);
+    assert.ok(c.ok && c.passos <= 2);
+    if (!autoRotate) assert.equal(contarGirados(ss), 0);
+    assert.ok(ss[0].w === 290);
+  }
+  assert.equal(montagemAlinhada([{ box: nome(200, 150), qty: 2 }], opts(), header), null);
+  assert.ok(montagemAlinhada([{ box: b, qty: 150 }], opts({ gap: 2, maxSheetH: 60 }), header).every(s => s.contentH <= 60));
+});
+
+test('configuração salva: 1 mm e fora da faixa vão para o permitido; quem já escolheu fica', () => {
+  assert.equal(comCorteFacil({ gap: 1 }).gap, 2);
+  assert.equal(comCorteFacil({ gap: 3 }).gap, 3);
+  assert.equal(comCorteFacil({ gap: 6 }).gap, 4);
+  const o = { gap: 1, corteFacil: true };
+  assert.equal(comCorteFacil(o), o);
 });

@@ -3,6 +3,7 @@
 // com a sua faixa de largura total. Sem navegador, testado em tests/lapis-otimizador.test.mjs.
 import { buildPencilLabel, laneWidth, optimizeLabels, packLabels, pencilInk, rotateBox, sheetLanes } from "./name-labels.mjs";
 import { planRotation } from "./art-upload.mjs";
+import { cortesRetos } from "./lapis-guias.mjs";
 
 const EPS = 1e-6;
 const MAX_ETIQUETAS = 1500; // acima disso o cálculo travaria a tela
@@ -10,18 +11,52 @@ const GANHO_MINIMO = 0.05; // mm; menos que isso não vale trocar a montagem
 const larg = b => b.maxX - b.minX, alt = b => b.maxY - b.minY;
 
 // Distância padrão entre nomes por fonte (mm) e entre faixas/cabeçalho.
-export const gapDaFonte = fonte => (fonte === "arialbd" ? 2 : 1);
+export const GAP_PADRAO = 2, GAP_MIN = 1, GAP_MAX = 4;
+export const gapDaFonte = () => GAP_PADRAO; // Cookie e Arial: 2 mm, para o cliente recortar com tesoura
 export const FAIXA_GAP = 6;
 export const TAMANHO_PADRAO = 22; // pt; em 22 pt a maiúscula da Cookie (5,4 mm) e a da Arial (5,6 mm) quase empatam
 export const AVISO_PT = 16;       // abaixo disso o nome pede revisão manual
-const REDUCAO_MAX = 0.1;          // a sugestão nunca diminui mais que 10%
-const REDUCAO_GANHO = 3;          // mm; economia menor que isso não justifica mexer na letra
+const GAP_GIRADO = 2;              // mm; com `corteFacil`, nome girado na sobra nunca fica mais perto que isso
+const GANHO_GIRADO = 5;            // mm; com `corteFacil`, economia menor que isso não justifica girar
+export const MAX_PASSOS = 3;       // cortes retos em sequência até soltar um nome: zona, linha, nome
+
+/**
+ * Configuração salva antes de `corteFacil` (regras de recorte): passa para o espaço novo. Pedido antigo aberto
+ * para edição não passa por aqui, para não mudar de montagem sozinho.
+ */
+export function comCorteFacil(o) {
+  if (o.corteFacil) return o;
+  const gap = +o.gap > GAP_PADRAO ? Math.min(GAP_MAX, +o.gap) : GAP_PADRAO;
+  return { ...o, corteFacil: true, iniciais: o.iniciais ?? true, gap };
+}
+
+const LIGACOES = new Set(["da", "de", "di", "do", "du", "das", "dos", "e"]);
+/**
+ * Só a primeira letra de cada nome em maiúscula ("MARIA DA SILVA" → "Maria da Silva"). Palavra escrita com caixa
+ * mista ("McLaren", "D'Ávila") e sigla curta no meio de um nome normal ("Ana JP") ficam como o cliente mandou.
+ */
+export function soIniciais(nome) {
+  const t = String(nome), min = x => x.toLocaleLowerCase("pt-BR"), mai = x => x.toLocaleUpperCase("pt-BR");
+  const tudoMaiusculo = t === mai(t);
+  let i = -1;
+  return t.replace(/[\p{L}\p{M}\p{N}'’ªº]+/gu, p => {
+    i++;
+    if (!/^\p{L}/u.test(p)) return p; // "2º", "3A"
+    const alta = p === mai(p), baixa = p === min(p);
+    if (!alta && !baixa) return p;
+    if (alta && /^(?:II|III|IV|VI|VII|VIII|IX)$/u.test(p)) return p;
+    if (alta && !tudoMaiusculo && [...p].length <= 3) return p;
+    if (i > 0 && LIGACOES.has(min(p)) && !(alta && [...p].length === 1)) return min(p);
+    return min(p).replace(/^\p{L}|(?<=^\p{L}['’])\p{L}/gu, mai);
+  });
+}
 
 /** Nomes do pedido → [{ box, qty }], um grupo por nome e cor. */
 export function gruposDoPedido(names, font, opts, upper = false) {
   return names.filter(n => n.name.trim()).map(n => {
     const nome = n.name.trim(), reduzido = opts.ptNomes?.[nome]; // redução aceita pelo operador, igual em todas as cópias
-    const label = buildPencilLabel(n.name, font, { ...opts, nameSize: reduzido > 0 ? Math.min(reduzido, opts.nameSize) : opts.nameSize, upper });
+    const texto = opts.iniciais && !upper && opts.nameFont === "cookie" ? soIniciais(n.name) : n.name;
+    const label = buildPencilLabel(texto, font, { ...opts, nameSize: reduzido > 0 ? Math.min(reduzido, opts.nameSize) : opts.nameSize, upper });
     return { nome, box: label && n.color ? { ...label, ink: pencilInk(n.color) } : label, qty: Math.max(0, n.qty | 0) };
   }).filter(g => g.box && g.qty);
 }
@@ -34,41 +69,6 @@ export function nomesReduzidos(grupos, opts) {
     if (box.size < opts.nameSize - EPS || box.size < limite - EPS || naoCabe) vistos.set(nome, { nome, pt: box.size, revisar: box.size < limite - EPS || naoCabe, naoCabe });
   }
   return [...vistos.values()].sort((a, b) => a.pt - b.pt);
-}
-
-/**
- * Procura uma redução discreta (até 10%, nunca abaixo do limite de aviso) que faça caber mais nomes
- * por linha. `montar(ptNomes)` devolve { grupos, altura } com aqueles tamanhos.
- * Devolve { ptNomes, nomes: [{ nome, de, para }], ganho (mm) } ou null quando não compensa.
- */
-export function sugerirReducao(opts, montar) {
-  const limite = opts.avisoPt ?? AVISO_PT, W = laneWidth(opts), g = opts.gap;
-  const atual = { ...(opts.ptNomes || {}) }, inicio = montar(atual);
-  const nomes = [...new Map(inicio.grupos.map(x => [x.nome, x.box])).entries()];
-  const piso = pt => Math.max(limite, pt * (1 - REDUCAO_MAX));
-  const arred = pt => Math.floor(pt * 10 + EPS) / 10;
-  let melhor = { pts: atual, altura: inicio.altura };
-  const testar = pts => { const altura = montar(pts).altura; if (altura < melhor.altura - EPS) melhor = { pts, altura }; };
-  if (nomes.length <= 6) {
-    // Tamanhos em que cabe mais um nome por linha, deitado (largura) ou em pé (altura).
-    for (const [nome, box] of nomes) {
-      const alvos = new Set();
-      for (const medida of opts.rotaSobra || opts.autoRotate !== false ? [larg(box), alt(box)] : [larg(box)]) {
-        const n = Math.floor((W + g + EPS) / (medida + g));
-        for (const k of [n + 1, n + 2]) alvos.add(arred(box.size * (((W + g) / k - g) / medida)));
-      }
-      const base = melhor.pts;
-      for (const pt of alvos) if (pt < box.size - EPS && pt >= piso(box.size) - EPS) testar({ ...base, [nome]: pt });
-    }
-  } else {
-    for (const k of [0.97, 0.94, 0.9]) {
-      testar({ ...atual, ...Object.fromEntries(nomes.map(([nome, box]) => [nome, Math.min(box.size, Math.max(arred(box.size * k), Math.ceil(piso(box.size) * 10 - EPS) / 10))])) });
-    }
-  }
-  const ganho = inicio.altura - melhor.altura;
-  if (ganho < REDUCAO_GANHO) return null;
-  const mudou = nomes.filter(([nome, box]) => melhor.pts[nome] < box.size - EPS).map(([nome, box]) => ({ nome, de: box.size, para: melhor.pts[nome] }));
-  return { ptNomes: melhor.pts, nomes: mudou, ganho };
 }
 
 const girar = box => ({ ...rotateBox(box), src: box });
@@ -85,6 +85,55 @@ export function montagemNormal(grupos, opts, header = null) {
     deitado.push(...Array(p.short).fill(baixa));
   }
   return packLabels([...empe, ...deitado], opts, header);
+}
+
+/**
+ * Montagem alinhada: linhas e colunas retas, para cortar com tesoura ou guilhotina. Nomes de largura parecida dividem
+ * uma grade (cada um centralizado na sua célula) e cada grade fica inteira deitada ou inteira em pé. Escolhe a divisão
+ * em grades que gasta menos. null = algum nome não cabe em meia folha.
+ */
+export function montagemAlinhada(grupos, opts, header = null) {
+  const g = opts.gap, W = laneWidth(opts), lados = sheetLanes(opts).length;
+  const ordem = grupos.map((x, i) => ({ ...x, i, w: larg(x.box) })).sort((a, b) => a.w - b.w || a.i - b.i);
+  const max = (xs, f) => Math.max(...xs.map(f));
+  const grade = xs => {
+    const qtd = xs.reduce((t, x) => t + x.qty, 0), cima = max(xs, x => -x.box.minY), baixo = max(xs, x => x.box.maxY), maior = max(xs, x => x.w);
+    const cabem = w => Math.floor((W + g + EPS) / (w + g)) * lados;
+    const deitados = cabem(maior), empe = opts.autoRotate === false ? 0 : cabem(cima + baixo);
+    let best = null;
+    // `t` linhas em pé em cima e o resto deitado embaixo; em pé só entra quando economiza de verdade.
+    for (let t = 0; t <= (empe ? Math.ceil(qtd / empe) : 0); t++) {
+      const resto = Math.max(0, qtd - t * empe);
+      if (resto && !deitados) continue;
+      const altura = t * (maior + g) + (resto ? Math.ceil(resto / deitados) * (cima + baixo + g) : 0);
+      if (!best || altura < best.altura - (t && !best.t ? GANHO_GIRADO : EPS)) best = { altura, t, girados: qtd - resto, maior, cima, baixo, xs };
+    }
+    return best;
+  };
+  // Melhor divisão da lista (do mais curto ao mais comprido) em grades seguidas.
+  const melhor = [{ altura: 0, grades: [] }];
+  for (let j = 1; j <= ordem.length; j++) for (let i = 0; i < j; i++) {
+    const b = melhor[i] && grade(ordem.slice(i, j));
+    if (b && (!melhor[j] || melhor[i].altura + b.altura < melhor[j].altura - EPS)) melhor[j] = { altura: melhor[i].altura + b.altura, grades: [...melhor[i].grades, b] };
+  }
+  const final = melhor[ordem.length];
+  if (!final) return null;
+  // Célula em volta da origem do nome: deitado, todos na mesma linha de base; em pé, a linha de base é a coluna.
+  const celula = (box, rot, { maior, cima, baixo }) => {
+    const b = rot ? girar(box) : box, meio = (b.minX + b.maxX) / 2;
+    return rot ? { box: b, dy: -maior / 2 - (b.minY + b.maxY) / 2, minX: -cima, maxX: baixo, minY: -maior, maxY: 0 }
+      : { box: b, dy: 0, minX: meio - maior / 2, maxX: meio + maior / 2, minY: -cima, maxY: baixo };
+  };
+  const celulas = final.grades.flatMap(gr => {
+    let n = 0;
+    return gr.xs.flatMap(({ box, qty }) => {
+      const cel = [false, true].map(rot => celula(box, rot, gr));
+      return Array.from({ length: qty }, () => { const c = cel[n < gr.girados ? 1 : 0]; return n++ === 0 || n - 1 === gr.girados ? { ...c, novaLinha: true } : c; });
+    });
+  });
+  return packLabels(celulas, opts, header).map(s => ({ ...s, placed: s.placed.map(({ box: c, x, y }) => ({
+    box: c.box, x, y: y + c.dy, cel: { x0: x + c.minX, x1: x + c.maxX, y0: y + c.minY, y1: y + c.maxY },
+  })) }));
 }
 
 export const alturaTotal = sheets => sheets.reduce((t, s) => t + s.h, 0);
@@ -322,8 +371,10 @@ export function conferirMontagem(sheets, grupos, opts) {
  * Compara a montagem normal com as otimizadas e devolve a menor.
  * { normal, otimizada, ganho (mm), motivo } — sem ganho, `otimizada` é a própria normal.
  */
-export function otimizarMontagem(grupos, opts, header = null) {
-  const normal = montagemNormal(grupos, opts, header);
+export function otimizarMontagem(grupos, pedido, header = null) {
+  const normal = montagemNormal(grupos, pedido, header);
+  // Recorte fácil: nada mais perto que 2 mm, só cortes retos em até MAX_PASSOS e economia que valha a pena.
+  const facil = !!pedido.corteFacil, opts = facil ? { ...pedido, gap: Math.max(GAP_GIRADO, pedido.gap) } : pedido;
   const igual = motivo => ({ normal, otimizada: normal, ganho: 0, motivo });
   if (!grupos.length) return igual("");
   const total = grupos.reduce((n, x) => n + x.qty, 0);
@@ -338,8 +389,9 @@ export function otimizarMontagem(grupos, opts, header = null) {
   const altura = ss => ss.reduce((t, s) => t + s.contentH, 0) + (ss.length - 1) * 1e6;
   const cabe = ss => !(opts.maxSheetH > 0) || ss.every(s => s.contentH + 2 * (opts.margin || 0) <= opts.maxSheetH + EPS);
   const antes = altura(normal);
-  const validas = opcoes.filter(ss => cabe(ss) && antes - altura(ss) > GANHO_MINIMO).sort((a, b) => altura(a) - altura(b) || contarGirados(a) - contarGirados(b));
-  const melhor = validas.find(ss => !conferirMontagem(ss, grupos, opts).length);
+  const validas = opcoes.filter(ss => cabe(ss) && antes - altura(ss) > (facil ? GANHO_GIRADO : GANHO_MINIMO)).sort((a, b) => altura(a) - altura(b) || contarGirados(a) - contarGirados(b));
+  const reto = ss => ss.every(s => { const c = cortesRetos(s); return c.ok && c.passos <= MAX_PASSOS; });
+  const melhor = validas.find(ss => !conferirMontagem(ss, grupos, opts).length && (!facil || reto(ss)));
   if (melhor) return { normal, otimizada: melhor, ganho: alturaTotal(normal) - alturaTotal(melhor), motivo: "" };
-  return igual(opts.maxSheetH > 0 && opcoes.length && !opcoes.some(cabe) ? "O pedido passa da altura máxima da folha; a otimização funciona com rolo (altura máx. 0)." : "Girar não economiza neste pedido; fica a montagem normal.");
+  return igual(opts.maxSheetH > 0 && opcoes.length && !opcoes.some(cabe) ? "O pedido passa da altura máxima da folha; a otimização funciona com rolo (altura máx. 0)." : validas.length ? "Girar deixaria o recorte complicado; fica a montagem regular." : facil ? "Girar não economiza o bastante neste pedido; fica a montagem regular." : "Girar não economiza neste pedido; fica a montagem normal.");
 }
