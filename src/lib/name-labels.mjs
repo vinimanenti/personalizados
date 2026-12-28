@@ -121,7 +121,7 @@ function textShape(font, text, sizePt, baseY, emojiScale = 1) {
   for (const { g, x, y } of placed) {
     const b = g.bbox;
     if (!g.path.commands.length || b.minX === Infinity) continue;
-    d += g.path.scale(k, -k).translate(shift + x, baseY - y).toSVG();
+    d += g.path.scale(k, -k).translate(shift + x, baseY - y).toSVG() + "\n"; // quebra de linha = fim da letra (ver sheetContent)
     boxes.push({ minX: shift + x + b.minX * k, maxX: shift + x + b.maxX * k, minY: baseY - y - b.maxY * k, maxY: baseY - y - b.minY * k });
   }
   const em = emojis.map(e => ({ ...e, x: shift + e.x, y: baseY + e.y }));
@@ -461,7 +461,9 @@ const svgPath = p => `<path transform="translate(${fmt(p.x)} ${fmt(p.y)})" d="${
 export const sheetEmojis = sheet => sheet.placed.flatMap(p => (p.box.emojis || []).map(e => ({ ...e, x: p.x + e.x, y: p.y + e.y })));
 
 // Aplica `f(x, y) → [x, y]` a todos os pontos de um path absoluto M/L/Q/C/Z (fontkit, emoji-art).
+// As quebras de linha entre as letras são mantidas.
 export function mapPath(d, f) {
+  if (d.includes("\n")) return d.split("\n").map(p => mapPath(p, f)).join("\n");
   const t = d.match(/[MLQCZ]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || [];
   let out = "", i = 0;
   while (i < t.length) {
@@ -560,9 +562,35 @@ export function svgPathToPdf(d, tx, ty, pageH, scale = 1) {
 // Artes enviadas (`artRes`: Map artId → { color, form: { w, h } | null, mask }, nomes de XObject da
 // página): a arte sai nas cores dela depois da camada CMYK, sem sobreposição; no Branco e no Verniz
 // entra a máscara 1 bit do contorno (`mask`) ou, sem ela, o retângulo da cópia.
-export function sheetContent(sheet, layers, pageH, gs, oy = 0, art = null, artRes = null) {
+// `leve`: cada desenho repetido sai com as mesmas coordenadas e só a posição (cm) muda. A impressão é a
+// mesma e o arquivo comprimido fica dezenas de vezes menor.
+export function sheetContent(sheet, layers, pageH, gs, oy = 0, art = null, artRes = null, leve = false) {
+  // Nomes repetidos: os desenhos grandes vão letra por letra, em blocos menores que a janela da compressão (32 KB).
+  const BLOCO = 12000;
+  const etiquetas = lista => {
+    if (!leve) return lista.map(p => desenho(p.box.d, p.x, p.y + oy)).join("");
+    const porDesenho = new Map();
+    for (const p of lista) { if (!porDesenho.has(p.box.d)) porDesenho.set(p.box.d, []); porDesenho.get(p.box.d).push(p); }
+    let out = "";
+    for (const [d, copias] of porDesenho) {
+      const blocos = [];
+      for (const letra of d.split("\n").filter(Boolean)) {
+        if (blocos.length && blocos.at(-1).length + letra.length <= BLOCO) blocos[blocos.length - 1] += letra;
+        else blocos.push(letra);
+      }
+      for (const b of blocos) for (const p of copias) out += desenho(b, p.x, p.y + oy);
+    }
+    return out;
+  };
+  const feitos = new Map();
+  const desenho = (d, x, y, scale = 1) => {
+    if (!leve) return svgPathToPdf(d, x, y, pageH, scale) + "f\n";
+    const chave = `${scale}|${d}`, MMd = 72 / 25.4;
+    if (!feitos.has(chave)) feitos.set(chave, svgPathToPdf(d, 0, 0, 0, scale) + "f\nQ\n");
+    return `q\n1 0 0 1 ${fmt(x * MMd)} ${fmt(pageH - y * MMd)} cm\n${feitos.get(chave)}`;
+  };
   const codePath = sheet.code ? svgPathToPdf(sheet.code.box.d, sheet.code.x, sheet.code.y + oy, pageH) + "f\n" : "";
-  const paths = sheet.placed.filter(p => !p.box.art).map(p => svgPathToPdf(p.box.d, p.x, p.y + oy, pageH) + "f\n").join("");
+  const paths = etiquetas(sheet.placed.filter(p => !p.box.art));
   const arts = sheet.placed.filter(p => p.box.art && artRes?.get(p.box.artId)).map(p => {
     const MM = 72 / 25.4, r = artRes.get(p.box.artId), b = p.box;
     const x = p.x * MM, y = pageH - (p.y + oy) * MM, w = b.w * MM, h = b.h * MM; // lugar na folha
@@ -578,7 +606,7 @@ export function sheetContent(sheet, layers, pageH, gs, oy = 0, art = null, artRe
   });
   const artColor = arts.map(a => a.color).join(""), artMask = arts.map(a => a.mask).join("");
   const emojis = sheetEmojis(sheet).map(e => ({ e, shapes: art?.get(e.seq) })).filter(x => x.shapes);
-  const emojiPath = (e, s) => svgPathToPdf(emojiShapeD(e, s), e.x, e.y + oy, pageH, e.s) + "f\n";
+  const emojiPath = (e, s) => desenho(emojiShapeD(e, s), e.x, e.y + oy, e.s);
   const masks = emojis.map(({ e, shapes }) => shapes.map(s => emojiPath(e, s)).join("")).join("");
   const color = emojis.length ? `q\n${emojis.map(({ e, shapes }) => shapes.map(s => `${hexToRgb(s.fill).map(fmt).join(" ")} rg\n${emojiPath(e, s)}`).join("")).join("")}Q\n` : "";
   const fill = l => l.cs ? `/${l.cs} cs 1 scn` : `${(l.cmyk || [1, 1, 1, 1]).map(fmt).join(" ")} k`;
@@ -591,9 +619,10 @@ export function sheetContent(sheet, layers, pageH, gs, oy = 0, art = null, artRe
     const c = p.box.ink ? letterCmyk(p.box.ink) : def;
     if (!c) continue;
     const k = c.map(fmt).join(" ");
-    byInk.set(k, (byInk.get(k) || "") + svgPathToPdf(p.box.d, p.x, p.y + oy, pageH) + "f\n");
+    if (!byInk.has(k)) byInk.set(k, []);
+    byInk.get(k).push(p);
   }
-  const cmyk = [...byInk].map(([k, ps]) => `q\n${k} k\n${ps}Q\n`).join("");
+  const cmyk = [...byInk].map(([k, ps]) => `q\n${k} k\n${etiquetas(ps)}Q\n`).join("");
   // Barras de cor do cabeçalho: cada uma na sua cor de processo, só na camada CMYK.
   const MMp = 72 / 25.4;
   const barInk = (sheet.code?.box.bars || []).map(b => `${b.cmyk.map(fmt).join(" ")} k\n${fmt((sheet.code.x + b.x) * MMp)} ${fmt(pageH - (sheet.code.y + oy + b.y + b.h) * MMp)} ${fmt(b.w * MMp)} ${fmt(b.h * MMp)} re\nf\n`).join("");

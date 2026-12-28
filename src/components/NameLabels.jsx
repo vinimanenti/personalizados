@@ -3,6 +3,7 @@ import { DEFAULT_OPTS, parseEntries, buildLabel, buildCode, buildHeader, laneWid
 import { loadEmojiArt } from "../lib/emoji-art.mjs";
 import { ART_KINDS, fitArtBoxes } from "../lib/art-upload.mjs";
 import { gruposDoPedido, montagemNormal, otimizarMontagem, alturaTotal, aproveitamento, contarGirados, montagemAlinhada, comCorteFacil, soIniciais, gapDaFonte, GAP_PADRAO, GAP_MIN, GAP_MAX, nomesReduzidos, FAIXA_GAP, TAMANHO_PADRAO, AVISO_PT } from "../lib/lapis-otimizador.mjs";
+import { dividirEmPdfs, nomeDaParte, METROS_PADRAO } from "../lib/lapis-lotes.mjs";
 import { cortesRetos, pdfDeGuias, TIPOS_DE_GUIA } from "../lib/lapis-guias.mjs";
 import { assinatura, jaGerado, lerCodigo } from "../lib/lapis-planilha.mjs";
 import { baseDe, consumo, foiImpresso, impressoEm, jaImpressas, juntarPendentes, mapaDeComponentes, marcasDeFaixa, montarLote, mudarEstado, substituidos, vinculo } from "../lib/lapis-historico.mjs";
@@ -15,6 +16,7 @@ const ImportarPedidos = lazy(() => import("./ImportarPedidos"));
 const LucroLapis = lazy(() => import("./LucroLapis"));
 const HistoricoLapis = lazy(() => import("./HistoricoLapis"));
 const PRECOS_KEY = "pencil_dtf_precos_v1", TAXAS_KEY = "pencil_dtf_taxas_v1", SKUS_KEY = "pencil_dtf_skus_v1";
+const METROS_KEY = "pencil_dtf_metros_pdf_v1"; // tamanho de cada PDF da fila, em metros (0 = não dividir)
 const CUSTO_KEY = "pencil_dtf_custo_v1", PENDENTES_KEY = "pencil_dtf_pendentes_v1";
 // Data e hora locais em formato ISO, para o histórico mostrar o horário da produção.
 const agora = () => new Date().toLocaleString("sv-SE").replace(" ", "T");
@@ -199,7 +201,7 @@ async function buildPdf(jobs, gap, art, arts = new Map()) {
       return { ...l, cs: spotKeys.get(l.spot) };
     });
     if (!layers.length && kind !== "art") throw new Error(`pedido ${opts.orderCode || "sem código"} sem nenhuma camada`);
-    return sheets.map(sheet => ({ ...sheet, layers, overprint: opts.overprint }));
+    return sheets.map(sheet => ({ ...sheet, layers, overprint: opts.overprint, leve: kind === "dtf" }));
   });
   // Sobreposição do preenchimento: /op (preenchimento) e /OP (traço) + OPM 1
   const gsRef = ctx.register(ctx.obj({ Type: "ExtGState", op: true, OP: true, OPM: 1 }));
@@ -209,7 +211,7 @@ async function buildPdf(jobs, gap, art, arts = new Map()) {
     if (spotKeys.size) res.set(PDFName.of("ColorSpace"), ctx.obj(colorSpaces));
     res.set(PDFName.of("ExtGState"), ctx.obj({ GSOver: gsRef }));
     if (hasArt) res.set(PDFName.of("XObject"), xobjects);
-    const content = page.items.map(({ sheet, oy }) => sheetContent(sheet, sheet.layers, pg.getHeight(), sheet.overprint && "GSOver", oy, art, artRes)).join("");
+    const content = page.items.map(({ sheet, oy }) => sheetContent(sheet, sheet.layers, pg.getHeight(), sheet.overprint && "GSOver", oy, art, artRes, sheet.leve)).join("");
     pg.node.addContentStream(ctx.register(ctx.flateStream(content)));
   }
   doc.setTitle(`Etiquetas nome — ${jobs.map(j => j.opts.orderCode).filter(Boolean).join(", ") || "sem código"}`);
@@ -231,6 +233,7 @@ export default function NameLabels({ variant = "names" }) {
   const [fonts, setFonts] = useState(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [andamento, setAndamento] = useState(""); // "2 de 3" enquanto gera vários PDFs
   // Lápis DTF UV: até 3 nomes, cada um com a sua quantidade.
   const [pencil, setPencil] = useState(() => readJson(STORE_KEY, {}).pencil ?? emptyPencil());
   const [pencilMode, setPencilMode] = useState(() => readJson(STORE_KEY, {}).pencilMode || "rows"); // "rows" (até 3) ou "list"
@@ -370,6 +373,11 @@ export default function NameLabels({ variant = "names" }) {
   const stackGap = (isDtf && opts.orderGap) ?? opts.gap; // distância entre um pedido e outro no PDF único
   // Lápis DTF UV: o que já está num PDF gerado não entra no próximo.
   const paraGerar = isDtf ? queueJobs.filter(j => !jaGerado(j)) : queueJobs;
+  const [metrosPdf, setMetrosPdf] = useState(() => (isDtf ? Math.max(0, +readJson(METROS_KEY, METROS_PADRAO) || 0) : 0));
+  const mudarMetros = v => { const n = Math.max(0, Math.min(100, parseFloat(v) || 0)); setMetrosPdf(n); try { localStorage.setItem(METROS_KEY, JSON.stringify(n)); } catch { /* sem storage */ } };
+  // Fila dividida em PDFs de cerca de `metrosPdf` metros; cada PDF vira um lote no histórico.
+  const pdfsDaFila = useMemo(() => dividirEmPdfs(isDtf ? queueJobs.filter(j => !jaGerado(j)) : queueJobs, { gap: stackGap, alvoM: metrosPdf }), [isDtf, queueJobs, stackGap, metrosPdf]);
+  const pdfDoPedido = useMemo(() => new Map(pdfsDaFila.length > 1 ? pdfsDaFila.flatMap((p, k) => p.jobs.map(j => [j.id, k + 1])) : []), [pdfsDaFila]);
   const queueH = paraGerar.flatMap(j => j.sheets).reduce((h, s, i) => h + s.h + (i ? stackGap : 0), 0);
   // Lápis DTF UV: normal × otimizada do pedido na tela e, um por vez para não travar, dos pedidos da fila.
   const comparacao = useMemo(() => fonts && isDtf && pencilEntries.length ? pencilJob(pencilEntries, opts, fonts).comparar() : null, [fonts, isDtf, pencilEntries, opts]);
@@ -485,8 +493,8 @@ export default function NameLabels({ variant = "names" }) {
     return new Blob([await buildPdf(isDtf ? comMarcas(jobs, fonts) : jobs, gap, full, arts)], { type: "application/pdf" });
   };
   // Lápis DTF UV: grava o manifesto do PDF e liga cada pedido da fila à sua faixa. `solto` = baixado do formulário.
-  const registrarPdf = async (jobs, arquivo, solto) => {
-    const em = agora(), id = `L${em.slice(2).replace(/\D/g, "")}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
+  const registrarPdf = async (jobs, arquivo, solto, parte = "") => {
+    const em = agora(), id = `L${em.slice(2).replace(/\D/g, "")}${Math.random().toString(36).slice(2, 4).toUpperCase()}${parte}`;
     const completos = jobs.map(j => {
       const { imp, pdfDe, reimp, preco, ...o } = j.opts, p = pencilJob(j.names, o, fonts); // eslint-disable-line no-unused-vars
       return { ...j, opts: o, normalMm: alturaTotal(p.comparar().normal), girados: contarGirados(j.sheets), reduzidos: p.reduzidos.length, abaixo: p.reduzidos.filter(x => x.revisar).length };
@@ -507,24 +515,38 @@ export default function NameLabels({ variant = "names" }) {
     }
     await recarregar();
   };
-  const exportPdf = async (jobs, name, solto = false) => {
+  const exportPdf = (jobs, name, solto = false) => exportPdfs([{ jobs }], name.replace(/\.pdf$/i, ""), solto);
+  // Um arquivo por parte. Se uma parte falhar, para nela: as anteriores já saíram e as seguintes continuam prontas para gerar.
+  const exportPdfs = async (partes, nome, solto = false) => {
     setBusy(true); setErr("");
+    const semHistorico = [];
+    let k = 0;
     try {
-      const blob = await pdfBytes(jobs, stackGap);
-      let falha = null;
-      if (isDtf && !jobs.every(jaGerado)) try { await registrarPdf(jobs, name, solto); } catch (e) { falha = e; }
-      download(blob, name);
-      if (falha) setErr(`O PDF foi baixado, mas não entrou no histórico (${falha?.message || falha}). Anote os códigos: eles continuam como prontos para gerar.`);
+      for (; k < partes.length; k++) {
+        const { jobs } = partes[k], name = `${nomeDaParte(nome, k, partes.length)}.pdf`;
+        if (partes.length > 1) setAndamento(`${k + 1} de ${partes.length}`);
+        const blob = await pdfBytes(jobs, stackGap);
+        if (isDtf && !jobs.every(jaGerado)) try { await registrarPdf(jobs, name, solto, partes.length > 1 ? `P${k + 1}` : ""); } catch (e) { semHistorico.push(`${name}: ${e?.message || e}`); }
+        download(blob, name);
+        if (k < partes.length - 1) await new Promise(ok => setTimeout(ok, 600)); // dá tempo de o navegador iniciar cada download
+      }
+      if (semHistorico.length) setErr(`O PDF foi baixado, mas não entrou no histórico (${semHistorico.join("; ")}). Anote os códigos: eles continuam como prontos para gerar.`);
     }
-    catch (e) { setErr(`Erro ao gerar PDF: ${e.message}`); }
-    setBusy(false);
+    catch (e) { setErr(`Erro ao gerar ${partes.length > 1 ? `o PDF ${k + 1} de ${partes.length}` : "PDF"}: ${e.message}${k ? ". Os anteriores foram baixados; os pedidos que faltam continuam na fila." : ""}`); }
+    setAndamento(""); setBusy(false);
   };
-  const exportGuias = async (folhas, gap, nome, tipo = "guia") => {
+  const exportGuias = (folhas, gap, nome, tipo = "guia") => exportGuiasPartes([folhas], gap, nome, tipo);
+  const exportGuiasPartes = async (partes, gap, nome, tipo = "guia") => {
     setBusy(true); setErr("");
     try {
       const [PDFLib] = await loadLibs();
-      const { bytes, semCorte } = await pdfDeGuias(PDFLib, folhas, gap, tipo, picote);
-      download(new Blob([bytes], { type: "application/pdf" }), `${TIPOS_DE_GUIA[tipo].arquivo}-${nome}.pdf`);
+      let semCorte = 0;
+      for (const [k, folhas] of partes.entries()) {
+        const g = await pdfDeGuias(PDFLib, folhas, gap, tipo, picote);
+        semCorte += g.semCorte;
+        download(new Blob([g.bytes], { type: "application/pdf" }), `${TIPOS_DE_GUIA[tipo].arquivo}-${nomeDaParte(nome, k, partes.length)}.pdf`);
+        if (k < partes.length - 1) await new Promise(ok => setTimeout(ok, 600));
+      }
       if (semCorte) setErr(`${semCorte} faixa(s) têm nomes que não saem só com cortes retos. Use a montagem Alinhado.`);
     } catch (e) { setErr(`Erro ao gerar as guias: ${e.message}`); }
     setBusy(false);
@@ -1088,11 +1110,11 @@ export default function NameLabels({ variant = "names" }) {
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: queue.length ? 14 : 0 }}>
           <h3 style={{ fontSize: 15, flex: 1 }}>
             Fila de impressão ({queue.length})
-            {queueH > 0 && <span style={{ fontSize: 12, color: "var(--t2)", fontWeight: 400 }}> · PDF único com {(opts.sheetW / 10).toFixed(1)} × {(queueH / 10).toFixed(1)} cm{economizado > 0 && ` (na montagem regular: ${cm(queueH + economizado)} cm; economia de ${cm(economizado)} cm)`}</span>}
+            {queueH > 0 && <span style={{ fontSize: 12, color: "var(--t2)", fontWeight: 400 }}> · {pdfsDaFila.length > 1 ? `${pdfsDaFila.length} PDFs, no total` : "PDF único com"} {(opts.sheetW / 10).toFixed(1)} × {(queueH / 10).toFixed(1)} cm{economizado > 0 && ` (na montagem regular: ${cm(queueH + economizado)} cm; economia de ${cm(economizado)} cm)`}</span>}
           </h3>
           {queue.length > 0 && <button className="bs" onClick={() => { if (confirm("Limpar a fila de impressão?")) clearQueue(); }}>Limpar fila</button>}
-          {isDtf && <button className="bs" disabled={!paraGerar.length || busy} title="Arquivo separado, na mesma medida do PDF único. Depois de gerar o PDF, as guias também ficam no Histórico." onClick={() => exportGuias(paraGerar.flatMap(j => j.sheets), stackGap, `${V.file}-${stamp()}`)}>Guias de corte</button>}
-          <button className="bp" disabled={!paraGerar.length || busy} onClick={() => exportPdf(paraGerar, `${V.file}-${stamp()}.pdf`)}>{busy ? "Gerando…" : isDtf && paraGerar.length < queue.length ? `Gerar PDF único (${paraGerar.length})` : "Gerar PDF único"}</button>
+          {isDtf && <button className="bs" disabled={!paraGerar.length || busy} title="Arquivo separado, na mesma medida do PDF de impressão. Depois de gerar o PDF, as guias também ficam no Histórico." onClick={() => exportGuiasPartes(pdfsDaFila.map(p => p.jobs.flatMap(j => j.sheets)), stackGap, `${V.file}-${stamp()}`)}>Guias de corte</button>}
+          <button className="bp" disabled={!paraGerar.length || busy} onClick={() => exportPdfs(pdfsDaFila, `${V.file}-${stamp()}`)}>{busy ? `Gerando…${andamento && ` ${andamento}`}` : pdfsDaFila.length > 1 ? `Gerar ${pdfsDaFila.length} PDFs (${paraGerar.length} pedidos)` : isDtf && paraGerar.length < queue.length ? `Gerar PDF único (${paraGerar.length})` : "Gerar PDF único"}</button>
         </div>
         {isDtf && queue.length > 0 && !paraGerar.length && fonts && <p style={{ fontSize: 13, color: "var(--t2)", marginBottom: 10 }}>Todos já estão num PDF gerado. Depois de imprimir, marque no Histórico e eles saem da fila.</p>}
         {contasFila && paraGerar.length > 0 && <div style={{ marginBottom: 12, padding: "10px 12px", background: "var(--inp)", border: "1px solid var(--brd)", borderRadius: 10, fontSize: 12, color: "var(--t2)" }}>
@@ -1102,9 +1124,12 @@ export default function NameLabels({ variant = "names" }) {
                 {c?.mm > 0.05 && <><br /><span style={{ color: "#4ade80" }}>−{cm(c.mm)} cm ({pct(c.mm, queueH + economizado)}), {c.m2.toFixed(3).replace(".", ",")} m²{custoMetro > 0 && `, ${reais(c.reais)}`}</span></>}
               </div>
             ))}
-            <label style={{ marginLeft: "auto" }}>Custo do metro (R$)<br />
+            <label style={{ marginLeft: "auto" }} title="Cada PDF fecha antes de passar desta metragem, sem separar as faixas de um pedido. 0 = um PDF só.">Dividir a cada (m)<br />
+              <input type="number" min={0} max={100} step={1} value={metrosPdf || ""} placeholder="não dividir" onChange={e => mudarMetros(e.target.value)} style={{ width: 90, padding: "6px 8px", background: "var(--card)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 13 }} /></label>
+            <label>Custo do metro (R$)<br />
               <input type="number" min={0} step={0.5} value={custoMetro || ""} placeholder="0" onChange={e => setCustoMetro(Math.max(0, parseFloat(e.target.value) || 0))} style={{ width: 90, padding: "6px 8px", background: "var(--card)", border: "1px solid var(--brd)", borderRadius: 8, color: "var(--t1)", fontSize: 13 }} /></label>
           </div>
+          {pdfsDaFila.length > 1 && <p style={{ marginTop: 8, color: "var(--t1)" }}>{pdfsDaFila.map((p, k) => `PDF ${k + 1}: ${(p.mm / 1000).toFixed(2).replace(".", ",")} m, ${p.jobs.length} pedido${p.jobs.length === 1 ? "" : "s"}`).join(" · ")}</p>}
           <p style={{ marginTop: 8 }}>{contasFila.etiquetas} etiquetas · {Math.round(aproveitamento(paraGerar.flatMap(j => j.sheets)))}% aproveitado · {contasFila.pe} em pé · {contasFila.red} nome{contasFila.red === 1 ? "" : "s"} com letra reduzida{contasFila.abaixo > 0 && <span style={{ color: "#fbbf24" }}> · {contasFila.abaixo} abaixo do limite, conferir</span>}</p>
         </div>}
         {!queue.length && <p style={{ fontSize: 13, color: "var(--t3)", marginTop: 8 }}>Monte um pedido ou envie um arquivo acima e clique em "Adicionar à fila". No fim, "Gerar PDF único" junta todos, um embaixo do outro.</p>}
@@ -1138,6 +1163,7 @@ export default function NameLabels({ variant = "names" }) {
                 {(job.leva || job.obs) && <span style={{ fontSize: 11, color: job.leva ? "#fbbf24" : "var(--t2)", maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={[job.leva && `Leva junto: ${job.leva}`, job.obs && `Obs.: ${job.obs}`].filter(Boolean).join(" · ")}>{job.leva ? `Leva junto: ${job.leva}` : `Obs.: ${job.obs}`}</span>}
                 {job.kind === "dtf" && fonts && (n => n > 0 && <span style={{ fontSize: 11, color: "#fbbf24", whiteSpace: "nowrap" }} title={pencilJob(job.names, job.opts, fonts).reduzidos.filter(r => r.revisar).map(r => `${r.nome}: ${ptBr(r.pt)} pt`).join(", ")}>Revisar letra ({n})</span>)(pencilJob(job.names, job.opts, fonts).reduzidos.filter(r => r.revisar).length)}
                 {job.reimpressao && <span style={{ fontSize: 11, color: "#fbbf24", maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={job.reimpressao.motivo}>Reimpressão: {job.reimpressao.motivo}</span>}
+                {pdfDoPedido.has(job.id) && <span style={{ fontSize: 11, color: "var(--t2)", whiteSpace: "nowrap" }}>PDF {pdfDoPedido.get(job.id)}</span>}
                 {isDtf && jaGerado(job) && <span style={{ fontSize: 11, color: "#4ade80", whiteSpace: "nowrap" }} title={`Lote ${job.pdf.lote}. Editar o pedido faz ele voltar para o próximo PDF.`}>PDF gerado</span>}
                 {comp && !jaGerado(job) && (dif => <>
                   {Math.abs(dif) > 0.05 && <span style={{ fontSize: 11, color: dif > 0 ? "#4ade80" : "var(--t2)", whiteSpace: "nowrap" }} title="Diferença para a montagem regular">{dif > 0 ? "−" : "+"}{cm(Math.abs(dif))} cm</span>}
