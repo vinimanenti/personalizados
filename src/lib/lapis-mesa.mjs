@@ -119,26 +119,75 @@ export const MESA_LAYOUT_PITCH = dotBottom - dotTop + MESA_GAP; // distância en
 export const mesaLayoutY = k => k * MESA_LAYOUT_PITCH;
 export const mesaPageHeight = n => mesaLayoutY(Math.max(1, n) - 1) + MESA.page.h;
 
-// Distribui os pedidos nos layouts de `size` cartelas mantendo juntos (e lado a lado) os pedidos do
-// mesmo kit — mesma chave, ex.: 2612066BSU2K6K_1 e _2. Se um kit não cabe no que sobrou do layout,
-// puxa o próximo pedido/kit que caiba; se nenhum couber, o kit começa no layout seguinte.
-// Kits maiores que um layout são divididos. Devolve a lista de layouts (cada um, a lista de pedidos).
-export function packKits(pages, keyOf, size = MESA_SLOTS) {
+// Grupos (na ordem dada) que somam o mais perto possível de `alvo`, sem passar: { soma, idx }.
+function combinar(tamanhos, ordem, alvo) {
+  const melhor = new Array(alvo + 1).fill(null);
+  melhor[0] = [];
+  for (const i of ordem) {
+    if (melhor[alvo]) break;
+    for (let v = alvo; v >= tamanhos[i]; v--) if (!melhor[v] && melhor[v - tamanhos[i]]) melhor[v] = [...melhor[v - tamanhos[i]], i];
+  }
+  let soma = alvo;
+  while (!melhor[soma]) soma--;
+  return { soma, idx: melhor[soma] };
+}
+
+// Uma tentativa de montagem no menor número de layouts possível. `preferir` ordena os kits a tentar primeiro.
+function montarKits(groups, size, preferir, maiorPrimeiro) {
+  const total = groups.reduce((n, g) => n + g.length, 0), layouts = [];
+  let resto = [...groups], folga = Math.ceil(total / size) * size - total, divididos = 0, continua = null;
+  while (resto.length || continua) {
+    // Cada layout começa pela continuação de um kit dividido ou pelo próximo da fila (ou o maior).
+    let primeiro = continua;
+    if (!primeiro) primeiro = resto.splice(maiorPrimeiro ? resto.reduce((m, g, i) => (g.length > resto[m].length ? i : m), 0) : 0, 1)[0];
+    const veioDividido = !!continua, tam = resto.map(g => g.length), ordem = tam.map((_, i) => i);
+    continua = null;
+    if (preferir) ordem.sort((a, b) => preferir(tam[a], tam[b]) || a - b);
+    const { idx } = combinar(tam, ordem, size - primeiro.length), usados = new Set(idx);
+    const cur = [primeiro, ...resto.filter((_, i) => usados.has(i))];
+    resto = resto.filter((_, i) => !usados.has(i));
+    const vazio = size - cur.reduce((n, g) => n + g.length, 0);
+    if (vazio <= folga) folga -= vazio;
+    else {
+      // Esse buraco custaria um layout a mais: um kit só é dividido aqui, e continua no layout seguinte.
+      const k = resto.reduce((m, g, i) => (g.length > resto[m].length ? i : m), 0), [g] = resto.splice(k, 1);
+      cur.push(g.slice(0, vazio)); continua = g.slice(vazio); divididos++;
+    }
+    layouts.push({ grupos: cur, ligado: veioDividido });
+  }
+  return { layouts, divididos };
+}
+
+// Distribui os pedidos nos layouts de `size` cartelas gastando o mínimo de layouts possível. Os pedidos do
+// mesmo kit (mesma chave, ex.: 2612066BSU2K6K_1 e _2) ficam juntos: procura a combinação de kits que fecha
+// cada layout. Só quando nenhuma fecha, e o buraco custaria um layout inteiro a mais, um kit é dividido entre
+// dois layouts seguidos, no mesmo PDF (`perPdf` layouts). Devolve a lista de layouts (cada um, a lista de pedidos).
+export function packKits(pages, keyOf, size = MESA_SLOTS, perPdf = MESA_LAYOUTS_PER_PDF) {
   const groups = [], byKey = new Map();
   for (const p of pages) {
     const k = keyOf(p);
     if (k && byKey.has(k)) byKey.get(k).push(p);
     else { const g = [p]; groups.push(g); if (k) byKey.set(k, g); }
   }
-  const queue = groups.flatMap(g => { const parts = []; for (let i = 0; i < g.length; i += size) parts.push(g.slice(i, i + size)); return parts; });
-  const layouts = [];
-  let cur = [];
-  while (queue.length) {
-    const free = size - cur.length, i = queue.findIndex(g => g.length <= free);
-    if (i === -1) { layouts.push(cur); cur = []; continue; }
-    cur.push(...queue.splice(i, 1)[0]);
-    if (cur.length === size) { layouts.push(cur); cur = []; }
+  const kits = groups.flatMap(g => { const parts = []; for (let i = 0; i < g.length; i += size) parts.push(g.slice(i, i + size)); return parts; });
+  const maior = (a, b) => b - a, impar = (a, b) => b % 2 - a % 2 || b - a;
+  let melhor = null;
+  for (const m of [false, true]) for (const p of [null, maior, impar]) {
+    const t = montarKits(kits, size, p, m);
+    if (!melhor || t.divididos < melhor.divididos) melhor = t;
   }
-  if (cur.length) layouts.push(cur);
-  return layouts;
+  // Layouts ligados por um kit dividido andam juntos e não ficam em PDFs diferentes, se der.
+  const blocos = [];
+  for (const l of melhor.layouts) if (l.ligado) blocos.at(-1).push(l.grupos); else blocos.push([l.grupos]);
+  const out = [];
+  while (blocos.length) {
+    const livre = perPdf - (out.length % perPdf), i = blocos.findIndex(b => b.length <= livre);
+    out.push(...blocos.splice(Math.max(0, i), 1)[0]);
+  }
+  // Dentro do layout, se der, cada fileira fecha com kits inteiros, para as cartelas ficarem lado a lado.
+  const fileira = size / 2;
+  return out.map(gs => {
+    const { soma, idx } = Number.isInteger(fileira) ? combinar(gs.map(g => g.length), gs.map((_, i) => i), fileira) : { soma: 0, idx: [] };
+    return (soma === fileira ? [...gs.filter((_, i) => idx.includes(i)), ...gs.filter((_, i) => !idx.includes(i))] : gs).flat();
+  });
 }

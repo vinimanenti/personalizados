@@ -113,16 +113,40 @@ test('layouts empilhados: bolinha do próximo corte a 40 mm da última do anteri
   assert.equal(mesaPageHeight(1), MESA.page.h);
 });
 
-test('packKits: kits ficam juntos no mesmo layout, sem buracos desnecessários', async () => {
+const kitsDe = tamanhos => tamanhos.flatMap((n, i) => Array.from({ length: n }, (_, k) => (n > 1 ? `K${i}_${k + 1}` : `K${i}`)));
+const chaveKit = p => p.split('_')[0];
+const divididos = lay => { const onde = new Map(); lay.forEach((l, i) => l.forEach(p => { const k = chaveKit(p); if (!onde.has(k)) onde.set(k, new Set()); onde.get(k).add(i); })); return [...onde.values()].filter(s => s.size > 1).map(s => [...s]); };
+
+test('packKits: kits ficam juntos no mesmo layout, sem buracos', async () => {
   const { packKits } = await import('../src/lib/lapis-mesa.mjs');
-  const key = p => p.split('_')[0];
   const pages = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K_1', 'K_2', 'J', 'L_1', 'L_2', 'M'];
-  const lay = packKits(pages, key, 10);
-  assert.deepEqual(lay[0], ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']); // J puxado para não partir o kit K
-  assert.deepEqual(lay[1], ['K_1', 'K_2', 'L_1', 'L_2', 'M']);
-  assert.equal(lay.flat().length, pages.length);
-  const big = packKits(Array.from({ length: 12 }, (_, i) => `Z_${i}`), key, 10);
+  const lay = packKits(pages, chaveKit, 10);
+  assert.deepEqual(lay.map(l => l.length), [10, 5]);
+  assert.deepEqual(lay.flat().sort(), [...pages].sort());
+  assert.equal(divididos(lay).length, 0);
+  const big = packKits(Array.from({ length: 12 }, (_, i) => `Z_${i}`), chaveKit, 10);
   assert.deepEqual(big.map(l => l.length), [10, 2]);
+  assert.deepEqual(packKits([], chaveKit, 10), []);
+});
+test('packKits: o PDF de 29/12 (30 cartelas) sai em 3 layouts cheios, sem dividir kit', async () => {
+  const { packKits } = await import('../src/lib/lapis-mesa.mjs');
+  const lay = packKits(kitsDe([2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2]), chaveKit, 10);
+  assert.deepEqual(lay.map(l => l.length), [10, 10, 10]);
+  assert.equal(divididos(lay).length, 0);
+});
+test('packKits: sempre o mínimo de layouts; kit só é dividido entre layouts seguidos do mesmo PDF', async () => {
+  const { packKits } = await import('../src/lib/lapis-mesa.mjs');
+  let sem = 7; const rnd = n => (sem = (sem * 16807) % 2147483647) % n;
+  for (let v = 0; v < 400; v++) {
+    const tam = Array.from({ length: 1 + rnd(60) }, () => [1, 1, 2, 2, 2, 3, 3, 4, 5, 6][rnd(10)]), pages = kitsDe(tam), lay = packKits(pages, chaveKit, 10);
+    assert.equal(lay.length, Math.ceil(pages.length / 10));
+    assert.deepEqual(lay.flat().sort(), [...pages].sort());
+    for (const l of lay) assert.ok(l.length <= 10);
+    for (const s of divididos(lay)) { assert.equal(Math.max(...s) - Math.min(...s), 1); assert.equal(Math.floor(s[0] / 10), Math.floor(s[1] / 10)); }
+  }
+  assert.equal(divididos(packKits(kitsDe(Array(20).fill(2)), chaveKit, 10)).length, 0);
+  // Só kits de 3: 10 kits = 30 cartelas = 3 layouts; é preciso dividir, mas só 2.
+  assert.equal(divididos(packKits(kitsDe(Array(10).fill(3)), chaveKit, 10)).length, 2);
 });
 
 test('mesa: código de barras grande e legível dentro da faixa do cabeçalho', async () => {
