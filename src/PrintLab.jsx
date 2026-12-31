@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect, useMemo, lazy, Suspense } from "react";
 import LapisImport from "./components/LapisImport";
 import CampoReais from "./components/CampoReais";
+import PreviaAmpliada from "./components/PreviaAmpliada";
+import { ListaObs, Setas } from "./components/PedidoExtras";
+import "./components/lapis-dtf.css";
 import { definirPreco, recalcular, temPreco } from "./lib/lapis-lucro.mjs";
 import { KITS_MESA, lancar, precoSugerido, vendaDaCartela } from "./lib/lapis-mesa-vendas.mjs";
 import { gravarVendasMesa, lancarVendasMesa, lerVendasMesa } from "./lib/lapis-historico-db.js";
@@ -149,7 +152,7 @@ function parseCSV(text) {
   return parseNamesCsv(text).filter(order => order.names.length > 0).map(order => {
     if (order.status === "review") throw new Error(`Pedido ${order.id}: ${order.reason}`);
     const fields = toLabelFields(order);
-    return { pedido: order.id, dataEnvio: "", labels: buildLabels(fields), fields, names: fields.map(f => f.nome), obs: order.note || "", ...(order.maisProdutos ? { maisProdutos: true } : {}) };
+    return { pedido: order.id, dataEnvio: "", labels: buildLabels(fields), fields, names: fields.map(f => f.nome), obs: order.note || "", importRevision: orderRevision(order), ...(order.maisProdutos ? { maisProdutos: true } : {}) };
   });
 }
 
@@ -231,9 +234,16 @@ export default function PrintLab({ variant = "classic" }) {
     setAlturas(a => { const next = { ...a, [fk]: n }; try { localStorage.setItem("ss_mesa_alturas", JSON.stringify(next)); } catch { /* sem storage */ } return next; });
     setLinks([]);
   };
-  const [ajustesOpen, setAjustesOpen] = useState(false);
   // Lucro (só na mesa): preço por cartela na fila; a venda é lançada quando o PDF é baixado.
-  const [verLucro, setVerLucro] = useState(false);
+  // Tela da mesa: parte aberta, filtro da fila, formulário ("novo" ou null) e o pedido como estava antes de editar.
+  const [tela, setTela] = useState("fila");
+  const [filtro, setFiltro] = useState("todos");
+  const [form, setForm] = useState(null);
+  const antes = useRef(null);
+  const [aviso, setAviso] = useState(null);
+  const [ampliada, setAmpliada] = useState(null);
+  const [maisForm, setMaisForm] = useState(false);
+  const layouts = useMemo(() => (mesa ? packKits(pages, p => barcodeText(p.pedido)).length : 0), [mesa, pages]);
   const [vendas, setVendas] = useState([]);
   const [precoForm, setPrecoForm] = useState(null);
   const [precos, setPrecos] = useState(() => lerJson(PRECOS_MESA));
@@ -376,7 +386,7 @@ export default function PrintLab({ variant = "classic" }) {
     if (!isEd) setPvIdx(-1); setLinks([]);
   };
   const totalForm = fields.filter(f => f.nome.trim()).reduce((t, f) => t + (Number(f.qty) || 0), 0), podeAdd = hasC && totalForm <= LPP;
-  const addPage = () => { if (!podeAdd) return; setPages(p => [...p, { ...(mesa && { vid: novoVid(), ...(temPreco(precoForm) ? { preco: precoForm } : {}) }), pedido, dataEnvio, labels: curL, fields: fields.map(({ qtyManual, ...f }) => f), names: fields.filter(f => f.nome.trim()).map(f => f.nome.trim()) }]); setFields(emptyFields()); setPrecoForm(null); setPvIdx(-1); setLinks([]); show("Pagina adicionada"); };
+  const addPage = () => { if (!podeAdd) return; setPages(p => [...p, { ...(mesa && { vid: novoVid(), ...(temPreco(precoForm) ? { preco: precoForm } : {}) }), pedido, dataEnvio, labels: curL, ...(mesa && maisForm && { maisProdutos: true }), fields: fields.map(({ qtyManual, ...f }) => f), names: fields.filter(f => f.nome.trim()).map(f => f.nome.trim()) }]); setFields(emptyFields()); setPrecoForm(null); setPvIdx(-1); setLinks([]); if (!mesa) show("Pagina adicionada"); };
   const addReviewedOrders = orders => {
     // Validate the whole selection before changing the print queue.
     const existing = new Set(pages.map(page => page.importRevision).filter(Boolean));
@@ -406,8 +416,12 @@ export default function PrintLab({ variant = "classic" }) {
       try {
         const parsed = parseCSV(ev.target.result);
         if (!parsed.length) { show("CSV sem nomes para imprimir", "error"); return; }
-        setPages(prev => [...prev, ...parsed]); setPvIdx(pages.length);
-        show(`${parsed.length} pagina${parsed.length > 1 ? "s" : ""} importada${parsed.length > 1 ? "s" : ""}`);
+        // O mesmo CSV de novo não duplica: pedido igual ao que já está na fila fica de fora.
+        const naFila = new Set(pages.map(p => p.importRevision).filter(Boolean));
+        const novos = parsed.filter(p => !naFila.has(p.importRevision)), iguais = parsed.length - novos.length;
+        if (!novos.length) { show("Esses pedidos já estão na fila", "error"); return; }
+        setPages(prev => [...prev, ...novos]); setPvIdx(pages.length);
+        show(`${novos.length} cartela${novos.length > 1 ? "s" : ""} importada${novos.length > 1 ? "s" : ""}${iguais ? `; ${iguais} já estava${iguais > 1 ? "m" : ""} na fila` : ""}`);
       } catch (error) { show(error.message || "CSV inválido", "error"); }
     };
     r.onerror = () => show("Não foi possível ler o arquivo", "error");
@@ -607,7 +621,7 @@ export default function PrintLab({ variant = "classic" }) {
         if (sem.length) throw new Error(`O emoji ${sem.join(" ")} não carregou. Confira a internet ou troque o emoji; o PDF não foi gerado.`);
       }
       const ha = await loadHeaderAssets();
-      const allP = pages.map(p => ({ ...p, pedido: p.pedido || pedido, dataEnvio: p.dataEnvio || dataEnvio, kit: kitDe(p, pages) }));
+      const allP = pages.map(p => ({ ...p, pedido: p.pedido || (mesa ? "" : pedido), dataEnvio: p.dataEnvio || dataEnvio, kit: kitDe(p, pages) }));
       // Mesa: kits do mesmo pedido (_1, _2…) ficam juntos no mesmo layout; até 10 layouts por PDF.
       const groups = mesa ? groupPDFs(packKits(allP, p => barcodeText(p.pedido)), MESA_LAYOUTS_PER_PDF) : groupPDFs(allP, perPdf);
       const lk = [];
@@ -681,8 +695,8 @@ export default function PrintLab({ variant = "classic" }) {
 
   // Cabeçalho no preview: k = px por mm da arte; left/top em px.
   // pl (mesa): o que fica à direita de pl.split anda pl.extra (mm da folha) e o código de barras sai grande.
-  const headerPreview = (k, left, top, pl = null) => {
-            const pt = 0.3528 * k, { id, rest } = splitPedido(pvP.pedido), date = shortDate(pvP.dataEnvio), bc = code128Bars(barcodeText(pvP.pedido));
+  const headerPreview = (k, left, top, pl = null, pv = pvP) => {
+            const pt = 0.3528 * k, { id, rest } = splitPedido(pv.pedido), date = shortDate(pv.dataEnvio), bc = code128Bars(barcodeText(pv.pedido));
             const ex = pl?.extra ? pl.extra * (k / pl.s) : 0, sx = x => x * k + (ex && x >= pl.split ? ex : 0);
             // Texto posicionado pela linha de base: o div termina na linha de base (line-height 0 + flex-end).
             const txt = (t, x, base, style, anchor = "left") => (
@@ -701,14 +715,14 @@ export default function PrintLab({ variant = "classic" }) {
                 {txt(material, M.cx, M.base2 - 1.6, { fontFamily: "'PL Montserrat'", fontSize: Math.min(M.size, M.size * 12 / Math.max(12, material.length)) * pt }, "center")}
                 {/* a data saiu do cabeçalho: tapa o rótulo "Data de Envio:" que está no fundo da prévia */}
                 <div style={{ position: "absolute", left: HDR.dateLabel[0] * k, top: HDR.dateLabel[1] * k, width: (HDR.dateLabel[2] - HDR.dateLabel[0]) * k, height: (HDR.dateLabel[3] - HDR.dateLabel[1]) * k, background: "#fff" }} />
-                {pvP.maisProdutos && (() => { const J = HDR.mais; return (
+                {pv.maisProdutos && (() => { const J = HDR.mais; return (
                   <div style={{ position: "absolute", left: J.x * k, top: J.top * k, width: J.w * k, height: J.h * k, background: "#ffe100", color: "#231f20", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1.05, overflow: "hidden", fontFamily: "'PL Montserrat'", fontWeight: 900 }}>
                     <span style={{ fontSize: J.size1 * pt }}>ATENÇÃO!</span>
                     <span style={{ fontSize: J.size2 * pt, whiteSpace: "nowrap" }}>Mais produto no pedido.</span>
                   </div>); })()}
                 {id && txt(id, C.x, C.base - 1.5, { fontFamily: "Arial", fontSize: Math.min(C.size, C.size * 14 / Math.max(14, id.length)) * pt })}
                 {rest && txt(rest, C.x, C.subBase - 0.8, { fontFamily: "Arial", fontSize: Math.min(C.subSize, C.subSize * 26 / Math.max(26, rest.length)) * pt })}
-                {(() => { const kt = kitDe(pvP, pages), K = HDR.kit; return kt && (
+                {(() => { const kt = kitDe(pv, pages), K = HDR.kit; return kt && (
                   <div style={{ position: "absolute", left: K.x * k, top: K.top * k, width: K.w * k, height: K.h * k, background: "#e30613", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'PL Montserrat'", fontWeight: 900, fontSize: Math.min(K.size, K.size * 6 / Math.max(6, `${kt.n} de ${kt.total}`.length)) * pt, whiteSpace: "nowrap" }}>{kt.n} de {kt.total}</div>); })()}
                 {bc && ex > 0 && (() => { const S0 = k / pl.s, b = mesaBarcodeBox(pl, bc.width, HDR.h); return (
                   <svg width={bc.width * b.m * S0} height={b.h * S0} viewBox={`0 0 ${bc.width} 1`} preserveAspectRatio="none" shapeRendering="crispEdges" style={{ position: "absolute", left: (b.x - pl.x) * S0, top: (b.y - pl.y) * S0 }}>
@@ -746,29 +760,11 @@ export default function PrintLab({ variant = "classic" }) {
                 <button key={k} onClick={() => upQF(i, fi, "font", k)} style={{ padding: "3px 10px", borderRadius: 8, border: `1px solid ${f.font === k ? accent : brd}`, background: f.font === k ? accentBg : "transparent", color: f.font === k ? accent : t3, fontSize: 10, fontWeight: 600, fontFamily: FONTS[k].css, cursor: "pointer" }}>{FONTS[k].label}</button>
               ))}
             </div>}
-            {!mesa && f.nome.trim() && <div style={{ display: "flex", gap: 4, alignItems: "center" }} onClick={ev => ev.stopPropagation()}>
+            {f.nome.trim() && <div style={{ display: "flex", gap: 4, alignItems: "center" }} onClick={ev => ev.stopPropagation()}>
               <span style={{ fontSize: 9, color: t3, fontWeight: 600 }}>TAM</span>
               <input type="range" min="8" max="120" step="1" value={f.fs} onChange={ev => upQF(i, fi, "fs", ev.target.value)} style={{ flex: 1 }} />
               <span style={{ fontSize: 12, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 30, textAlign: "right" }}>{f.fs}pt</span>
             </div>}
-            {mesa && f.nome.trim() && [
-              ["margem", "Margem", f.margem ?? margem, 0, 5, "Nome maior", "Nome menor"],
-              ["altura", "Altura máx.", f.altura ?? alturaDe(f.font || DF), 2, 15, "Letra mais baixa", "Letra mais alta"],
-            ].map(([k, label, v, min, max, tMenos, tMais]) => {
-              const proprio = f[k] != null, set = x => upQF(i, fi, k, Math.max(min, Math.min(max, x)));
-              return (
-                <div key={k} style={{ display: "flex", gap: 4, alignItems: "center", marginTop: 4 }} onClick={ev => ev.stopPropagation()}>
-                  <span style={{ fontSize: 9, color: t3, fontWeight: 600, minWidth: 62, textTransform: "uppercase" }}>{label}</span>
-                  <button onClick={() => set(v - 0.1)} title={tMenos} style={{ width: 24, height: 24, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer" }}>−</button>
-                  <input type="range" min={min} max={max} step="0.1" value={v} onChange={ev => set(Number(ev.target.value))} style={{ flex: 1, minWidth: 0 }} />
-                  <button onClick={() => set(v + 0.1)} title={tMais} style={{ width: 24, height: 24, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer" }}>+</button>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: proprio ? "#e8a33d" : accent, fontFamily: "monospace", minWidth: 46, textAlign: "right" }}>{v.toFixed(1).replace(".", ",")}mm</span>
-                  {proprio
-                    ? <button onClick={() => upQF(i, fi, k, null)} title="Voltar ao padrão" style={{ background: "none", border: "none", color: accent, fontSize: 10, cursor: "pointer", padding: 0, minWidth: 38 }}>padrão</button>
-                    : <span style={{ fontSize: 9, color: t3, minWidth: 38 }}>padrão</span>}
-                </div>
-              );
-            })}
           </div>
         );
       })}
@@ -794,20 +790,219 @@ export default function PrintLab({ variant = "classic" }) {
   const t3 = "var(--t3, #666)";
   const pink = "#e91e8c";
 
-  return (
-    <>
-    {mesa && <div style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-      <div><button className="bs" aria-expanded={verLucro} onClick={() => { if (!verLucro) comVendas(() => null); setVerLucro(v => !v); }}>Lucro</button></div>
-      {verLucro && <Suspense fallback={<p style={{ fontSize: 13, color: t2 }}>Carregando…</p>}>
-        <LucroLapis lotes={vendas} atual={atual} setPrecos={setPrecos} setTaxas={setTaxas} comSku={false} kits={KITS_MESA} textos={TEXTOS_MESA}
+  /* ─── Mesa de corte: fila, cartela grande no meio e campos ao lado, tudo na altura da tela ─── */
+  if (mesa) {
+    const AMARELO = "#fbbf24", VERMELHO = "#f87171", VERDE = "#4ade80";
+    const caixa = { background: "var(--card)", border: "1px solid var(--brd)", borderRadius: 12, padding: 16 };
+    const mini = { padding: "5px 9px", fontSize: 12 };
+    const num1 = v => Number(v).toFixed(1).replace(".", ",");
+    const reais = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const nomeDe = p => String(p.pedido || "").trim() || "sem código";
+    const nomesDe = p => (p.fields || []).filter(f => f.nome.trim());
+    const soma = fs => fs.filter(f => f.nome.trim()).reduce((t, f) => t + (Number(f.qty) || 0), 0);
+    const mudarPagina = (i, dados) => { setPages(ps => ps.map((x, j) => (j === i ? { ...x, ...dados } : x))); setLinks([]); };
+    const precoDica = p => (v => (v === null ? "R$" : v.toFixed(2).replace(".", ",")))(precoSugerido(p, precos));
+
+    // Alertas por pedido: "Mais produto" é só um lembrete; o resto pede conferência.
+    const alertas = pages.map(() => []);
+    for (const a of alertasDaFila()) alertas[a.i].push({ ...a, erro: a.cor === "#ef4444" });
+    const conferir = i => alertas[i].some(a => a.tipo !== "Mais produto no pedido");
+    const nConferir = pages.filter((_, i) => conferir(i)).length, nErro = pages.filter((_, i) => alertas[i].some(a => a.erro)).length;
+    const linhas = pages.map((p, i) => [p, i]).filter(([, i]) => filtro === "todos" || i === pvIdx || (filtro === "conferir") === conferir(i));
+    const sel = linhas.some(([, i]) => i === pvIdx) ? pvIdx : linhas[0]?.[1] ?? -1;
+    const rascunho = soma(fields) > 0 || pedido.trim() || !!precoForm;
+
+    const cartela = pv => {
+      // Uma cartela da folha (a 1ª posição), recortada na linha laranja do gabarito.
+      const O = MESA.outline, X = mm => (mm - O.x) * S, Y = mm => (mm - O.y) * S, hp = mesaHeaderPlace(0, HDR.w, HDR.h), labels = pv.labels || [];
+      return (
+        <div style={{ position: "relative", width: O.w * S, height: O.h * S, background: "#fff", border: "1.5px solid #f39237", overflow: "hidden" }}>
+          <style>{`@font-face{font-family:'PL Montserrat';src:url('${assetUrl(HDR_ASSETS.regular)}');font-weight:400}@font-face{font-family:'PL Montserrat';src:url('${assetUrl(HDR_ASSETS.black)}');font-weight:900}`}</style>
+          {headerPreview(S * hp.s, X(hp.x), Y(hp.y), hp, pv)}
+          <svg width={hp.qr.size * S} height={hp.qr.size * S} viewBox={`0 0 ${QR_ESCOLAR.length} ${QR_ESCOLAR.length}`} shapeRendering="crispEdges" aria-label="QR Code da loja" style={{ position: "absolute", left: X(hp.qr.x), top: Y(hp.qr.y), zIndex: 3 }}>
+            {QR_RETS.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill="#231f20" />)}
+          </svg>
+          {Array.from({ length: 150 }).map((_, i) => {
+            const c = mesaCell(0, i), lb = labels[i];
+            return (
+              <div key={i} style={{ position: "absolute", left: X(c.x), top: Y(c.y), width: c.w * S, height: c.h * S, boxSizing: "border-box", border: `1px solid ${pink}40`, overflow: "hidden" }}>
+                {lb && (() => {
+                  const nb = mesaNameBox(0, i, lb.margem ?? margem), W = nb.w * S, H = nb.h * S, css = (FONTS[lb.font] || FONTS[DF]).css;
+                  const fit = fitLines(splitN(shown(lb.name, lb.font)), measureComEmoji(cssMeasure(css), trechos), W, H, 0.15, (lb.altura ?? alturaDe(lb.font)) * S);
+                  return <svg width={W} height={H} style={{ position: "absolute", left: (nb.x - c.x) * S, top: (nb.y - c.y) * S, overflow: "visible" }} data-f={fontsTick}>
+                    {(lb.margem ?? margem) > 0 && <rect x={0} y={0} width={W} height={H} fill="none" stroke="#4361ee" strokeOpacity={0.35} strokeDasharray="2 2" strokeWidth={0.6} />}
+                    {fit.items.map((it, j) => (it.parts || [{ text: it.text, x: 0 }]).map((q, k) => q.emoji
+                      ? <g key={`${j}-${k}`} transform={`translate(${it.x + q.x * fit.size} ${it.baseline - q.top * fit.size}) scale(${q.side * fit.size})`}>{(artes[q.emoji] || []).map((s, n) => <path key={n} d={s.d} fill={s.fill} />)}</g>
+                      : <text key={`${j}-${k}`} x={it.x + q.x * fit.size} y={it.baseline} fontSize={fit.size} fontFamily={css} fill="#373435">{q.text}</text>))}
+                  </svg>;
+                })()}
+              </div>
+            );
+          })}
+        </div>
+      );
+    };
+    const LC = MESA.outline.w * S, AC = MESA.outline.h * S;
+    const previa = pv => (
+      <div className="mc-previa" role="button" tabIndex={0} title="Clique para ampliar" aria-label="Ampliar a prévia" onClick={() => setAmpliada(pv)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAmpliada(pv); } }}>
+        <Ajustada w={LC} h={AC}>{cartela(pv)}</Ajustada>
+      </div>
+    );
+    const avisosDe = l => l.map((a, k) => <p key={k} style={{ color: a.erro ? VERMELHO : AMARELO }}><b>{a.tipo}</b>: {a.texto}</p>);
+
+    /* Uma tela só, na altura da janela: fila à esquerda, cartela grande no meio, campos à direita.
+       Os campos editam na hora o pedido escolhido; em "novo", guardam o rascunho até adicionar à fila. */
+    const novo = form === "novo" || !total;
+    const naFila = novo ? null : pages[sel];
+    if (naFila?.vid && antes.current?.vid !== naFila.vid) antes.current = naFila;
+    const focarCodigo = () => requestAnimationFrame(() => document.getElementById("mc-codigo")?.focus());
+    const abrirNovo = () => { setTela("fila"); setAviso(null); setForm("novo"); focarCodigo(); };
+    const escolher = i => { antes.current = pages[i]; setTela("fila"); setAviso(null); setForm(null); setPvIdx(i); };
+    const adicionar = () => { const codigo = pedido.trim(); addPage(); setForm("novo"); setPedido(""); setMaisForm(false); setAviso({ texto: `${codigo || "Pedido sem código"} adicionado.` }); focarCodigo(); };
+    const descartar = () => {
+      if (rascunho && !confirm("O pedido novo ainda não foi adicionado à fila. Descartar?")) return;
+      setFields(emptyFields()); setPedido(""); setPrecoForm(null); setMaisForm(false); setForm(null);
+    };
+    const remover = i => { const p = pages[i]; rmPage(i); setPvIdx(-1); setAviso({ texto: `${nomeDe(p)} removido.`, volta: { p, i } }); };
+    const desfazerMudancas = () => { const a = antes.current; if (a.preco !== naFila.preco) mudarPreco(a, a.preco ?? null); setPages(ps => ps.map(x => (x.vid === a.vid ? a : x))); setLinks([]); };
+
+    const p = naFila || (novo ? { pedido, fields, labels: curL, maisProdutos: maisForm } : null);
+    const muda = (k, i, v) => (naFila ? upQF(sel, i, k, v) : k === "nome" ? upN(i, v) : upF(i, k, v));
+    const medida = (f, i, k, rotulo, padrao, min, max) => (
+      <label title={f[k] != null ? "Só neste nome. Apague para voltar ao padrão." : "Padrão de Ajustes"}>{rotulo}{" "}
+        <input type="number" min={min} max={max} step={0.1} value={f[k] ?? ""} placeholder={num1(padrao)} onChange={e => { const v = parseFloat(e.target.value); muda(k, i, Number.isFinite(v) ? Math.round(Math.max(min, Math.min(max, v)) * 10) / 10 : null); }} /></label>
+    );
+    const campos = () => {
+      const tot = soma(p.fields), mudou = naFila && antes.current?.vid === naFila.vid && antes.current !== naFila;
+      return <aside className="ld-campos mc-campos" aria-label={naFila ? "Editar pedido" : "Novo pedido"} onFocusCapture={() => { if (naFila && pvIdx !== sel) setPvIdx(sel); }}>
+        <div className="mc-cabeca">
+          <h3>{naFila ? `Pedido ${sel + 1} de ${total}` : "Novo pedido"}</h3>
+          {naFila && <button className="bs" style={mini} onClick={() => remover(sel)}>Remover</button>}
+          {!naFila && (rascunho || total > 0) && <button className="bs" style={mini} onClick={descartar}>{rascunho ? "Descartar" : "Fechar"}</button>}
+        </div>
+        <div className="mc-codigo">
+          <label>Código do pedido
+            <input id="mc-codigo" value={p.pedido || ""} placeholder="ex.: 251101ABC123" style={{ fontFamily: "monospace" }} onChange={e => (naFila ? mudarCodigo(sel, e.target.value) : setPedido(e.target.value))} onBlur={e => { const v = e.target.value.trim(); if (v !== e.target.value) { if (naFila) mudarCodigo(sel, v); else setPedido(v); } }} />
+          </label>
+          <div>Preço (R$)
+            <CampoReais key={naFila?.vid || "novo"} rotulo="Preço de venda" valor={(naFila ? p.preco : precoForm) ?? undefined} dica={precoDica(p)} onMudar={v => (naFila ? mudarPreco(p, v) : setPrecoForm(v))} style={{ width: "100%" }} />
+          </div>
+        </div>
+        {p.fields.map((f, i) => (
+          <div key={i} className="mc-nome">
+            <input value={f.nome} placeholder={`Nome ${i + 1}`} aria-label={`Nome ${i + 1}`} title='Use "-" para quebrar em 2 linhas' onChange={e => muda("nome", i, e.target.value)} />
+            <select value={f.emoji || ""} aria-label={`Emoji do nome ${i + 1}`} title="Emoji" onChange={e => muda("emoji", i, e.target.value)}><option value="">☺</option>{[...new Set([...(f.emoji ? [f.emoji] : []), ...EMOJIS])].map(e => <option key={e} value={e}>{e}</option>)}</select>
+            <div className="ld-qtd">
+              {QO.map(q => <button key={q} className={f.qty === q ? "bp" : "bs"} aria-pressed={f.qty === q} onClick={() => muda("qty", i, q)}>{q}</button>)}
+              <input type="number" min={0} max={LPP} value={f.qty} aria-label={`Quantidade do nome ${i + 1}`} onChange={e => muda("qty", i, e.target.value)} />
+            </div>
+            <select value={f.font || DF} aria-label={`Fonte do nome ${i + 1}`} onChange={e => muda("font", i, e.target.value)}>{FK.map(k => <option key={k} value={k}>{FONTS[k].upper ? "Arial" : FONTS[k].label}</option>)}</select>
+          </div>
+        ))}
+        <div className="mc-total">
+          <b style={{ color: tot > LPP ? VERMELHO : tot === LPP ? VERDE : "var(--t2)" }}>{tot} de {LPP} etiquetas{tot > LPP ? `: diminua ${tot - LPP}` : ""}</b>
+          {naFila && p.fields.length < 3 && <button className="bs" style={mini} onClick={() => novoNome(sel)}>+ Nome</button>}
+        </div>
+        <label><input type="checkbox" checked={!!p.maisProdutos} onChange={e => (naFila ? mudarPagina(sel, { maisProdutos: e.target.checked }) : setMaisForm(e.target.checked))} /> Mais produto no pedido (aviso amarelo)</label>
+        {nomesDe(p).length > 0 && <details className="mc-medidas">
+          <summary>Tamanho de cada nome{p.fields.some(f => f.margem != null || f.altura != null) ? " (alterado)" : ""}</summary>
+          {p.fields.map((f, i) => f.nome.trim() && <div key={i}>
+            <b>{f.nome.trim()}</b>
+            {medida(f, i, "margem", "Margem", margem, 0, 5)}
+            {medida(f, i, "altura", "Altura", alturaDe(f.font || DF), 2, 15)}
+            {f.emoji && <button className="bs" style={mini} onClick={() => muda("emojiPos", i, f.emojiPos === "after" ? "before" : "after")}>Emoji {f.emojiPos === "after" ? "depois" : "antes"}</button>}
+          </div>)}
+        </details>}
+        <div className="mc-avisos">
+          {naFila ? avisosDe(alertas[sel].filter(a => !/^(Mais produto|Etiquetas demais|Observação)/.test(a.tipo)))
+            : nomesPequenos(p).map(({ nome, h }) => <p key={nome} style={{ color: AMARELO }}><b>Letra pequena ({num1(Math.floor(h * 10) / 10)} mm)</b>: {nome}. Use "-" para quebrar em 2 linhas.</p>)}
+        </div>
+        <ListaObs itens={pages.map((x, i) => ({ id: i, nomes: nomesDe(x).map(f => f.nome.trim()).join(", "), codigo: nomeDe(x), texto: limpaObs(x.obs) })).filter(o => o.texto)} atual={naFila ? sel : null} onIr={escolher} />
+        <div className="mc-acao">
+          {naFila ? mudou && <button className="bs" onClick={desfazerMudancas}>Desfazer mudanças</button>
+            : <button className="bp" disabled={!podeAdd} onClick={adicionar}>Adicionar à fila</button>}
+        </div>
+      </aside>;
+    };
+
+    const ajuste = (rotulo, v, set, min, max, padrao) => (
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <span style={{ width: 130 }}>{rotulo}</span>
+        <button className="bs" style={mini} aria-label={`Diminuir ${rotulo}`} onClick={() => set(v - 0.1)}>−</button>
+        <input type="range" aria-label={rotulo} min={min} max={max} step={0.1} value={v} onChange={e => set(e.target.value)} style={{ flex: 1, minWidth: 120 }} />
+        <button className="bs" style={mini} aria-label={`Aumentar ${rotulo}`} onClick={() => set(v + 0.1)}>+</button>
+        <b style={{ width: 56, textAlign: "right", color: "var(--t1)" }}>{num1(v)} mm</b>
+        <button className="bs" style={{ ...mini, visibility: v === padrao ? "hidden" : "visible" }} onClick={() => set(padrao)}>Voltar a {num1(padrao)}</button>
+      </div>
+    );
+    const vizinho = d => { const alvo = naFila && linhas[linhas.findIndex(([, i]) => i === sel) + d]; return alvo ? () => escolher(alvo[1]) : null; };
+    const nPdf = Math.ceil(layouts / MESA_LAYOUTS_PER_PDF), vagas = layouts * MESA_SLOTS - total;
+    return (
+      <div className="ld mc-tela">
+        {toast && <div role="status" className="mc-toast" style={{ borderColor: toast.type === "error" ? VERMELHO : VERDE }}>{toast.type === "error" ? "⚠" : "✓"} {toast.msg}<AutoDismiss key={toast.msg} onClose={() => setToast(null)} /></div>}
+        {ampliada && <PreviaAmpliada titulo={nomeDe(ampliada)} inicial={1} onFechar={() => setAmpliada(null)}><Ajustada w={LC} h={AC} soLargura>{cartela(ampliada)}</Ajustada></PreviaAmpliada>}
+        <input ref={fileRef} type="file" accept=".csv,.txt" onChange={e => { setTela("fila"); setForm(null); setPvIdx(-1); setFiltro("todos"); setAviso(null); handleCSV(e); }} style={{ display: "none" }} />
+        <section className="mc-fila" aria-label="Fila de impressão">
+          <div className="mc-topo">
+            <h2>Mesa de corte</h2>
+            <nav className="ld-abas" aria-label="Partes da Mesa de corte">
+              {[["fila", "Fila"], ["lucro", "Lucro"], ["ajustes", "Ajustes"]].map(([k, l]) => <button key={k} aria-current={tela === k ? "page" : undefined} onClick={() => { if (k === "lucro") comVendas(() => null); setTela(k); }}>{l}</button>)}
+            </nav>
+            <div className="mc-dupla"><button className="bs" onClick={() => fileRef.current?.click()}>Importar CSV</button><button className="bs" onClick={abrirNovo}>+ Novo</button></div>
+            {total > 0 && <div className="mc-filtros" role="group" aria-label="Filtrar pedidos">
+              {[["todos", "Todos", total], ["conferir", "Conferir", nConferir], ["pronto", "Prontos", total - nConferir]].map(([k, l, n]) => <button key={k} className="ld-filtro" aria-pressed={filtro === k} onClick={() => { setFiltro(k); setPvIdx(-1); if (!rascunho) setForm(null); }}>{l} {n}</button>)}
+            </div>}
+          </div>
+          <div role="status">{aviso && <p className="mc-aviso"><span>✓ {aviso.texto}</span>{aviso.volta && <button className="bs" style={mini} onClick={() => { const { p, i } = aviso.volta; setPages(ps => (ps.some(x => x.vid === p.vid) ? ps : [...ps.slice(0, i), p, ...ps.slice(i)])); setForm(null); setPvIdx(i); setLinks([]); setAviso(null); }}>Desfazer</button>}</p>}</div>
+          {!queueSaved && total > 0 && <p role="alert" className="mc-aviso" style={{ color: VERMELHO }}>A fila não pôde ser salva. Gere os PDFs antes de sair desta aba.</p>}
+          <div className="mc-lista">
+            {(rascunho || (novo && total > 0)) && <div className={`ld-linha${novo ? " sel" : ""}`}><button className="ld-pedido" onClick={abrirNovo}><span><span className="ld-nomes">{nomesDe({ fields }).map(f => f.nome.trim()).join(", ") || "Novo pedido"}</span><span className="ld-sub">Ainda fora da fila</span></span></button></div>}
+            {linhas.map(([p, i]) => {
+              const l = alertas[i], erro = l.some(a => a.erro), tipos = [...new Set(l.filter(a => a.tipo !== "Mais produto no pedido").map(a => a.tipo.replace(/ \(.*/, "")))];
+              return <div key={p.vid || i} className={`ld-linha${!novo && sel === i ? " sel" : ""}`}>
+                <button className="ld-pedido" aria-current={!novo && sel === i ? "true" : undefined} onClick={() => escolher(i)}>
+                  <span>
+                    <span className="ld-nomes">{nomesDe(p).map(f => `${f.nome.trim()} ×${f.qty}`).join(", ") || "Sem nome"}</span>
+                    <span className="ld-sub">{nomeDe(p)}</span>
+                    {(tipos.length > 0 || p.maisProdutos) && <span className="ld-sub" style={{ color: erro ? VERMELHO : AMARELO }}>⚠ {[...tipos, ...(p.maisProdutos ? ["Mais produto"] : [])].join(", ")}</span>}
+                  </span>
+                  {!tipos.length && <span style={{ color: VERDE }} title="Pronto" aria-label="Pronto">✓</span>}
+                </button>
+              </div>;
+            })}
+            {!linhas.length && <p className="mc-vazia">{total ? "Nenhum pedido neste filtro." : "A fila está vazia. Importe o CSV ou preencha os campos ao lado."}</p>}
+          </div>
+          {total > 0 && <div className="mc-gerar">
+            <div className="mc-total"><span><b>{total} cartela{total > 1 ? "s" : ""}</b> · {layouts} layout{layouts > 1 ? "s" : ""}{custos[material] > 0 && ` · ${reais(custos[material] * total)}`}</span><button className="mc-link" onClick={() => { clearAll(); setAviso(null); }}>Limpar</button></div>
+            <span style={{ color: nErro ? VERMELHO : "var(--t2)" }}>{nErro ? `${nErro} pedido${nErro > 1 ? "s" : ""} com erro, confira antes` : vagas ? `Cabe${vagas > 1 ? "m" : ""} mais ${vagas} sem gastar outro layout` : "Layouts cheios"}</span>
+            <div className="mc-dupla" role="group" aria-label="Material deste PDF">{["Branco", "Transparente"].map(m => <button key={m} className="ld-filtro" aria-pressed={material === m} disabled={gen} onClick={() => { setMaterial(m); setLinks([]); }}>{m}</button>)}</div>
+            {links.length > 0 && <div className="mc-links">{links.map((l, i) => <a key={l.url} className="bp" href={l.url} download={l.name} title={l.name} onClick={() => lancarPdf(l.cartelas)}>↓ Baixar PDF{links.length > 1 ? ` ${i + 1}` : ""} ({l.ct})</a>)}</div>}
+            <button className={links.length ? "bs" : "bp"} disabled={gen} onClick={genPDFs}>{gen ? prog || "Gerando…" : links.length ? "Gerar de novo" : nPdf > 1 ? `Gerar ${nPdf} PDFs` : "Gerar PDF"}</button>
+          </div>}
+        </section>
+
+        {tela === "fila" && (p ? <><div className="mc-meio"><Setas chave={naFila?.vid || "novo"} anterior={vizinho(-1)} proximo={vizinho(1)}>{previa(p)}</Setas></div>{campos()}</> : <p className="mc-vazia mc-resto">Nenhum pedido neste filtro.</p>)}
+
+        {tela === "lucro" && <Suspense fallback={<p style={{ fontSize: 13, color: "var(--t2)" }}>Carregando…</p>}><div className="mc-resto"><LucroLapis lotes={vendas} atual={atual} setPrecos={setPrecos} setTaxas={setTaxas} comSku={false} kits={KITS_MESA} textos={TEXTOS_MESA}
           custos={["Branco", "Transparente"].map(m => [`Cartela ${m} (R$)`, custos[m], v => setCustos(c => ({ ...c, [m]: v }))])}
           onPreco={(id, v) => { setPages(ps => ps.map(p => p.vid === id ? { ...p, preco: v ?? undefined } : p)); mudarVendas([id], l => definirPreco(l, id, v)); }}
           onRecalcular={ids => mudarVendas(ids, l => recalcular(l, ids, { ...atual, custoMetro: atual.custoDe(l) }))}
           onRemover={ids => comVendas(() => gravarVendasMesa({ apagar: ids }))}
           baixarTexto={(t, nome) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/plain;charset=utf-8" })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }}
-          onFechar={() => setVerLucro(false)} />
-      </Suspense>}
-    </div>}
+          onFechar={() => setTela("fila")} /></div></Suspense>}
+
+        {tela === "ajustes" && <div className="mc-resto" style={{ ...caixa, display: "flex", flexDirection: "column", gap: 16, fontSize: 13, color: "var(--t2)" }}>
+          <h3 style={{ fontSize: 15, color: "var(--t1)" }}>Tamanho dos nomes</h3>
+          {ajuste("Margem do nome", margem, setMargem, 0, 5, MARGEM_PADRAO)}
+          {FK.map(fk => <div key={fk}>{ajuste(`Altura ${FONTS[fk].upper ? "Arial" : FONTS[fk].label}`, alturas[fk], v => setAltura(fk, v), 2, 15, ALTURA_PADRAO[fk])}</div>)}
+          <p style={{ lineHeight: 1.6 }}>A margem é o espaço entre o nome e a linha de corte, em cada lado. A altura é o limite das letras nos nomes curtos. Vale para toda a fila, menos os nomes com medida própria.</p>
+        </div>}
+      </div>
+    );
+  }
+
+  return (
+    <>
     <LapisImport onAddOrders={addReviewedOrders} queuedRevisions={pages.map(page => page.importRevision).filter(Boolean)} />
     {!queueSaved && pages.length > 0 && <p role="alert" style={{ color: "#9b3131", padding: "8px 16px" }}>Não foi possível salvar a fila nesta sessão. Gere os PDFs antes de trocar de aba ou recarregar.</p>}
     <div style={{ display: "flex", gap: 24, animation: "fadeIn .3s" }}>
@@ -826,7 +1021,7 @@ export default function PrintLab({ variant = "classic" }) {
         <div style={{ padding: "16px 20px", borderBottom: `1px solid ${brd}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: accent, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ fontSize: 15, fontWeight: 700, color: "#fff" }}>PL</span></div>
-            <div><div style={{ fontSize: 16, fontWeight: 700, color: t1 }}>PrintLab</div><div style={{ fontSize: 11, color: mesa ? "#e8a33d" : t3 }}>{mesa ? "Lápis — mesa de corte (TESTE)" : "Gerador de Etiquetas para Lapis"}</div></div>
+            <div><div style={{ fontSize: 16, fontWeight: 700, color: t1 }}>PrintLab</div><div style={{ fontSize: 11, color: t3 }}>Gerador de Etiquetas para Lapis</div></div>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <div style={{ flex: 1 }}>
@@ -847,41 +1042,6 @@ export default function PrintLab({ variant = "classic" }) {
             <button key={m} onClick={() => { setMaterial(m); setLinks([]); }} style={{ flex: 1, padding: "7px", borderRadius: 8, border: `1px solid ${material === m ? accent : brd}`, background: material === m ? accentBg : "transparent", color: material === m ? accent : t2, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{m}</button>
           ))}
         </div>
-
-        {/* Ajustes padrão (só na mesa de corte), escondidos até clicar */}
-        {mesa && (
-          <button onClick={() => setAjustesOpen(o => !o)} style={{ padding: "10px 20px", border: "none", borderBottom: `1px solid ${brd}`, background: "transparent", color: t2, fontSize: 11, fontWeight: 600, textAlign: "left", cursor: "pointer", fontFamily: "inherit", textTransform: "uppercase", letterSpacing: 1 }}>
-            {ajustesOpen ? "▾" : "▸"} Ajustes padrão <span style={{ color: t3, textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>· margem {margem.toFixed(1).replace(".", ",")} mm · altura {FK.map(k => alturaDe(k).toFixed(1).replace(".", ",")).join(" / ")} mm</span>
-          </button>
-        )}
-        {mesa && ajustesOpen && (
-          <div style={{ padding: "10px 20px", borderBottom: `1px solid ${brd}` }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ fontSize: 10, fontWeight: 600, color: t3, textTransform: "uppercase", letterSpacing: 1, minWidth: 92 }}>Margem nome</span>
-              <button onClick={() => setMargem(margem - 0.1)} style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer", fontSize: 15 }} title="Nome maior">−</button>
-              <input type="range" min="0" max="5" step="0.1" value={margem} onChange={e => setMargem(e.target.value)} style={{ flex: 1 }} />
-              <button onClick={() => setMargem(margem + 0.1)} style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer", fontSize: 15 }} title="Nome menor">+</button>
-              <span style={{ fontSize: 13, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 52, textAlign: "right" }}>{margem.toFixed(1).replace(".", ",")} mm</span>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 10, color: t3 }}>
-              <span>Espaço entre o nome e a linha de corte, em cada lado</span>
-              {margem !== MARGEM_PADRAO && <button onClick={() => setMargem(MARGEM_PADRAO)} style={{ background: "none", border: "none", color: accent, fontSize: 10, cursor: "pointer", padding: 0 }}>voltar a 2,0</button>}
-            </div>
-            {FK.map(fk => { const v = alturas[fk], def = ALTURA_PADRAO[fk]; return (
-              <div key={fk} style={{ marginTop: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ fontSize: 10, fontWeight: 600, color: t3, textTransform: "uppercase", letterSpacing: 1, minWidth: 92 }}>Altura {FONTS[fk].upper ? "Arial" : FONTS[fk].label}</span>
-                  <button onClick={() => setAltura(fk, v - 0.1)} style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer", fontSize: 15 }} title="Letra mais baixa">−</button>
-                  <input type="range" min="2" max="15" step="0.1" value={v} onChange={e => setAltura(fk, e.target.value)} style={{ flex: 1 }} />
-                  <button onClick={() => setAltura(fk, v + 0.1)} style={{ width: 28, height: 28, borderRadius: 6, border: `1px solid ${brd}`, background: "transparent", color: t1, cursor: "pointer", fontSize: 15 }} title="Letra mais alta">+</button>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 52, textAlign: "right" }}>{v.toFixed(1).replace(".", ",")} mm</span>
-                </div>
-                {v !== def && <div style={{ textAlign: "right", marginTop: 2 }}><button onClick={() => setAltura(fk, def)} style={{ background: "none", border: "none", color: accent, fontSize: 10, cursor: "pointer", padding: 0 }}>voltar a {String(def).replace(".", ",")}</button></div>}
-              </div>); })}
-            <div style={{ marginTop: 4, fontSize: 10, color: t3 }}>Altura máxima das letras (do topo à base) nos nomes curtos, por fonte</div>
-            <div style={{ marginTop: 8, fontSize: 10, color: t3 }}>A cada 10 pedidos começa outro layout 4 cm abaixo; até 10 layouts por PDF.</div>
-          </div>
-        )}
 
         {/* Actions */}
         <div style={{ padding: "10px 20px", borderBottom: `1px solid ${brd}`, display: "flex", gap: 6 }}>
@@ -916,12 +1076,12 @@ export default function PrintLab({ variant = "classic" }) {
                   ))}
                 </div>
 
-                {/* Font size slider (na mesa o nome sempre ocupa a célula toda) */}
-                {!mesa && <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8 }}>
+                {/* Font size slider */}
+                <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8 }}>
                   <span style={{ fontSize: 10, color: t3, fontWeight: 600 }}>TAM</span>
                   <input type="range" min="8" max="120" step="1" value={f.fs} onChange={e => upF(idx, "fs", e.target.value)} style={{ flex: 1 }} />
                   <span style={{ fontSize: 13, fontWeight: 700, color: accent, fontFamily: "monospace", minWidth: 34, textAlign: "right" }}>{f.fs}pt</span>
-                </div>}
+                </div>
 
                 {/* Emoji */}
                 <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
@@ -947,10 +1107,6 @@ export default function PrintLab({ variant = "classic" }) {
         {/* Add to queue button — always visible when manual is open */}
         {manualOpen && (
           <div style={{ padding: "8px 20px", borderBottom: `1px solid ${brd}` }}>
-            {mesa && <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, fontSize: 12, color: t2 }}>
-              <span style={{ flex: 1 }}>Preço de venda (R$)</span>
-              <CampoReais rotulo="Preço de venda" valor={precoForm ?? undefined} dica={(v => (v === null ? "0,00" : v.toFixed(2).replace(".", ",")))(precoSugerido({ fields }, precos))} onMudar={setPrecoForm} />
-            </div>}
             {hasC && <div style={{ marginBottom: 8, fontSize: 11, fontWeight: 600, color: totalForm === LPP ? "#10b981" : totalForm > LPP ? "#ef4444" : "#e8a33d" }}>
               Total: {totalForm} de {LPP} etiquetas{totalForm > LPP ? ` — diminua ${totalForm - LPP} para adicionar` : totalForm < LPP ? ` — ${LPP - totalForm} espaços em branco` : ""}
             </div>}
@@ -977,7 +1133,6 @@ export default function PrintLab({ variant = "classic" }) {
                       {limpaObs(p.obs) && <div style={{ fontSize: 10, color: "#e8a33d", marginTop: 1, fontWeight: 600 }}>⚠ {limpaObs(p.obs)}</div>}
                       {avisoPequeno(p)}
                     </div>
-                    {mesa && <span onClick={ev => ev.stopPropagation()}><CampoReais rotulo={`Preço de venda de ${p.pedido || "pedido sem código"}`} dica="Preço R$" valor={(temPreco(p.preco) ? p.preco : precoSugerido(p, precos)) ?? undefined} onMudar={v => mudarPreco(p, v)} style={{ width: 72, fontSize: 12 }} /></span>}
                     <button onClick={ev => { ev.stopPropagation(); rmPage(i); }} style={{ background: "none", border: "none", color: "#ef4444", fontSize: 13, opacity: 0.5, cursor: "pointer" }}>X</button>
                   </div>
                 </div>
@@ -1024,37 +1179,6 @@ export default function PrintLab({ variant = "classic" }) {
         </div>
 
         {/* Page preview */}
-        {mesa ? (() => {
-          // Uma cartela da folha (a 1ª posição), recortada na linha laranja do gabarito.
-          const O = MESA.outline, X = mm => (mm - O.x) * S, Y = mm => (mm - O.y) * S, hp = mesaHeaderPlace(0, HDR.w, HDR.h);
-          return (<>
-            <div style={{ position: "relative", width: O.w * S, height: O.h * S, background: "#ffffff", borderRadius: 4, boxShadow: "0 4px 32px rgba(0,0,0,0.3)", border: "1.5px solid #f39237", overflow: "hidden" }}>
-              {headerPreview(S * hp.s, X(hp.x), Y(hp.y), hp)}
-              <svg width={hp.qr.size * S} height={hp.qr.size * S} viewBox={`0 0 ${QR_ESCOLAR.length} ${QR_ESCOLAR.length}`} shapeRendering="crispEdges" aria-label="QR Code da loja" style={{ position: "absolute", left: X(hp.qr.x), top: Y(hp.qr.y), zIndex: 3 }}>
-                {QR_RETS.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill="#231f20" />)}
-              </svg>
-              {Array.from({ length: 150 }).map((_, i) => {
-                const c = mesaCell(0, i), lb = pvL[i];
-                return (
-                  <div key={i} style={{ position: "absolute", left: X(c.x), top: Y(c.y), width: c.w * S, height: c.h * S, boxSizing: "border-box", border: `1px solid ${pink}40`, overflow: "hidden" }}>
-                    {lb && (() => {
-                      const nb = mesaNameBox(0, i, lb.margem ?? margem), W = nb.w * S, H = nb.h * S, css = (FONTS[lb.font] || FONTS[DF]).css;
-                      const fit = fitLines(splitN(shown(lb.name, lb.font)), measureComEmoji(cssMeasure(css), trechos), W, H, 0.15, (lb.altura ?? alturaDe(lb.font)) * S);
-                      return <svg width={W} height={H} style={{ position: "absolute", left: (nb.x - c.x) * S, top: (nb.y - c.y) * S, overflow: "visible" }} data-f={fontsTick}>
-                        {(lb.margem ?? margem) > 0 && <rect x={0} y={0} width={W} height={H} fill="none" stroke="#4361ee" strokeOpacity={0.35} strokeDasharray="2 2" strokeWidth={0.6} />}
-                        {fit.items.map((it, j) => (it.parts || [{ text: it.text, x: 0 }]).map((q, k) => q.emoji
-                          ? <g key={`${j}-${k}`} transform={`translate(${it.x + q.x * fit.size} ${it.baseline - q.top * fit.size}) scale(${q.side * fit.size})`}>{(artes[q.emoji] || []).map((s, n) => <path key={n} d={s.d} fill={s.fill} />)}</g>
-                          : <text key={`${j}-${k}`} x={it.x + q.x * fit.size} y={it.baseline} fontSize={fit.size} fontFamily={css} fill="#373435">{q.text}</text>))}
-                      </svg>;
-                    })()}
-                  </div>
-                );
-              })}
-              {pvL.length === 0 && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#999", fontSize: 13 }}>Adicione nomes ou importe CSV</div>}
-            </div>
-            <div style={{ marginTop: 8, fontSize: 11, color: t3, textAlign: "center" }}>Prévia de 1 cartela · o PDF junta 10 por layout (5 × 2) com as marcas de registro de 10 mm</div>
-          </>);
-        })() : (
         <div style={{ position: "relative", width: PW * S, height: PH * S, background: "#ffffff", borderRadius: 8, boxShadow: "0 4px 32px rgba(0,0,0,0.3)", border: `1px solid ${brd}`, overflow: "hidden" }}>
           {/* Gray border — cartela limit */}
           <div style={{ position: "absolute", inset: 0, border: "1.5px solid #373435", borderRadius: 0, pointerEvents: "none", zIndex: 5 }} />
@@ -1094,7 +1218,6 @@ export default function PrintLab({ variant = "classic" }) {
             </div>
           )}
         </div>
-        )}
       </div>
 
       {/* Coluna da direita: edição do pedido em visualização + quadro de atenção */}
@@ -1146,6 +1269,19 @@ export default function PrintLab({ variant = "classic" }) {
     </div>
     </>
   );
+}
+
+/** Encolhe um desenho de tamanho fixo (w × h px) para caber no espaço que houver; `soLargura` segue só a largura. */
+function Ajustada({ w, h, soLargura = false, children }) {
+  const ref = useRef(null), [k, setK] = useState(0);
+  useEffect(() => {
+    const el = ref.current, medir = () => setK(Math.min(el.clientWidth / w, soLargura ? Infinity : el.clientHeight / h));
+    const ro = new ResizeObserver(medir); ro.observe(el); medir();
+    return () => ro.disconnect();
+  }, [w, h, soLargura]);
+  return <div ref={ref} style={{ width: "100%", height: soLargura ? h * k : "100%", overflow: "hidden" }}>
+    <div style={{ width: w * k, height: h * k, margin: "0 auto", overflow: "hidden" }}><div style={{ width: w, height: h, transform: `scale(${k})`, transformOrigin: "0 0" }}>{children}</div></div>
+  </div>;
 }
 
 /* Auto-dismiss helper */

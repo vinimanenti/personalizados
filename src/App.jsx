@@ -9,6 +9,7 @@ const Vectorize = lazy(() => import("./components/Vectorize"));
 const Upscale = lazy(() => import("./components/Upscale"));
 const EtiquetasEscolares = lazy(() => import("./components/EtiquetasEscolares/EtiquetasEscolares"));
 import { sendFiles } from "./lib/art-handoff";
+import "./menu.css";
 import * as pdfjsLib from "pdfjs-dist";
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.mjs", import.meta.url).href;
 
@@ -865,6 +866,7 @@ const I = ({ n, s = 20 }) => {
     edit: <><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></>,
     layout: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="10" width="7" height="4" rx="1"/><rect x="3" y="13" width="7" height="8" rx="1"/><rect x="14" y="17" width="7" height="4" rx="1"/></>,
     pkg: <><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></>,
+    logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></>,
     help: <><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></>,
     "check-circle": <><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></>,
     circle: <><circle cx="12" cy="12" r="10"/></>,
@@ -874,12 +876,16 @@ const I = ({ n, s = 20 }) => {
 
 // Abas fora do menu, a pedido. O código continua aqui: para mostrar uma de novo, tire o nome dela da lista.
 const ABAS_OCULTAS = new Set(["gallery", "generate", "preview", "print", "pedidos", "cartela", "lapis", "vetorizar", "ampliar"]);
-const ABA_INICIAL = "nomes"; // primeira aba visível do menu
+const ABA_INICIAL = "lapisdtf"; // primeira aba visível do menu
+const MENU = [
+  ["Lápis", [["lapisdtf", "DTF UV", "edit"], ["lapismesa", "Mesa de corte", "target"], ["lapis", "Lápis comum", "list"]]],
+  ["Outros adesivos", [["geladinho", "Geladinho", "pkg"], ["nomes", "Etiquetas Nome", "list"], ["escolares", "Etiquetas Escolares", "clipboard"], ["montar", "Montar Adesivos", "grid"]]],
+  ["Modelos", [["gallery", "Modelos", "grid"], ["generate", "Gerar", "list"], ["preview", "Preview", "eye"], ["print", "Impressão", "printer"], ["pedidos", "Pedidos", "clipboard"], ["cartela", "Cartelas", "target"]]],
+  ["Imagens", [["vetorizar", "Vetorizar", "target"], ["ampliar", "Ampliar", "zap"]]],
+].map(([grupo, itens]) => [grupo, itens.filter(([id]) => !ABAS_OCULTAS.has(id))]).filter(([, itens]) => itens.length);
 
 const Tab = ({ active, onClick, icon, label }) => (
-  <button onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", background: active ? "var(--accent)" : "transparent", color: active ? "#fff" : "var(--t2)", border: "none", borderRadius: 10, cursor: "pointer", fontWeight: 600, fontSize: 14, transition: "all .2s", fontFamily: "inherit" }}>
-    <I n={icon} s={18} />{label}
-  </button>
+  <button className="ss-item" title={typeof label === "string" ? label : undefined} aria-current={active ? "page" : undefined} onClick={onClick}><I n={icon} s={18} /><span>{label}</span></button>
 );
 
 /* ── Calibration ── */
@@ -1064,7 +1070,7 @@ function LoginScreen({ onLogin }) {
   const [pass, setPass] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const V = { "--bg": "#0f1117", "--card": "#181b24", "--inp": "#13151d", "--accent": "#e85d3a", "--t1": "#eaedf3", "--t2": "#7a8194", "--t3": "#4a5068", "--brd": "#262a38" };
+  const V = { "--bg": "#0f1117", "--card": "#181b24", "--inp": "#13151d", "--accent": "#e85d3a", "--t1": "#eaedf3", "--t2": "#a3a9b8", "--t3": "#868da0", "--brd": "#262a38" };
 
   // Lista de usuários do Supabase antes de liberar o login
   useEffect(() => { refreshUsers().finally(() => setLoading(false)); }, []);
@@ -3008,14 +3014,14 @@ export default function App() {
     setPdfGenerating(false);
   };
 
-  const V = { "--bg": "#0f1117", "--card": "#181b24", "--inp": "#13151d", "--accent": "#e85d3a", "--t1": "#eaedf3", "--t2": "#7a8194", "--t3": "#4a5068", "--brd": "#262a38" };
+  const V = { "--bg": "#0f1117", "--card": "#181b24", "--inp": "#13151d", "--accent": "#e85d3a", "--t1": "#eaedf3", "--t2": "#a3a9b8", "--t3": "#868da0", "--brd": "#262a38" };
 
   const handleLogout = () => { localStorage.removeItem("ss_session"); setLoggedUser(null); };
 
   if (!loggedUser) return <LoginScreen onLogin={setLoggedUser} />;
 
   return (
-    <div style={{ ...V, minHeight: "100vh", background: "var(--bg)", color: "var(--t1)", fontFamily: "'Outfit','Segoe UI',sans-serif" }}>
+    <div className="ss-app" style={{ ...V, background: "var(--bg)", color: "var(--t1)", fontFamily: "'Outfit','Segoe UI',sans-serif" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
         *{box-sizing:border-box;margin:0;padding:0}
@@ -3024,50 +3030,31 @@ export default function App() {
         textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:-1px}
         @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
         .card-h:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3);border-color:var(--accent)!important}
-        .bp{background:var(--accent);color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-        .bp:hover{background:#ff7b5c;transform:translateY(-1px);box-shadow:0 4px 16px rgba(232,93,58,.25)}
+        .bp{background:#c2441f;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+        .bp:hover{background:#a83a1a;transform:translateY(-1px);box-shadow:0 4px 16px rgba(232,93,58,.25)}
         .bp:disabled{opacity:.4;cursor:not-allowed;transform:none}
         .bs{background:var(--card);color:var(--t1);border:1px solid var(--brd);padding:10px 18px;border-radius:10px;font-weight:500;cursor:pointer;font-family:inherit;font-size:13px;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
         .bs:hover{border-color:var(--accent);color:var(--accent)}
       `}</style>
 
-      <header style={{ padding: "20px 32px", borderBottom: "1px solid var(--brd)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, background: "linear-gradient(180deg,rgba(232,93,58,.06),transparent)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg,#e85d3a,#ff9b7b)", display: "flex", alignItems: "center", justifyContent: "center" }}><I n="zap" s={22} /></div>
-          <div><h1 style={{ fontSize: 20, fontWeight: 700 }}>Sticker Studio</h1><p style={{ fontSize: 12, color: "var(--t2)" }}>Personalização de Adesivos · Shopee</p></div>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 4, background: "var(--card)", borderRadius: 12, padding: 4, border: "1px solid var(--brd)" }}>
-          {!ABAS_OCULTAS.has("gallery") && <Tab active={tab === "gallery"} onClick={() => setTab("gallery")} icon="grid" label="Modelos" />}
-          {!ABAS_OCULTAS.has("generate") && <Tab active={tab === "generate"} onClick={() => setTab("generate")} icon="list" label="Gerar" />}
-          {!ABAS_OCULTAS.has("preview") && <Tab active={tab === "preview"} onClick={() => setTab("preview")} icon="eye" label="Preview" />}
-          {!ABAS_OCULTAS.has("print") && <Tab active={tab === "print"} onClick={() => setTab("print")} icon="printer" label={`Impressão${printQueue.length ? ` (${printQueue.length})` : ""}`} />}
-          {!ABAS_OCULTAS.has("pedidos") && <Tab active={tab === "pedidos"} onClick={() => setTab("pedidos")} icon="clipboard" label={<>Pedidos{pedidos.length ? ` (${pedidos.length})` : ""}{pedidos.some(p => { if (p.feito || !p.envio) return false; const [d,m,y] = p.envio.split("/"); const dt = new Date(`${y}-${m}-${d}`); const t = new Date(); t.setHours(0,0,0,0); return dt <= t; }) && <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#f87171", marginLeft: 6, animation: "pulse 1.5s infinite" }} />}</>} />}
-          {!ABAS_OCULTAS.has("cartela") && <Tab active={tab === "cartela"} onClick={() => setTab("cartela")} icon="target" label="Cartelas" />}
-          <Tab active={tab === "nomes"} onClick={() => setTab("nomes")} icon="list" label="Etiquetas Nome" />
-          <Tab active={tab === "lapisdtf"} onClick={() => setTab("lapisdtf")} icon="list" label="Lápis DTF UV" />
-          {!ABAS_OCULTAS.has("lapis") && <Tab active={tab === "lapis"} onClick={() => setTab("lapis")} icon="list" label="Lapis" />}
-          <Tab active={tab === "lapismesa"} onClick={() => setTab("lapismesa")} icon="list" label="Lápis - Mesa corte" />
-          <Tab active={tab === "geladinho"} onClick={() => setTab("geladinho")} icon="list" label="Geladinho" />
-          <Tab active={tab === "montar"} onClick={() => setTab("montar")} icon="grid" label="Montar Adesivos" />
-          <Tab active={tab === "escolares"} onClick={() => setTab("escolares")} icon="edit" label="Etiquetas Escolares" />
-          {!ABAS_OCULTAS.has("vetorizar") && <Tab active={tab === "vetorizar"} onClick={() => setTab("vetorizar")} icon="target" label="Vetorizar" />}
-          {!ABAS_OCULTAS.has("ampliar") && <Tab active={tab === "ampliar"} onClick={() => setTab("ampliar")} icon="zap" label="Ampliar" />}
+      <aside className="ss-menu">
+        <div className="ss-marca"><span><I n="zap" s={18} /></span><h1>Sticker Studio</h1></div>
+        <nav aria-label="Menu principal">
+          {MENU.map(([grupo, itens]) => (
+            <div key={grupo}>
+              <h2 className="ss-grupo">{grupo}</h2>
+              {itens.map(([id, nome, icone]) => <Tab key={id} active={tab === id || (id === "gallery" && tab === "config")} onClick={() => setTab(id)} icon={icone}
+                label={id === "print" && printQueue.length ? `${nome} (${printQueue.length})` : id === "pedidos" ? <>{nome}{pedidos.length ? ` (${pedidos.length})` : ""}{pedidos.some(p => { if (p.feito || !p.envio) return false; const [d,m,y] = p.envio.split("/"); const dt = new Date(`${y}-${m}-${d}`); const t = new Date(); t.setHours(0,0,0,0); return dt <= t; }) && <span title="Há envio para hoje ou atrasado" style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#f87171", marginLeft: 6 }} />}</> : nome} />)}
+            </div>
+          ))}
+        </nav>
+        <div className="ss-conta">
           <Tab active={tab === "help"} onClick={() => setTab("help")} icon="help" label="Ajuda" />
+          {isAdmin && <Tab onClick={() => setShowUserMgmt(p => !p)} icon="settings" label="Usuários" />}
+          <p className="ss-usuario">{loggedUser}{isAdmin ? " (admin)" : ""}</p>
+          <Tab onClick={handleLogout} icon="logout" label="Sair" />
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 12, color: "var(--t2)" }}>{loggedUser}{isAdmin ? " (admin)" : ""}</span>
-          {isAdmin && <button onClick={() => setShowUserMgmt(p => !p)} style={{ background: "none", border: "1px solid var(--brd)", borderRadius: 8, padding: "6px 10px", color: "var(--t2)", cursor: "pointer", fontSize: 12, fontFamily: "inherit", transition: "all .2s", display: "flex", alignItems: "center", gap: 4 }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = "#34d399"; e.currentTarget.style.color = "#34d399"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--brd)"; e.currentTarget.style.color = "var(--t2)"; }}>
-            <I n="settings" s={12} /> Usuários
-          </button>}
-          <button onClick={handleLogout} style={{ background: "none", border: "1px solid var(--brd)", borderRadius: 8, padding: "6px 12px", color: "var(--t2)", cursor: "pointer", fontSize: 12, fontFamily: "inherit", transition: "all .2s" }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = "#f87171"; e.currentTarget.style.color = "#f87171"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--brd)"; e.currentTarget.style.color = "var(--t2)"; }}>
-            Sair
-          </button>
-        </div>
-      </header>
+      </aside>
 
       {/* User Management Modal (admin only) */}
       {showUserMgmt && isAdmin && <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={e => { if (e.target === e.currentTarget) setShowUserMgmt(false); }}>
@@ -3142,6 +3129,7 @@ export default function App() {
         </div>
       </div>}
 
+      <div style={{ minWidth: 0 }}>
       <main style={tab === "escolares" ? { padding: "16px 24px" } : { padding: "24px 32px", maxWidth: 1400, margin: "0 auto" }}>
         {dbLoading && <div style={{ textAlign: "center", padding: 40, color: "var(--t2)" }}>Carregando dados...</div>}
         {/* GALLERY */}
@@ -4837,6 +4825,7 @@ export default function App() {
         <span>Sticker Studio · Shopee</span>
         <span>{models.filter(m => m.svgData).length}/{models.length} modelos</span>
       </footer>
+      </div>
     </div>
   );
 }

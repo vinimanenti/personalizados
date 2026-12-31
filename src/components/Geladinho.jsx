@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KITS, MATERIAIS, assinatura, cartelasDe, conferir, desenharFolha, desenharSabor, gerarPdf, lerPlanilha, montarFolhas, nomeMaterial, saboresTexto } from "../lib/geladinho.mjs";
 import { decodificarCsv } from "../lib/etiquetas-importacao.mjs";
+import PreviaAmpliada from "./PreviaAmpliada";
+import { ListaObs, Setas } from "./PedidoExtras";
+import "./lapis-dtf.css";
 
 const FILA = "geladinho_fila_v1", AJUSTES = "geladinho_ajustes_v1";
 const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } };
@@ -34,7 +37,8 @@ function Previa({ folha, fonte, material }) {
     return { defs: [...ids], usos, d };
   }, [folha, fonte]);
   return (
-    <svg viewBox={`0 0 ${folha.w} ${folha.h}`} role="img" aria-label="Prévia das cartelas do pedido" style={{ width: "100%", maxHeight: 620, background: material === "transparente" ? "#dbe7ee" : "#fff", borderRadius: 8 }}>
+    <svg viewBox={`0 0 ${folha.w} ${folha.h}`} role="img" aria-label="Prévia das cartelas do pedido" style={{ width: "100%" }}>
+      <rect width={folha.w} height={folha.h} fill={material === "transparente" ? "#dbe7ee" : "#fff"} />
       <defs>{defs.map(([p, id]) => <path key={id} id={id} d={p} />)}</defs>
       {d.barras.map((b, i) => <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} />)}
       {usos.map(([id, x, y], i) => <use key={i} href={`#${id}`} x={x} y={y} />)}
@@ -47,142 +51,198 @@ function Previa({ folha, fonte, material }) {
 export default function Geladinho() {
   const [fila, setFila] = useState(() => { const f = ler(FILA, []); return Array.isArray(f) ? f : []; });
   const [aj, setAj] = useState(() => ({ larguraMax: 1180, comprimentoMax: 5000, ...ler(AJUSTES, {}) }));
-  const [form, setForm] = useState(VAZIO), [editando, setEditando] = useState(null);
-  const [fonte, setFonte] = useState(null), [erro, setErro] = useState(""), [aviso, setAviso] = useState("");
-  const [texto, setTexto] = useState(""), [importar, setImportar] = useState(false), [gerando, setGerando] = useState(false);
-  const topo = useRef(null);
+  const [form, setForm] = useState(VAZIO); // pedido novo, ainda fora da fila
+  const [novo, setNovo] = useState(false), [selId, setSelId] = useState(null), [tela, setTela] = useState("fila"), [filtro, setFiltro] = useState("todos");
+  const [fonte, setFonte] = useState(null), [erro, setErro] = useState(""), [aviso, setAviso] = useState(null), [ampliada, setAmpliada] = useState(false);
+  const [texto, setTexto] = useState(""), [gerando, setGerando] = useState(false);
   const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { setErro("Este navegador está sem espaço: a fila não foi salva. Não feche a página antes de gerar o PDF."); } };
   useEffect(() => guardar(FILA, fila), [fila]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => guardar(AJUSTES, aj), [aj]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { carregarFonte().then(setFonte, e => setErro(e.message)); }, []);
-
-  const mudar = m => setForm(f => ({ ...f, ...m }));
-  const conf = useMemo(() => conferir(form), [form]);
-  const pequenos = useMemo(() => (fonte ? [...new Set(conf.centos)].filter(s => { try { return desenharSabor(fonte, s).pequena; } catch { return false; } }) : []), [conf, fonte]);
-  const semLetra = useMemo(() => { if (!fonte) return ""; try { conf.centos.forEach(s => desenharSabor(fonte, s)); return ""; } catch (e) { return `${e.message}. Tire o emoji ou símbolo.`; } }, [conf, fonte]);
-  const problemas = [...conf.erros, ...(semLetra ? [semLetra] : [])];
-  const previa = useMemo(() => {
-    if (!fonte || !conf.centos.length || semLetra) return null;
-    try { const [f] = montarFolhas([{ ...form, codigo: form.codigo || "CODIGO", material: form.material || "branco" }], aj); desenharFolha(f, fonte); return f; } catch { return null; }
-  }, [form, conf, fonte, aj, semLetra]);
-
-  const repetido = (p, lista, menos) => { const a = assinatura(p); return lista.some(o => o.id !== menos && !conferir(o).erros.length && assinatura(o) === a); };
-  const adicionar = () => {
-    setErro(""); setAviso("");
-    if (problemas.length) return;
-    if (repetido(form, fila, editando) && !window.confirm("Um pedido igual já está na fila. Adicionar mesmo assim?")) return;
-    const p = { ...form, sabores: saboresTexto(conf.sabores), qtd: Number(form.qtd) };
-    if (editando) setFila(f => f.map(o => (o.id === editando ? { ...p, id: o.id } : o)));
-    else setFila(f => [...f, { ...p, id: novoId() }]);
-    setEditando(null); setForm({ ...VAZIO, material: form.material, loja: form.loja });
-  };
-  const editar = p => { setEditando(p.id); setForm({ ...VAZIO, ...p, pdf: undefined }); topo.current?.scrollIntoView({ behavior: "smooth" }); };
-
-  const importarTexto = t => {
-    setErro(""); setAviso("");
-    try {
-      const lidos = lerPlanilha(t);
-      if (!lidos.length) throw new Error("Nenhum pedido encontrado abaixo dos títulos.");
-      const novos = []; let iguais = 0;
-      for (const { linha, erros, ...p } of lidos) { if (!erros.length && repetido(p, [...fila, ...novos])) { iguais++; continue; } novos.push({ ...p, id: novoId() }); }
-      const revisar = novos.filter(p => conferir(p).erros.length).length;
-      setFila(f => [...f, ...novos]); setTexto(""); setImportar(false);
-      setAviso(`${novos.length} pedido${novos.length === 1 ? "" : "s"} na fila${revisar ? `, ${revisar} para revisar` : ""}${iguais ? `. ${iguais} repetido${iguais > 1 ? "s" : ""} ficou de fora` : ""}.`);
-    } catch (e) { setErro(e.message); }
-  };
 
   const linhas = useMemo(() => fila.map(p => {
     const c = conferir(p); let sem = [];
     if (fonte) try { c.centos.forEach(s => desenharSabor(fonte, s)); } catch (e) { sem = [e.message]; }
     return { p, c, erros: [...c.erros, ...sem] };
   }), [fila, fonte]);
-  const prontos = linhas.filter(l => !l.erros.length && !l.p.pdf).map(l => l.p);
-  const revisar = linhas.filter(l => l.erros.length).length, gerados = fila.filter(p => p.pdf).length;
+  const estado = l => (l.p.pdf ? "gerado" : l.erros.length ? "revisar" : "pronto");
+  const conta = e => linhas.filter(l => estado(l) === e).length;
+  const visiveis = linhas.filter(l => filtro === "todos" || estado(l) === filtro || l.p.id === selId);
+  // O pedido aberto continua na fila: cada mudança nos campos é gravada nele na hora.
+  const aberto = novo ? null : (visiveis.find(l => l.p.id === selId) || visiveis[0])?.p || null;
+  const antes = useRef(null); // como o pedido estava ao abrir, para Desfazer mudanças
+  if (aberto && antes.current?.id !== aberto.id) antes.current = aberto;
+  const semPdf = p => JSON.stringify({ ...p, pdf: undefined });
+  const mudou = !!aberto && !!antes.current && semPdf(aberto) !== semPdf(antes.current);
+  const atual = aberto || form;
+  const trocar = (id, f) => setFila(ps => ps.map(p => (p.id === id ? f(p) : p)));
+  // Pedido que muda depois do PDF volta para o próximo.
+  const mudar = m => (aberto ? trocar(aberto.id, p => ({ ...p, ...m, pdf: undefined })) : setForm(f => ({ ...f, ...m })));
+
+  const conf = useMemo(() => conferir(atual), [atual]);
+  const pequenos = useMemo(() => (fonte ? [...new Set(conf.centos)].filter(s => { try { return desenharSabor(fonte, s).pequena; } catch { return false; } }) : []), [conf, fonte]);
+  const semLetra = useMemo(() => { if (!fonte) return ""; try { conf.centos.forEach(s => desenharSabor(fonte, s)); return ""; } catch (e) { return `${e.message}. Tire o emoji ou símbolo.`; } }, [conf, fonte]);
+  const problemas = [...conf.erros, ...(semLetra ? [semLetra] : [])];
+  const previa = useMemo(() => {
+    if (!fonte || !conf.centos.length || semLetra) return null;
+    try { const [f] = montarFolhas([{ ...atual, codigo: atual.codigo || "CODIGO", material: atual.material || "branco" }], aj); desenharFolha(f, fonte); return f; } catch { return null; }
+  }, [atual, conf, fonte, aj, semLetra]);
+
+  const repetido = (p, lista, menos) => { const a = assinatura(p); return lista.some(o => o.id !== menos && !conferir(o).erros.length && assinatura(o) === a); };
+  const igualNaFila = !problemas.length && repetido(atual, fila, aberto?.id);
+  const focarCodigo = () => requestAnimationFrame(() => document.getElementById("gl-cod")?.focus());
+  const escolher = id => { antes.current = null; setTela("fila"); setAviso(null); setNovo(false); setSelId(id); };
+  const abrirNovo = () => { setTela("fila"); setAviso(null); setNovo(true); focarCodigo(); };
+  const adicionar = () => {
+    setErro("");
+    if (problemas.length || (igualNaFila && !window.confirm("Um pedido igual já está na fila. Adicionar mesmo assim?"))) return;
+    setFila(f => [...f, { ...form, sabores: saboresTexto(conf.sabores), qtd: Number(form.qtd), id: novoId() }]);
+    setForm({ ...VAZIO, material: form.material, loja: form.loja }); setNovo(true); setFiltro("todos");
+    setAviso({ texto: `${form.codigo} adicionado.` }); focarCodigo();
+  };
+  const temRascunho = !!(form.codigo.trim() || form.sabores.trim());
+  const descartar = () => { if (temRascunho && !window.confirm("O pedido novo ainda não foi adicionado à fila. Descartar?")) return; setForm(VAZIO); setNovo(false); };
+  const remover = p => { setAviso({ texto: `${p.codigo || "Pedido sem código"} removido.`, volta: { p, i: fila.findIndex(o => o.id === p.id) } }); setFila(f => f.filter(o => o.id !== p.id)); setSelId(null); };
+  const desfazer = ({ p, i }) => { setFila(f => (f.some(o => o.id === p.id) ? f : [...f.slice(0, i), p, ...f.slice(i)])); setNovo(false); setSelId(p.id); setAviso(null); };
+
+  const importarTexto = t => {
+    setErro(""); setAviso(null);
+    try {
+      const lidos = lerPlanilha(t);
+      if (!lidos.length) throw new Error("Nenhum pedido encontrado abaixo dos títulos.");
+      const novos = []; let iguais = 0;
+      for (const { linha, erros, ...p } of lidos) { if (!erros.length && repetido(p, [...fila, ...novos])) { iguais++; continue; } novos.push({ ...p, id: novoId() }); }
+      const rev = novos.filter(p => conferir(p).erros.length).length;
+      setFila(f => [...f, ...novos]); setTexto(""); setTela("fila"); setFiltro("todos"); setNovo(false); setSelId(novos[0]?.id ?? null);
+      setAviso({ texto: `${novos.length} pedido${novos.length === 1 ? "" : "s"} na fila${rev ? `, ${rev} para revisar` : ""}${iguais ? `. ${iguais} repetido${iguais > 1 ? "s" : ""} ficou de fora` : ""}.` });
+    } catch (e) { setErro(e.message); }
+  };
+
+  const prontos = linhas.filter(l => estado(l) === "pronto").map(l => l.p), gerados = conta("gerado");
   const grupos = useMemo(() => MATERIAIS.map(([m, nome]) => { const ps = prontos.filter(p => p.material === m); return { m, nome, ps, folhas: ps.length ? montarFolhas(ps, aj) : [] }; }).filter(g => g.ps.length), [fila, fonte, aj]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const gerar = async g => {
-    setErro(""); setAviso(""); setGerando(true);
+    setErro(""); setAviso(null); setGerando(true);
     try {
       const d = new Date(), n2 = v => String(v).padStart(2, "0");
       const nome = `Geladinho_${g.m === "branco" ? "Branco" : "Transparente"}_${n2(d.getDate())}${n2(d.getMonth() + 1)}_${n2(d.getHours())}${n2(d.getMinutes())}${n2(d.getSeconds())}.pdf`;
       const url = URL.createObjectURL(new Blob([await gerarPdf(g.folhas, await carregarFonte())], { type: "application/pdf" }));
       const a = document.createElement("a"); a.href = url; a.download = nome; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
-      const ids = new Set(g.ps.map(p => p.id));
-      setFila(f => f.map(p => (ids.has(p.id) ? { ...p, pdf: nome } : p)));
-      setAviso(`${nome} gerado com ${g.ps.length} pedido${g.ps.length > 1 ? "s" : ""}.`);
+      // Só marca o que não mudou enquanto o PDF era gerado.
+      const feitos = new Map(g.ps.map(p => [p.id, semPdf(p)]));
+      setFila(f => f.map(p => (feitos.get(p.id) === semPdf(p) ? { ...p, pdf: nome } : p)));
+      antes.current = null;
+      setAviso({ texto: `${nome} gerado com ${g.ps.length} pedido${g.ps.length > 1 ? "s" : ""}.` });
     } catch (e) { setErro(`O PDF não foi gerado. ${e.message}`); } finally { setGerando(false); }
   };
 
+  const nomesDe = c => c.sabores.map(s => (s.qtd ? `${s.nome} ×${s.qtd}` : s.nome)).join(", ");
+  const amarelo = t => <span className="ld-sub" style={{ color: AMARELO }}>⚠ {t}</span>;
+  const posicao = aberto ? visiveis.findIndex(l => l.p.id === aberto.id) : -1;
+  const vizinho = d => { const alvo = aberto && visiveis[posicao + d]; return alvo ? () => escolher(alvo.p.id) : null; };
+  const ampliar = () => previa && setAmpliada(true);
+  const n1 = v => (v / 10).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  const kitProprio = !KITS.includes(Number(atual.qtd));
+
   return (
-    <div ref={topo} style={{ display: "grid", gap: 16 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-        <div><h2 style={{ fontSize: 22 }}>Geladinho 3 × 1 cm</h2><p style={{ fontSize: 13, color: "var(--t2)" }}>Um sabor a cada 100 etiquetas, em cartelas de 50 para o saquinho de 12 × 18 cm.</p></div>
-        <button className="bs" aria-expanded={importar} onClick={() => setImportar(v => !v)}>Importar pedidos (CSV)</button>
-      </div>
-      {erro && <div role="alert" style={{ ...caixa, borderColor: "#e5484d", color: "#ff8a8d", fontSize: 14 }}>{erro}</div>}
-      {aviso && <div role="status" style={{ ...caixa, borderColor: "#30a46c", fontSize: 14 }}>{aviso}</div>}
-
-      {importar && <div style={{ ...caixa, display: "grid", gap: 10 }}>
-        <p style={{ fontSize: 13, color: "var(--t2)" }}>Colunas: <b>ID</b>, <b>SKU</b> ou <b>Variação</b> (com 100, 200, 500 ou 1000 e branco ou transparente) e <b>Sabores</b> separados por vírgula, ou <b>Nome_1</b>, <b>Nome_2</b>… Também lê Quantidade, Material, Loja, Observação e Mais produtos no pedido.</p>
-        <textarea aria-label="Linhas da planilha" rows={5} style={{ ...campo, fontFamily: "monospace", fontSize: 12 }} value={texto} onChange={e => setTexto(e.target.value)} placeholder={"ID\tVariação\tSabores\nPEDIDO1\t200 un, Branco\tChocolate, Morango"} />
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="bp" disabled={!texto.trim()} onClick={() => importarTexto(texto)}>Importar o texto colado</button>
-          <label className="bs">Abrir arquivo CSV<input type="file" accept=".csv,.tsv,.txt" style={{ display: "none" }} onChange={async e => { const f = e.target.files[0]; e.target.value = ""; if (f) importarTexto(decodificarCsv(await f.arrayBuffer())); }} /></label>
+    <div className="ld mc-tela">
+      <datalist id="gl-lojas">{LOJAS.map(l => <option key={l} value={l} />)}</datalist>
+      {ampliada && previa && <PreviaAmpliada titulo={atual.codigo || "sem código"} inicial={1} onFechar={() => setAmpliada(false)}><Previa folha={previa} fonte={fonte} material={atual.material} /></PreviaAmpliada>}
+      <section className="mc-fila" aria-label="Fila de impressão">
+        <div className="mc-topo">
+          <h2>Geladinho 3 × 1 cm</h2>
+          <nav className="ld-abas" aria-label="Partes do Geladinho">
+            {[["fila", "Fila"], ["ajustes", "Ajustes"]].map(([k, l]) => <button key={k} aria-current={tela === k ? "page" : undefined} onClick={() => setTela(k)}>{l}</button>)}
+          </nav>
+          <div className="mc-dupla"><button className="bs" onClick={() => setTela("importar")}>Importar CSV</button><button className="bs" onClick={abrirNovo}>+ Novo</button></div>
+          {fila.length > 0 && <div className="ld-selecao"><select aria-label="Filtrar pedidos" value={filtro} onChange={e => { antes.current = null; setFiltro(e.target.value); setSelId(null); if (!temRascunho) setNovo(false); }}>
+            {[["todos", "Todos", fila.length], ["revisar", "Para revisar", conta("revisar")], ["pronto", "Prontos", prontos.length], ["gerado", "PDF gerado", gerados]].map(([k, l, n]) => <option key={k} value={k}>{l} ({n})</option>)}
+          </select></div>}
         </div>
+        {erro && <p role="alert" className="mc-aviso" style={{ color: "#f87171" }}><span>{erro}</span><button className="mc-link" onClick={() => setErro("")}>Fechar</button></p>}
+        <div role="status">{aviso && <p className="mc-aviso"><span>✓ {aviso.texto}</span>{aviso.volta && <button className="bs" style={mini} onClick={() => desfazer(aviso.volta)}>Desfazer</button>}</p>}</div>
+        <div className="mc-lista">
+          {(temRascunho || (novo && fila.length > 0)) && <div className={`ld-linha${!aberto && tela === "fila" ? " sel" : ""}`}><button className="ld-pedido" onClick={abrirNovo}><span><span className="ld-nomes">{nomesDe(conferir(form)) || "Novo pedido"}</span><span className="ld-sub">Ainda fora da fila</span></span></button></div>}
+          {visiveis.map(l => { const { p, c, erros } = l, sel = aberto?.id === p.id && tela === "fila"; return (
+            <div key={p.id} className={`ld-linha${sel ? " sel" : ""}`}>
+              <button className="ld-pedido" aria-current={sel ? "true" : undefined} onClick={() => escolher(p.id)}>
+                <span>
+                  <span className="ld-nomes">{nomesDe(c) || "Sem sabores"}</span>
+                  <span className="ld-sub">{p.codigo || "Sem código"} · {p.qtd || "?"} un{p.material ? ` · ${p.material === "branco" ? "Branco" : "Transparente"}` : ""}</span>
+                  {estado(l) === "revisar" ? amarelo(`Revisar: ${erros.join("; ")}`) : <span className="ld-sub" style={{ color: p.pdf ? "var(--t2)" : "#4ade80" }}>{p.pdf ? "↓ PDF gerado" : "✓ Pronto"}</span>}
+                  {p.leva && amarelo("Mais produto")}
+                </span>
+              </button>
+            </div>); })}
+          {!visiveis.length && <p className="mc-vazia">{fila.length ? "Nenhum pedido neste filtro." : "A fila está vazia. Importe o CSV ou preencha os campos ao lado."}</p>}
+        </div>
+        {fila.length > 0 && <div className="mc-gerar">
+          {!grupos.length && <span><b>{gerados ? "Nada novo para imprimir" : "Nenhum pedido pronto"}</b></span>}
+          {grupos.map(g => <div key={g.m} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <span><b>{g.nome}</b>: {g.ps.length} pedido{g.ps.length > 1 ? "s" : ""}, {g.folhas.reduce((n, f) => n + cartelasDe(f), 0)} cartelas, {metros(g.folhas.reduce((n, f) => n + f.h, 0))} m × {n1(Math.max(...g.folhas.map(f => f.w)))} cm</span>
+            <button className="bp" disabled={gerando || !fonte} onClick={() => gerar(g)}>{gerando ? "Gerando…" : `Gerar PDF ${g.m === "branco" ? "Branco" : "Transparente"}`}</button>
+          </div>)}
+          {gerados > 0 && <button className="mc-link" onClick={() => { if (window.confirm(`Tirar da fila ${gerados} pedido(s) com PDF gerado?`)) { setFila(f => f.filter(p => !p.pdf)); setSelId(null); setAviso(null); } }}>Limpar os que já têm PDF ({gerados})</button>}
+        </div>}
+      </section>
+
+      {tela === "fila" && !aberto && !novo && fila.length > 0 && <p className="mc-vazia mc-resto">Nenhum pedido neste filtro.</p>}
+      {tela === "fila" && (aberto || novo || !fila.length) && <>
+        <div className="mc-meio ld-meio">
+          <Setas chave={aberto?.id || "novo"} anterior={vizinho(-1)} proximo={vizinho(1)}>
+            <div className="ld-previa gl-previa" role="button" tabIndex={0} title="Clique para ampliar" aria-label="Ampliar a prévia" onClick={ampliar} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ampliar(); } }}>
+              {previa ? <Previa folha={previa} fonte={fonte} material={atual.material} /> : <p>{!fonte ? (erro ? "" : "Carregando a fonte…") : "Digite os sabores para ver as cartelas."}</p>}
+            </div>
+          </Setas>
+          {previa && <p style={{ textAlign: "center" }}>Rosa: corte. Cinza: limite de cada cartela, {n1(previa.m.w)} × {n1(previa.m.h)} cm.</p>}
+        </div>
+        <aside className="ld-campos mc-campos" aria-label={aberto ? "Editar pedido" : "Novo pedido"}>
+          <div className="mc-cabeca">
+            <h3>{aberto ? `Pedido ${fila.findIndex(p => p.id === aberto.id) + 1} de ${fila.length}` : "Novo pedido"}</h3>
+            {aberto ? <button className="bs" style={mini} onClick={() => remover(aberto)}>Remover</button> : (temRascunho || fila.length > 0) && <button className="bs" style={mini} onClick={descartar}>{temRascunho ? "Descartar" : "Fechar"}</button>}
+          </div>
+          <div className="ld-par">
+            <label>Código do pedido<input id="gl-cod" style={{ fontFamily: "monospace" }} value={atual.codigo} onChange={e => mudar({ codigo: e.target.value.trimStart() })} /></label>
+            <label>Loja<input list="gl-lojas" value={atual.loja || ""} onChange={e => mudar({ loja: e.target.value })} placeholder="Loja" /></label>
+          </div>
+          <div>Material<div className="ld-qtd ld-segmento">{MATERIAIS.map(([k, n]) => <button key={k} aria-pressed={atual.material === k} className={atual.material === k ? "bp" : "bs"} onClick={() => mudar({ material: k })}>{n}</button>)}</div></div>
+          <div>Quantidade de etiquetas<div className="ld-qtd" style={{ marginTop: 4 }}>
+            {KITS.map(k => <button key={k} aria-pressed={Number(atual.qtd) === k} className={Number(atual.qtd) === k ? "bp" : "bs"} onClick={() => mudar({ qtd: k })}>{k.toLocaleString("pt-BR")}</button>)}
+            <input aria-label="Outra quantidade" type="number" min="100" step="100" style={{ borderColor: kitProprio ? "var(--accent)" : undefined }} value={atual.qtd ?? ""} onChange={e => mudar({ qtd: e.target.value })} />
+          </div></div>
+          <label className="ld-texto">Sabores, um por linha (até {Math.max(1, Math.floor(Number(atual.qtd) / 100) || 1)})
+            <textarea value={atual.sabores || ""} onChange={e => mudar({ sabores: e.target.value })} placeholder={"Chocolate x300\nMorango x200"} />
+          </label>
+          {!!conf.sabores.length && !conf.erros.length && <p><b style={{ color: "#4ade80" }}>{conf.centos.length * 2} cartelas</b> · {conf.sabores.map(s => `${s.nome}: ${s.qtd}`).join(" · ")}</p>}
+          <label><input type="checkbox" checked={!!atual.leva} onChange={e => mudar({ leva: e.target.checked ? "Sim" : "" })} /> Mais produto no pedido (aviso no cabeçalho)</label>
+          <div className="mc-avisos">
+            {!!problemas.length && (aberto || temRascunho) && <p style={{ color: AMARELO }}>Falta corrigir: {problemas.join("; ")}.</p>}
+            {!!pequenos.length && <p style={{ color: AMARELO }}>Letra pequena, confira a leitura: {pequenos.join(", ")}.</p>}
+            {igualNaFila && <p style={{ color: AMARELO }}>Já há um pedido igual na fila.</p>}
+            {aberto?.pdf && <p>Já está num PDF. Se mudar, entra no próximo. <button className="mc-link" onClick={() => { antes.current = null; trocar(aberto.id, p => ({ ...p, pdf: undefined })); }}>Imprimir de novo</button></p>}
+          </div>
+          <ListaObs itens={fila.filter(p => p.obs).map(p => ({ id: p.id, nomes: conferir(p).sabores.map(s => s.nome).join(", "), codigo: p.codigo || "Sem código", texto: p.obs }))} atual={aberto?.id} onIr={escolher} />
+          <div className="mc-acao">
+            {aberto ? mudou && <button className="bs" onClick={() => trocar(aberto.id, () => antes.current)}>Desfazer mudanças</button>
+              : <button className="bp" disabled={!!problemas.length || !fonte} onClick={adicionar}>Adicionar à fila</button>}
+          </div>
+        </aside>
+      </>}
+
+      {tela === "importar" && <div className="mc-resto" style={{ ...caixa, display: "grid", gap: 12 }}>
+        <h3 style={{ fontSize: 16 }}>Importar pedidos</h3>
+        <p style={{ fontSize: 13, color: "var(--t2)", lineHeight: 1.6 }}>Colunas: <b>ID</b>, <b>SKU</b> ou <b>Variação</b> (com 100, 200, 500 ou 1000 e branco ou transparente) e <b>Sabores</b> separados por vírgula, ou <b>Nome_1</b>, <b>Nome_2</b>… Também lê Quantidade, Material, Loja, Observação e Mais produtos no pedido.</p>
+        <label className="bs" style={{ justifySelf: "start" }}>Abrir arquivo CSV<input type="file" accept=".csv,.tsv,.txt" style={{ display: "none" }} onChange={async e => { const f = e.target.files[0]; e.target.value = ""; if (f) importarTexto(decodificarCsv(await f.arrayBuffer())); }} /></label>
+        <textarea aria-label="Linhas da planilha" rows={8} style={{ ...campo, fontFamily: "monospace", fontSize: 12 }} value={texto} onChange={e => setTexto(e.target.value)} placeholder={"Ou cole as linhas aqui:\nID\tVariação\tSabores\nPEDIDO1\t200 un, Branco\tChocolate, Morango"} />
+        <button className="bs" style={{ justifySelf: "start" }} disabled={!texto.trim()} onClick={() => importarTexto(texto)}>Importar o texto colado</button>
       </div>}
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16, alignItems: "start" }}>
-        <div style={{ ...caixa, display: "grid", gap: 12 }}>
-          <h3 style={{ fontSize: 16 }}>{editando ? "Editar pedido" : "Novo pedido"}</h3>
-          <div><label style={rotulo} htmlFor="gl-cod">Código do pedido</label><input id="gl-cod" style={campo} value={form.codigo} onChange={e => mudar({ codigo: e.target.value.trimStart() })} /></div>
-          <div><span style={rotulo}>Material</span><div style={{ display: "flex", gap: 8 }}>{MATERIAIS.map(([k, n]) => <button key={k} aria-pressed={form.material === k} className={form.material === k ? "bp" : "bs"} style={{ padding: "8px 14px", fontSize: 13 }} onClick={() => mudar({ material: k })}>{n}</button>)}</div></div>
-          <div><span style={rotulo}>Quantidade de etiquetas</span><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{KITS.map(k => <button key={k} aria-pressed={Number(form.qtd) === k} className={Number(form.qtd) === k ? "bp" : "bs"} style={{ padding: "8px 14px", fontSize: 13 }} onClick={() => mudar({ qtd: k })}>{k.toLocaleString("pt-BR")}</button>)}
-            <input aria-label="Outra quantidade" type="number" min="100" step="100" style={{ ...campo, width: 100 }} value={form.qtd} onChange={e => mudar({ qtd: e.target.value })} /></div></div>
-          <div><label style={rotulo} htmlFor="gl-sab">Sabores: um por linha ou separados por vírgula (até {Math.max(1, Math.floor(Number(form.qtd) / 100) || 1)})</label>
-            <textarea id="gl-sab" rows={5} style={campo} value={form.sabores} onChange={e => mudar({ sabores: e.target.value })} placeholder={"Chocolate x300\nMorango x200"} /></div>
-          {!!conf.sabores.length && !conf.erros.length && <p style={{ fontSize: 13, color: "var(--t2)" }}>{conf.sabores.map(s => `${s.nome}: ${s.qtd}`).join(" · ")} · {conf.centos.length * 2} cartelas</p>}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            <div><label style={rotulo} htmlFor="gl-loja">Loja</label><input id="gl-loja" list="gl-lojas" style={campo} value={form.loja} onChange={e => mudar({ loja: e.target.value })} /><datalist id="gl-lojas">{LOJAS.map(l => <option key={l} value={l} />)}</datalist></div>
-            <div><label style={rotulo} htmlFor="gl-obs">Observação (não imprime)</label><input id="gl-obs" style={campo} value={form.obs} onChange={e => mudar({ obs: e.target.value })} /></div>
-          </div>
-          <label style={{ fontSize: 13, display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!form.leva} onChange={e => mudar({ leva: e.target.checked ? "Sim" : "" })} /> Tem mais produto no pedido (aviso no cabeçalho)</label>
-          {!!problemas.length && (form.codigo || form.sabores) && <p style={{ fontSize: 13, color: AMARELO }}>Falta corrigir: {problemas.join("; ")}.</p>}
-          {!!pequenos.length && <p style={{ fontSize: 13, color: AMARELO }}>Letra pequena, confira a leitura: {pequenos.join(", ")}.</p>}
-          <div style={{ display: "flex", gap: 8 }}><button className="bp" disabled={!!problemas.length || !fonte} onClick={adicionar}>{editando ? "Salvar pedido" : "Adicionar à fila"}</button>
-            {editando && <button className="bs" onClick={() => { setEditando(null); setForm(VAZIO); }}>Cancelar</button>}</div>
-        </div>
-        <div style={{ ...caixa, display: "grid", gap: 10 }}>
-          <h3 style={{ fontSize: 16 }}>Prévia</h3>
-          {previa ? <><Previa folha={previa} fonte={fonte} material={form.material} /><p style={{ fontSize: 12, color: "var(--t2)" }}>Rosa: corte (CutContour), em linhas contínuas. Cinza: limite de cada cartela, {(previa.m.w / 10).toLocaleString("pt-BR")} × {(previa.m.h / 10).toLocaleString("pt-BR")} cm.</p></>
-            : <p style={{ fontSize: 13, color: "var(--t2)", padding: "40px 0", textAlign: "center" }}>{fonte ? "Digite os sabores para ver as cartelas." : "Carregando a fonte…"}</p>}
-        </div>
-      </div>
-
-      <div style={{ ...caixa, display: "grid", gap: 12 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, alignItems: "end" }}>
-          <div><h3 style={{ fontSize: 16 }}>Fila ({fila.length})</h3><p style={{ fontSize: 13, color: "var(--t2)" }}>{prontos.length} para imprimir{revisar ? ` · ${revisar} para revisar` : ""}{gerados ? ` · ${gerados} com PDF gerado` : ""}</p></div>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end" }}>
-            <div><label style={rotulo} htmlFor="gl-larg">Largura da bobina (cm)</label><input id="gl-larg" key={aj.larguraMax} type="number" min="20" max="118" style={{ ...campo, width: 110 }} defaultValue={aj.larguraMax / 10} onBlur={e => setAj(a => ({ ...a, larguraMax: Math.min(1180, Math.max(200, Number(e.target.value) * 10 || 1180)) }))} /></div>
-            <div><label style={rotulo} htmlFor="gl-comp">Página até (m)</label><input id="gl-comp" key={aj.comprimentoMax} type="number" min="0.3" max="5" step="0.5" style={{ ...campo, width: 90 }} defaultValue={aj.comprimentoMax / 1000} onBlur={e => setAj(a => ({ ...a, comprimentoMax: Math.min(5000, Math.max(300, Number(e.target.value) * 1000 || 5000)) }))} /></div>
-          </div>
-        </div>
-        {grupos.map(g => <div key={g.m} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", borderTop: "1px solid var(--brd)", paddingTop: 12 }}>
-          <span style={{ fontSize: 14 }}><b>{g.nome}</b>: {g.ps.length} pedido{g.ps.length > 1 ? "s" : ""}, {g.folhas.reduce((n, f) => n + cartelasDe(f), 0)} cartelas, {metros(g.folhas.reduce((n, f) => n + f.h, 0))} m de bobina × {(Math.max(...g.folhas.map(f => f.w)) / 10).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} cm</span>
-          <button className="bp" disabled={gerando || !fonte} onClick={() => gerar(g)}>{gerando ? "Gerando…" : `Gerar PDF ${g.nome}`}</button></div>)}
-        {!fila.length && <p style={{ fontSize: 13, color: "var(--t2)" }}>Nenhum pedido ainda. Preencha o formulário ou importe um CSV.</p>}
-        {linhas.map(({ p, c, erros }) => <div key={p.id} style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", border: `1px solid ${erros.length ? AMARELO : "var(--brd)"}`, borderRadius: 10, padding: "10px 12px", opacity: p.pdf ? 0.65 : 1 }}>
-          <b style={{ fontFamily: "monospace", fontSize: 14, minWidth: 130 }}>{p.codigo || "Sem código"}</b>
-          <span style={{ flex: "1 1 260px", fontSize: 13 }}>{nomeMaterial(p.material)} · {p.qtd || "?"} un · {c.sabores.map(s => (s.qtd ? `${s.nome} ${s.qtd}` : s.nome)).join(", ") || "sem sabores"}
-            {p.obs && <span style={{ display: "block", color: "var(--t2)" }}>Obs.: {p.obs}</span>}
-            {!!erros.length && <span style={{ display: "block", color: AMARELO }}>Revisar: {erros.join("; ")}</span>}
-            {p.pdf && <span style={{ display: "block", color: "var(--t2)" }}>PDF gerado: {p.pdf}</span>}</span>
-          {p.pdf && <button className="bs" style={mini} onClick={() => setFila(f => f.map(o => (o.id === p.id ? { ...o, pdf: undefined } : o)))}>Imprimir de novo</button>}
-          <button className="bs" style={mini} onClick={() => editar(p)}>Editar</button>
-          <button className="bs" style={mini} onClick={() => { setFila(f => f.filter(o => o.id !== p.id)); if (editando === p.id) { setEditando(null); setForm(VAZIO); } }}>Remover</button>
-        </div>)}
-        {!!gerados && <div><button className="bs" style={mini} onClick={() => { if (window.confirm(`Tirar da fila ${gerados} pedido(s) com PDF gerado?`)) setFila(f => f.filter(p => !p.pdf)); }}>Limpar os que já têm PDF</button></div>}
-      </div>
+      {tela === "ajustes" && <div className="mc-resto" style={{ ...caixa, display: "grid", gap: 12, justifyItems: "start" }}>
+        <h3 style={{ fontSize: 16 }}>Bobina</h3>
+        <label style={rotulo}>Largura da bobina (cm)<input key={aj.larguraMax} type="number" min="20" max="118" style={{ ...campo, marginTop: 4 }} defaultValue={aj.larguraMax / 10} onBlur={e => setAj(a => ({ ...a, larguraMax: Math.min(1180, Math.max(200, Number(e.target.value) * 10 || 1180)) }))} /></label>
+        <label style={rotulo}>Página até (m)<input key={aj.comprimentoMax} type="number" min="0.3" max="5" step="0.5" style={{ ...campo, marginTop: 4 }} defaultValue={aj.comprimentoMax / 1000} onBlur={e => setAj(a => ({ ...a, comprimentoMax: Math.min(5000, Math.max(300, Number(e.target.value) * 1000 || 5000)) }))} /></label>
+        <p style={{ fontSize: 13, color: "var(--t2)" }}>Vale para todos os pedidos da fila.</p>
+      </div>}
     </div>
   );
 }

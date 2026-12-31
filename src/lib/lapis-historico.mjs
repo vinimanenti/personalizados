@@ -139,7 +139,7 @@ export function csvDosLotes(lotes, filtro = () => true) {
 export function juntarPendentes(antes, pedidos, hoje) {
   const m = new Map(antes.map(p => [p.base, p]));
   for (const p of pedidos) {
-    if (!p.tudoIgual && (p.estado === "nome" || p.estado === "revisao")) m.set(p.base, { base: p.base, estado: p.estado, motivos: [...new Set(p.motivos.filter(x => x.tipo !== "duplicada").map(x => x.texto))], d: m.get(p.base)?.d || hoje });
+    if (!p.tudoIgual && (p.estado === "nome" || p.estado === "revisao")) m.set(p.base, { base: p.base, estado: p.estado, motivos: [...new Set(p.motivos.filter(x => x.tipo !== "duplicada").map(x => x.texto))], d: m.get(p.base)?.d || hoje, ...(p.obs?.length ? { obs: p.obs.join(" · ") } : {}) });
     else m.delete(p.base);
   }
   return [...m.values()];
