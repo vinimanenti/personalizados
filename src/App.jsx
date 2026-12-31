@@ -872,6 +872,10 @@ const I = ({ n, s = 20 }) => {
   return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d[n]}</svg>;
 };
 
+// Abas fora do menu, a pedido. O código continua aqui: para mostrar uma de novo, tire o nome dela da lista.
+const ABAS_OCULTAS = new Set(["gallery", "generate", "preview", "print", "pedidos", "cartela", "lapis", "vetorizar", "ampliar"]);
+const ABA_INICIAL = "nomes"; // primeira aba visível do menu
+
 const Tab = ({ active, onClick, icon, label }) => (
   <button onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", background: active ? "var(--accent)" : "transparent", color: active ? "#fff" : "var(--t2)", border: "none", borderRadius: 10, cursor: "pointer", fontWeight: 600, fontSize: 14, transition: "all .2s", fontFamily: "inherit" }}>
     <I n={icon} s={18} />{label}
@@ -1121,7 +1125,7 @@ export default function App() {
   useEffect(() => { if (showUserMgmt) refreshUsers().then(() => setUsersVersion(v => v + 1)); }, [showUserMgmt]);
   const [models, setModels] = useState(MODELS);
   const [selId, setSelId] = useState(null);
-  const [tab, setTab] = useState("gallery");
+  const [tab, setTab] = useState(ABA_INICIAL);
   const [names, setNames] = useState("");
   const [typeNames, setTypeNames] = useState({}); // { 0: "text\ntext", 1: "text\ntext", ... } for multi-type models
   const [sheets, setSheets] = useState([]);
@@ -3033,21 +3037,21 @@ export default function App() {
           <div><h1 style={{ fontSize: 20, fontWeight: 700 }}>Sticker Studio</h1><p style={{ fontSize: 12, color: "var(--t2)" }}>Personalização de Adesivos · Shopee</p></div>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 4, background: "var(--card)", borderRadius: 12, padding: 4, border: "1px solid var(--brd)" }}>
-          <Tab active={tab === "gallery"} onClick={() => setTab("gallery")} icon="grid" label="Modelos" />
-          <Tab active={tab === "generate"} onClick={() => setTab("generate")} icon="list" label="Gerar" />
-          <Tab active={tab === "preview"} onClick={() => setTab("preview")} icon="eye" label="Preview" />
-          <Tab active={tab === "print"} onClick={() => setTab("print")} icon="printer" label={`Impressão${printQueue.length ? ` (${printQueue.length})` : ""}`} />
-          <Tab active={tab === "pedidos"} onClick={() => setTab("pedidos")} icon="clipboard" label={<>Pedidos{pedidos.length ? ` (${pedidos.length})` : ""}{pedidos.some(p => { if (p.feito || !p.envio) return false; const [d,m,y] = p.envio.split("/"); const dt = new Date(`${y}-${m}-${d}`); const t = new Date(); t.setHours(0,0,0,0); return dt <= t; }) && <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#f87171", marginLeft: 6, animation: "pulse 1.5s infinite" }} />}</>} />
-          <Tab active={tab === "cartela"} onClick={() => setTab("cartela")} icon="target" label="Cartelas" />
+          {!ABAS_OCULTAS.has("gallery") && <Tab active={tab === "gallery"} onClick={() => setTab("gallery")} icon="grid" label="Modelos" />}
+          {!ABAS_OCULTAS.has("generate") && <Tab active={tab === "generate"} onClick={() => setTab("generate")} icon="list" label="Gerar" />}
+          {!ABAS_OCULTAS.has("preview") && <Tab active={tab === "preview"} onClick={() => setTab("preview")} icon="eye" label="Preview" />}
+          {!ABAS_OCULTAS.has("print") && <Tab active={tab === "print"} onClick={() => setTab("print")} icon="printer" label={`Impressão${printQueue.length ? ` (${printQueue.length})` : ""}`} />}
+          {!ABAS_OCULTAS.has("pedidos") && <Tab active={tab === "pedidos"} onClick={() => setTab("pedidos")} icon="clipboard" label={<>Pedidos{pedidos.length ? ` (${pedidos.length})` : ""}{pedidos.some(p => { if (p.feito || !p.envio) return false; const [d,m,y] = p.envio.split("/"); const dt = new Date(`${y}-${m}-${d}`); const t = new Date(); t.setHours(0,0,0,0); return dt <= t; }) && <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "#f87171", marginLeft: 6, animation: "pulse 1.5s infinite" }} />}</>} />}
+          {!ABAS_OCULTAS.has("cartela") && <Tab active={tab === "cartela"} onClick={() => setTab("cartela")} icon="target" label="Cartelas" />}
           <Tab active={tab === "nomes"} onClick={() => setTab("nomes")} icon="list" label="Etiquetas Nome" />
           <Tab active={tab === "lapisdtf"} onClick={() => setTab("lapisdtf")} icon="list" label="Lápis DTF UV" />
-          <Tab active={tab === "lapis"} onClick={() => setTab("lapis")} icon="list" label="Lapis" />
-          <Tab active={tab === "lapismesa"} onClick={() => setTab("lapismesa")} icon="list" label="Lápis - Mesa corte (teste)" />
+          {!ABAS_OCULTAS.has("lapis") && <Tab active={tab === "lapis"} onClick={() => setTab("lapis")} icon="list" label="Lapis" />}
+          <Tab active={tab === "lapismesa"} onClick={() => setTab("lapismesa")} icon="list" label="Lápis - Mesa corte" />
           <Tab active={tab === "geladinho"} onClick={() => setTab("geladinho")} icon="list" label="Geladinho" />
           <Tab active={tab === "montar"} onClick={() => setTab("montar")} icon="grid" label="Montar Adesivos" />
           <Tab active={tab === "escolares"} onClick={() => setTab("escolares")} icon="edit" label="Etiquetas Escolares" />
-          <Tab active={tab === "vetorizar"} onClick={() => setTab("vetorizar")} icon="target" label="Vetorizar" />
-          <Tab active={tab === "ampliar"} onClick={() => setTab("ampliar")} icon="zap" label="Ampliar" />
+          {!ABAS_OCULTAS.has("vetorizar") && <Tab active={tab === "vetorizar"} onClick={() => setTab("vetorizar")} icon="target" label="Vetorizar" />}
+          {!ABAS_OCULTAS.has("ampliar") && <Tab active={tab === "ampliar"} onClick={() => setTab("ampliar")} icon="zap" label="Ampliar" />}
           <Tab active={tab === "help"} onClick={() => setTab("help")} icon="help" label="Ajuda" />
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
